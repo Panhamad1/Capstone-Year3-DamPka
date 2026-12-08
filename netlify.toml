@@ -1,0 +1,13 @@
+[build]
+  command = "bash tool/netlify-build.sh"
+  publish = "build/web"
+
+[build.environment]
+  NODE_VERSION = "24.12.0"
+
+# Flutter's generated asset names are not content-hashed in this SDK version.
+# Revalidate cached files so a fresh launch receives the current deployment.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

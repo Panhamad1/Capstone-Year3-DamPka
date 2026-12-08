@@ -15,7 +15,7 @@ Plant Library, My Garden, care tracking, reminders, private photo journals and o
 - Flutter / Dart, targeting web first.
 - Telegram Mini App SDK for signed launch data.
 - Supabase PostgreSQL and Edge Functions for server-side identity and authorization.
-- Netlify web hosting, currently using locally built artifacts.
+- Netlify web hosting with a pinned Flutter build configuration for Git-based deployments.
 - Flutter localization with English as the default and Khmer as an alternative.
 - Bundled Inter and Kantumruy Pro fonts.
 
@@ -90,7 +90,13 @@ flutter build web --release
 
 Publish the contents of `build/web`, with `index.html` at the site root. Copy `assets/fonts/Inter-OFL.txt` and `assets/fonts/KantumruyPro-OFL.txt` into `build/web/font-licenses/` before publishing so the font licences accompany the distributed app.
 
-The existing site is `https://dampka.netlify.app`. GitHub-to-Netlify continuous deployment has not been configured. Build outputs and deployment ZIPs are excluded from version control. Publishing this repository does not deploy database migrations or Edge Functions.
+The existing site is `https://dampka.netlify.app`. Connect its production branch to `master` in this GitHub repository. Netlify reads `netlify.toml`, runs `bash tool/netlify-build.sh`, and publishes only `build/web`. The script verifies the pinned Flutter 3.47.6 revision, resolves the locked dependencies, runs analysis, Flutter tests and backend unit tests, then builds the normal app and copies the font licences. Any failing check stops deployment.
+
+After repository linking, pushes to `master` trigger a production build automatically. Commit and push only reviewed changes that are ready to publish. Local edits alone do not deploy. Confirm the commit and Published status in Netlify; `/deployment.json` identifies the built Git commit. Browser adapter tests remain a separate Chrome check from the Validation section.
+
+Build outputs and deployment ZIPs stay out of version control. This build needs no bot token or privileged Supabase key and does not deploy migrations or Edge Functions. If a build fails, the previous successful deployment remains live. A previous production deploy can be republished in Netlify for rollback.
+
+For a local build-script check with an existing pinned SDK, set `DAMPKA_FLUTTER_SDK` to that SDK path and run `bash tool/netlify-build.sh` from a Bash shell. Without that override the script installs the pinned SDK under the ignored `.netlify/` folder.
 
 ## Scope and assets
 
