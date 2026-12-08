@@ -24,11 +24,32 @@ class AuthenticationScreen extends StatelessWidget {
     required this.state,
     required this.onOpenTelegram,
     required this.onBrowseLibrary,
-  });
+  }) : message = null,
+       busy = false;
+
+  /// Reuses the Figma card and spacing for session-management messages.
+  const AuthenticationScreen.message({
+    super.key,
+    required this.message,
+    required VoidCallback onPrimary,
+    required VoidCallback onSecondary,
+    this.busy = false,
+  }) : state = AuthenticationScreenState.signInRequired,
+       onOpenTelegram = onPrimary,
+       onBrowseLibrary = onSecondary;
 
   final AuthenticationScreenState state;
   final VoidCallback onOpenTelegram;
   final VoidCallback onBrowseLibrary;
+  final ({
+    String title,
+    String subtitle,
+    String explanation,
+    String primary,
+    String secondary,
+  })?
+  message;
+  final bool busy;
 
   static const _background = Color(0xFFF7F9F5);
   static const _green = Color(0xFF2E6B4F);
@@ -61,48 +82,50 @@ class AuthenticationScreen extends StatelessWidget {
       bool? khmer,
     }) => _text(size, color: color, weight: weight, khmer: khmer ?? isKhmer);
     final verifying = state == AuthenticationScreenState.verifying;
-    final (title, subtitle, explanation) = switch (state) {
-      AuthenticationScreenState.signInRequired => (
-        strings.authRequiredTitle,
-        strings.authRequiredSubtitle,
-        strings.authRequiredExplanation,
-      ),
-      AuthenticationScreenState.verifying => (
-        strings.authLoadingTitle,
-        strings.authLoadingSubtitle,
-        strings.authLoadingExplanation,
-      ),
-      AuthenticationScreenState.outsideTelegram => (
-        strings.authOutsideTitle,
-        strings.authOutsideSubtitle,
-        strings.authOutsideExplanation,
-      ),
-      AuthenticationScreenState.invalidLaunch => (
-        strings.authInvalidTitle,
-        strings.authInvalidSubtitle,
-        strings.authInvalidExplanation,
-      ),
-      AuthenticationScreenState.expiredSession => (
-        strings.authExpiredTitle,
-        strings.authExpiredSubtitle,
-        strings.authExpiredExplanation,
-      ),
-      AuthenticationScreenState.networkFailure => (
-        strings.authNetworkTitle,
-        strings.authNetworkSubtitle,
-        strings.authNetworkExplanation,
-      ),
-      AuthenticationScreenState.rateLimited => (
-        strings.authLimitedTitle,
-        strings.authLimitedSubtitle,
-        strings.authLimitedExplanation,
-      ),
-      AuthenticationScreenState.serverUnavailable => (
-        strings.authServerTitle,
-        strings.authServerSubtitle,
-        strings.authServerExplanation,
-      ),
-    };
+    final (title, subtitle, explanation) = message != null
+        ? (message!.title, message!.subtitle, message!.explanation)
+        : switch (state) {
+            AuthenticationScreenState.signInRequired => (
+              strings.authRequiredTitle,
+              strings.authRequiredSubtitle,
+              strings.authRequiredExplanation,
+            ),
+            AuthenticationScreenState.verifying => (
+              strings.authLoadingTitle,
+              strings.authLoadingSubtitle,
+              strings.authLoadingExplanation,
+            ),
+            AuthenticationScreenState.outsideTelegram => (
+              strings.authOutsideTitle,
+              strings.authOutsideSubtitle,
+              strings.authOutsideExplanation,
+            ),
+            AuthenticationScreenState.invalidLaunch => (
+              strings.authInvalidTitle,
+              strings.authInvalidSubtitle,
+              strings.authInvalidExplanation,
+            ),
+            AuthenticationScreenState.expiredSession => (
+              strings.authExpiredTitle,
+              strings.authExpiredSubtitle,
+              strings.authExpiredExplanation,
+            ),
+            AuthenticationScreenState.networkFailure => (
+              strings.authNetworkTitle,
+              strings.authNetworkSubtitle,
+              strings.authNetworkExplanation,
+            ),
+            AuthenticationScreenState.rateLimited => (
+              strings.authLimitedTitle,
+              strings.authLimitedSubtitle,
+              strings.authLimitedExplanation,
+            ),
+            AuthenticationScreenState.serverUnavailable => (
+              strings.authServerTitle,
+              strings.authServerSubtitle,
+              strings.authServerExplanation,
+            ),
+          };
 
     return Scaffold(
       backgroundColor: _background,
@@ -139,6 +162,7 @@ class AuthenticationScreen extends StatelessWidget {
                     const SizedBox(height: 24),
                     Semantics(
                       liveRegion:
+                          message != null ||
                           state != AuthenticationScreenState.signInRequired,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -164,7 +188,7 @@ class AuthenticationScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    if (!verifying) ...[
+                    if (!verifying && !busy) ...[
                       FilledButton(
                         onPressed: onOpenTelegram,
                         style: FilledButton.styleFrom(
@@ -184,12 +208,12 @@ class AuthenticationScreen extends StatelessWidget {
                             weight: FontWeight.w600,
                           ),
                         ),
-                        child: Text(strings.openTelegram),
+                        child: Text(message?.primary ?? strings.openTelegram),
                       ),
                       const SizedBox(height: 12),
                     ],
                     OutlinedButton(
-                      onPressed: onBrowseLibrary,
+                      onPressed: busy ? null : onBrowseLibrary,
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                         padding: const EdgeInsets.symmetric(
@@ -208,7 +232,7 @@ class AuthenticationScreen extends StatelessWidget {
                           weight: FontWeight.w600,
                         ),
                       ),
-                      child: Text(strings.browseLibrary),
+                      child: Text(message?.secondary ?? strings.browseLibrary),
                     ),
                     const SizedBox(height: 24),
                     Text(strings.privacyNote, style: text(13, color: _muted)),

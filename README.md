@@ -6,7 +6,7 @@ A plant-care application for Cambodian home gardeners, built with Flutter for Te
 
 ## Project status
 
-DamPka is in development. The deployed app contains authentication, loading and error states, and minimal session-confirmed and catalogue-unavailable screens. Successful live Telegram sign-in is unconfirmed: the latest test showed a connection error, and the configured Supabase hostname subsequently failed DNS resolution from the development machine.
+DamPka is in development. The deployed app contains authentication, loading and error states, and minimal session-confirmed and catalogue-unavailable screens. On 8 December 2026, a fresh Telegram Desktop launch successfully reached **Telegram session active**. Leaving and returning to the Mini App showed verification followed by the active-session screen. Supabase DNS and both authentication endpoint preflights worked, and all eight negative live checks passed. An earlier DNS failure had cleared without application or backend changes; its original cause is unknown. Mobile, live expiry and revocation tests remain outstanding.
 
 Plant Library, My Garden, care tracking, reminders, private photo journals and offline synchronization are planned features. They are not implemented end to end. This repository is not a production-ready release.
 
@@ -38,9 +38,12 @@ Development galleries use mock data and make no real sign-in request:
 ```sh
 flutter run -d chrome -t tool/auth_preview.dart
 flutter run -d chrome -t tool/session_preview.dart
+flutter run -d chrome -t tool/logout_preview.dart
 ```
 
 These are separate entrypoints; their controls do not appear in the normal app.
+
+The logout flow includes current-session and all-session confirmation, a pending state, signed-out feedback and explicit unconfirmed server revocation. The logout preview exercises the normal app with synthetic HTTP responses; it does not contact Supabase. Select success, offline, timeout, server-error, already-revoked, revoked-on-resume or expired. Production session lifetimes are unchanged. Live logout and cross-device revocation must be verified separately from this mock preview.
 
 ## Structure
 

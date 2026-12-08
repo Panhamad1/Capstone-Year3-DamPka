@@ -10,7 +10,7 @@ Supabase Edge Functions and database security code for Telegram sessions and pri
 - `migrations/`: security migration for the existing application database.
 - `tests/`: synthetic unit tests and separately controlled integration checks.
 
-Configured project reference: `kugffyrzcegwykinenjs`. Its URL needs connectivity verification; successful live sign-in is unconfirmed. Source code and local configuration do not establish the current state of the hosted project.
+Configured project reference: `kugffyrzcegwykinenjs`. On 8 December 2026, DNS resolution and both function preflights passed, all eight negative live checks passed, and a fresh Telegram Desktop launch reached **Telegram session active**. Switching away and back showed verification followed by the active-session screen. Earlier DNS failure cleared without code or backend changes; its original cause is unknown. This verifies the observed desktop flow, not all devices or security scenarios. Source code and local configuration alone do not establish hosted state.
 
 ## Server configuration
 
@@ -78,4 +78,4 @@ These additional checks must be deliberately run against the intended environmen
 - `tests/live_rejection_checks.mjs`: negative HTTP requests to the configured hosted functions.
 - `tests/session_database.sql`: privileged SQL checks with synthetic rows inside a transaction ending in rollback. Inspect it before execution and retain the rollback.
 
-Repository preparation does not execute migrations, alter hosted settings or deploy functions. Positive live authentication, device behavior, concurrency testing, public catalogue access, private uploads and offline synchronization remain incomplete.
+Repository preparation does not execute migrations, alter hosted settings or deploy functions. Mobile behavior, live expiry/revocation, concurrency testing, public catalogue access, private uploads and offline synchronization remain incomplete. Positive Telegram Desktop sign-in and return-to-app behavior have been observed as described above.

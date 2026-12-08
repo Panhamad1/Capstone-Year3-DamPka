@@ -7,6 +7,7 @@ import '../../data/models/session_exception.dart';
 import '../../data/services/session_service.dart';
 import '../../platform/telegram_service.dart';
 import 'authentication_screen.dart';
+import 'session_logout_screen.dart';
 
 /// Connects the Figma UI to the existing service without exposing its token.
 /// The parent owns/disposes the service and provides the next public/private UI.
@@ -24,7 +25,8 @@ class AuthenticationGate extends StatefulWidget {
   final TelegramService telegram;
   final VoidCallback onOpenTelegram;
   final VoidCallback onBrowseLibrary;
-  final Widget Function(BuildContext, SessionInfo) authenticatedBuilder;
+  final Widget Function(BuildContext, SessionInfo, void Function(bool))
+  authenticatedBuilder;
 
   @override
   State<AuthenticationGate> createState() => _AuthenticationGateState();
@@ -38,6 +40,8 @@ class _AuthenticationGateState extends State<AuthenticationGate>
   bool _requestInFlight = false;
   bool _everVerified = false;
   bool _foreground = true;
+  SessionLogoutState? _logoutState;
+  bool _signedOut = false;
 
   @override
   void initState() {
@@ -59,12 +63,13 @@ class _AuthenticationGateState extends State<AuthenticationGate>
   }
 
   Future<void> _signIn({bool verifyOnly = false}) async {
-    if (_requestInFlight) return;
+    if (_requestInFlight || _signedOut) return;
     _requestInFlight = true;
     _expiry?.cancel();
     setState(() {
       _verifying = true;
       _errorState = null;
+      _logoutState = null;
     });
     try {
       if (!verifyOnly) widget.telegram.ready();
@@ -89,6 +94,7 @@ class _AuthenticationGateState extends State<AuthenticationGate>
         setState(() {
           _verifying = false;
           _errorState = AuthenticationScreenState.expiredSession;
+          _logoutState = null;
         });
         return;
       }
@@ -97,6 +103,7 @@ class _AuthenticationGateState extends State<AuthenticationGate>
         setState(() {
           _verifying = false;
           _errorState = AuthenticationScreenState.expiredSession;
+          _logoutState = null;
         });
       });
       _everVerified = true;
@@ -132,6 +139,38 @@ class _AuthenticationGateState extends State<AuthenticationGate>
     }
   }
 
+  void _confirmLogout(bool allSessions) {
+    if (_requestInFlight || _signedOut || widget.session.sessionInfo == null) {
+      return;
+    }
+    setState(
+      () => _logoutState = allSessions
+          ? SessionLogoutState.confirmAll
+          : SessionLogoutState.confirm,
+    );
+  }
+
+  Future<void> _logout(bool allSessions) async {
+    if (_requestInFlight || _signedOut) return;
+    _expiry?.cancel();
+    _signedOut = true;
+    _everVerified = false;
+    _requestInFlight = true;
+    setState(() => _logoutState = SessionLogoutState.signingOut);
+    // The service clears its credential synchronously before the network await.
+    try {
+      await widget.session.logout(allSessions: allSessions);
+      if (mounted) setState(() => _logoutState = SessionLogoutState.signedOut);
+    } catch (_) {
+      // Never claim server revocation after a timeout, error or lost response.
+      if (mounted) {
+        setState(() => _logoutState = SessionLogoutState.unconfirmed);
+      }
+    } finally {
+      _requestInFlight = false;
+    }
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -142,8 +181,23 @@ class _AuthenticationGateState extends State<AuthenticationGate>
   @override
   Widget build(BuildContext context) {
     final info = widget.session.sessionInfo;
+    final logout = _logoutState;
+    if (_foreground && logout != null) {
+      final confirming =
+          logout == SessionLogoutState.confirm ||
+          logout == SessionLogoutState.confirmAll;
+      return SessionLogoutScreen(
+        state: logout,
+        onPrimary: confirming
+            ? () => unawaited(_logout(logout == SessionLogoutState.confirmAll))
+            : widget.onOpenTelegram,
+        onSecondary: confirming
+            ? () => setState(() => _logoutState = null)
+            : widget.onBrowseLibrary,
+      );
+    }
     if (_foreground && !_verifying && _errorState == null && info != null) {
-      return widget.authenticatedBuilder(context, info);
+      return widget.authenticatedBuilder(context, info, _confirmLogout);
     }
     return AuthenticationScreen(
       state:

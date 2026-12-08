@@ -124,4 +124,61 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get back => 'ត្រឡប់';
+
+  @override
+  String get signOut => 'ចាកចេញពីគណនី';
+
+  @override
+  String get signOutAll => 'ចាកចេញពីគ្រប់ឧបករណ៍';
+
+  @override
+  String get cancel => 'បោះបង់';
+
+  @override
+  String get confirmSignOut => 'បញ្ជាក់ការចាកចេញ';
+
+  @override
+  String get confirmSignOutAll => 'បញ្ជាក់ការចាកចេញទាំងអស់';
+
+  @override
+  String get logoutConfirmTitle => 'ចាកចេញពីគណនី?';
+
+  @override
+  String get logoutConfirmExplanation =>
+      'សួនដែលបានរក្សាទុករបស់អ្នកនៅតែមានលើពពក។ ឧបករណ៍នេះនឹងឈប់បង្ហាញកំណត់ត្រាឯកជន។';
+
+  @override
+  String get logoutAllConfirmTitle => 'ចាកចេញពីគ្រប់ឧបករណ៍?';
+
+  @override
+  String get logoutAllConfirmExplanation =>
+      'វានឹងដកសិទ្ធិវគ្គចូលគណនី DamPka ទាំងអស់របស់អ្នក។ ឧបករណ៍នីមួយៗត្រូវចូលគណនីថ្មីតាម Telegram។ សួនលើពពករបស់អ្នកនៅតែរក្សាទុក។';
+
+  @override
+  String get signingOut => 'កំពុងចាកចេញពីគណនី';
+
+  @override
+  String get signingOutExplanation =>
+      'ការចូលប្រើឯកជនលើឧបករណ៍នេះត្រូវបានសម្អាត។ យើងកំពុងស្នើឱ្យម៉ាស៊ីនមេដកសិទ្ធិវគ្គចូលគណនីដែលបានជ្រើសរើស។';
+
+  @override
+  String get signedOutTitle => 'បានចាកចេញពីគណនី';
+
+  @override
+  String get signedOutExplanation =>
+      'ព័ត៌មានសួនឯកជនលែងត្រូវបានបង្ហាញ។ សូមបើក DamPka ម្ដងទៀតតាម Telegram ពេលអ្នកចង់ចូលគណនីវិញ។';
+
+  @override
+  String get logoutLocalTitle => 'បានចាកចេញលើឧបករណ៍នេះ';
+
+  @override
+  String get logoutUnconfirmedTitle => 'ម៉ាស៊ីនមេមិនទាន់បញ្ជាក់ការចាកចេញ';
+
+  @override
+  String get logoutUnconfirmedExplanation =>
+      'ឧបករណ៍នេះបានសម្អាតវគ្គចូលគណនី ប៉ុន្តែម៉ាស៊ីនមេមិនអាចបញ្ជាក់ការដកសិទ្ធិបានទេ។ ឧបករណ៍ផ្សេងអាចនៅចូលគណនី។ សូមភ្ជាប់ឡើងវិញ និងចូលគណនីដើម្បីគ្រប់គ្រងវគ្គរបស់អ្នក។';
+
+  @override
+  String get sessionLogoutExplanation =>
+      'អត្តសញ្ញាណរបស់អ្នកបានផ្ទៀងផ្ទាត់សម្រាប់វគ្គនេះ។ សួនរបស់អ្នកជាឯកជន។ ការចាកចេញបញ្ចប់វគ្គនេះ ហើយការចាកចេញពីគ្រប់ឧបករណ៍ដកសិទ្ធិវគ្គ DamPka ទាំងអស់របស់អ្នក។';
 }

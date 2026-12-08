@@ -34,5 +34,22 @@
   "libraryUnavailableTitle": "Plant Library unavailable",
   "libraryUnavailableStatus": "Plants are not available right now",
   "libraryUnavailableExplanation": "The plant library is currently unavailable. This does not mean the catalogue is empty.",
-  "back": "Back"
+  "back": "Back",
+  "signOut": "Sign out",
+  "signOutAll": "Sign out everywhere",
+  "cancel": "Cancel",
+  "confirmSignOut": "Confirm sign out",
+  "confirmSignOutAll": "Confirm sign out everywhere",
+  "logoutConfirmTitle": "Sign out of this session?",
+  "logoutConfirmExplanation": "Your saved garden remains in the cloud. This device will stop showing private records.",
+  "logoutAllConfirmTitle": "Sign out everywhere?",
+  "logoutAllConfirmExplanation": "This revokes all your DamPka sessions. Each device will need a fresh Telegram sign-in. Your cloud garden is preserved.",
+  "signingOut": "Signing out",
+  "signingOutExplanation": "Private access on this device has been cleared. We are asking the server to revoke the selected sessions.",
+  "signedOutTitle": "You have signed out",
+  "signedOutExplanation": "Private garden information is no longer shown. Reopen DamPka from Telegram when you want to sign in again.",
+  "logoutLocalTitle": "Signed out on this device",
+  "logoutUnconfirmedTitle": "Server sign-out not confirmed",
+  "logoutUnconfirmedExplanation": "This device has cleared its session, but the server could not confirm revocation. Other devices may still be signed in. Reconnect and sign in to manage your sessions.",
+  "sessionLogoutExplanation": "Your identity has been verified for this session. Your garden is private. Signing out ends this session; signing out everywhere revokes all your DamPka sessions."
 }

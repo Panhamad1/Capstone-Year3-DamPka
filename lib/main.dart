@@ -101,10 +101,13 @@ class _AppHomeState extends State<_AppHome> {
           telegram: widget.telegram,
           onOpenTelegram: () => unawaited(_openTelegram()),
           onBrowseLibrary: () => setState(() => _publicLibrary = true),
-          authenticatedBuilder: (context, info) => SessionDestinationScreen(
-            verified: true,
-            onAction: () => setState(() => _publicLibrary = true),
-          ),
+          authenticatedBuilder: (context, info, logout) =>
+              SessionDestinationScreen(
+                verified: true,
+                onAction: () => setState(() => _publicLibrary = true),
+                onSignOut: () => logout(false),
+                onSignOutAll: () => logout(true),
+              ),
         ),
       ),
       if (_publicLibrary)

@@ -124,4 +124,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get back => 'Back';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutAll => 'Sign out everywhere';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get confirmSignOut => 'Confirm sign out';
+
+  @override
+  String get confirmSignOutAll => 'Confirm sign out everywhere';
+
+  @override
+  String get logoutConfirmTitle => 'Sign out of this session?';
+
+  @override
+  String get logoutConfirmExplanation =>
+      'Your saved garden remains in the cloud. This device will stop showing private records.';
+
+  @override
+  String get logoutAllConfirmTitle => 'Sign out everywhere?';
+
+  @override
+  String get logoutAllConfirmExplanation =>
+      'This revokes all your DamPka sessions. Each device will need a fresh Telegram sign-in. Your cloud garden is preserved.';
+
+  @override
+  String get signingOut => 'Signing out';
+
+  @override
+  String get signingOutExplanation =>
+      'Private access on this device has been cleared. We are asking the server to revoke the selected sessions.';
+
+  @override
+  String get signedOutTitle => 'You have signed out';
+
+  @override
+  String get signedOutExplanation =>
+      'Private garden information is no longer shown. Reopen DamPka from Telegram when you want to sign in again.';
+
+  @override
+  String get logoutLocalTitle => 'Signed out on this device';
+
+  @override
+  String get logoutUnconfirmedTitle => 'Server sign-out not confirmed';
+
+  @override
+  String get logoutUnconfirmedExplanation =>
+      'This device has cleared its session, but the server could not confirm revocation. Other devices may still be signed in. Reconnect and sign in to manage your sessions.';
+
+  @override
+  String get sessionLogoutExplanation =>
+      'Your identity has been verified for this session. Your garden is private. Signing out ends this session; signing out everywhere revokes all your DamPka sessions.';
 }

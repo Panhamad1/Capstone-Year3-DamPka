@@ -3,8 +3,21 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/auth_preview.dart' as layout_preview;
 import '../tool/session_preview.dart' as session_preview;
+import '../tool/logout_preview.dart' as logout_preview;
 
 void main() {
+  testWidgets('logout preview opens a mock account with real logout controls', (
+    tester,
+  ) async {
+    logout_preview.main();
+    await tester.pumpAndSettle();
+    expect(find.text('LOGOUT PREVIEW — fake responses only'), findsOneWidget);
+    expect(find.text('Telegram session active'), findsOneWidget);
+    expect(find.text('Sign out'), findsOneWidget);
+    expect(find.text('Sign out everywhere'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('layout gallery opens with matching tabs and pages', (
     tester,
   ) async {

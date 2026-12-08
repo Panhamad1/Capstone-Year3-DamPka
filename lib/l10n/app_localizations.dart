@@ -307,6 +307,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get back;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signOutAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere'**
+  String get signOutAll;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @confirmSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm sign out'**
+  String get confirmSignOut;
+
+  /// No description provided for @confirmSignOutAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm sign out everywhere'**
+  String get confirmSignOutAll;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of this session?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved garden remains in the cloud. This device will stop showing private records.'**
+  String get logoutConfirmExplanation;
+
+  /// No description provided for @logoutAllConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere?'**
+  String get logoutAllConfirmTitle;
+
+  /// No description provided for @logoutAllConfirmExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This revokes all your DamPka sessions. Each device will need a fresh Telegram sign-in. Your cloud garden is preserved.'**
+  String get logoutAllConfirmExplanation;
+
+  /// No description provided for @signingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out'**
+  String get signingOut;
+
+  /// No description provided for @signingOutExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Private access on this device has been cleared. We are asking the server to revoke the selected sessions.'**
+  String get signingOutExplanation;
+
+  /// No description provided for @signedOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have signed out'**
+  String get signedOutTitle;
+
+  /// No description provided for @signedOutExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Private garden information is no longer shown. Reopen DamPka from Telegram when you want to sign in again.'**
+  String get signedOutExplanation;
+
+  /// No description provided for @logoutLocalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out on this device'**
+  String get logoutLocalTitle;
+
+  /// No description provided for @logoutUnconfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Server sign-out not confirmed'**
+  String get logoutUnconfirmedTitle;
+
+  /// No description provided for @logoutUnconfirmedExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has cleared its session, but the server could not confirm revocation. Other devices may still be signed in. Reconnect and sign in to manage your sessions.'**
+  String get logoutUnconfirmedExplanation;
+
+  /// No description provided for @sessionLogoutExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Your identity has been verified for this session. Your garden is private. Signing out ends this session; signing out everywhere revokes all your DamPka sessions.'**
+  String get sessionLogoutExplanation;
 }
 
 class _AppLocalizationsDelegate

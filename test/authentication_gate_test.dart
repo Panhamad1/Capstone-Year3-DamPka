@@ -64,7 +64,7 @@ void main() {
               telegram: telegram,
               onOpenTelegram: () {},
               onBrowseLibrary: () {},
-              authenticatedBuilder: (_, info) =>
+              authenticatedBuilder: (_, info, logout) =>
                   const Text('Verified destination'),
             ),
           ),
@@ -113,7 +113,7 @@ void main() {
           telegram: telegram,
           onOpenTelegram: () {},
           onBrowseLibrary: browse ?? () {},
-          authenticatedBuilder: (context, info) =>
+          authenticatedBuilder: (context, info, logout) =>
               const Scaffold(body: Text('Verified destination')),
         ),
       ),
@@ -165,7 +165,7 @@ void main() {
               telegram: FakeTelegram('synthetic-launch'),
               onOpenTelegram: () => opens++,
               onBrowseLibrary: () {},
-              authenticatedBuilder: (_, info) =>
+              authenticatedBuilder: (_, info, logout) =>
                   const Text('Verified destination'),
             ),
           ),

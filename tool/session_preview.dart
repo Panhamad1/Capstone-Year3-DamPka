@@ -141,7 +141,7 @@ class _SessionPreviewState extends State<_SessionPreview> {
                         ),
                       ),
                   onBrowseLibrary: () => setState(() => _public = true),
-                  authenticatedBuilder: (context, info) => const Center(
+                  authenticatedBuilder: (context, info, logout) => const Center(
                     child: Text(
                       'Mock session accepted. This is NOT real Telegram sign-in.',
                     ),
