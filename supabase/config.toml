@@ -1,0 +1,8 @@
+project_id = "kugffyrzcegwykinenjs"
+
+# These functions verify Telegram signatures or opaque sessions themselves.
+[functions.telegram-auth]
+verify_jwt = false
+
+[functions.dampka-api]
+verify_jwt = false

@@ -1,0 +1,158 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../data/models/app_session.dart';
+import '../../data/models/session_exception.dart';
+import '../../data/services/session_service.dart';
+import '../../platform/telegram_service.dart';
+import 'authentication_screen.dart';
+
+/// Connects the Figma UI to the existing service without exposing its token.
+/// The parent owns/disposes the service and provides the next public/private UI.
+class AuthenticationGate extends StatefulWidget {
+  const AuthenticationGate({
+    super.key,
+    required this.session,
+    required this.telegram,
+    required this.onOpenTelegram,
+    required this.onBrowseLibrary,
+    required this.authenticatedBuilder,
+  });
+
+  final SessionService session;
+  final TelegramService telegram;
+  final VoidCallback onOpenTelegram;
+  final VoidCallback onBrowseLibrary;
+  final Widget Function(BuildContext, SessionInfo) authenticatedBuilder;
+
+  @override
+  State<AuthenticationGate> createState() => _AuthenticationGateState();
+}
+
+class _AuthenticationGateState extends State<AuthenticationGate>
+    with WidgetsBindingObserver {
+  bool _verifying = true;
+  AuthenticationScreenState? _errorState;
+  Timer? _expiry;
+  bool _requestInFlight = false;
+  bool _everVerified = false;
+  bool _foreground = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Display the loading screen before notifying Telegram that UI is ready.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_signIn());
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!mounted) return;
+    setState(() => _foreground = state == AppLifecycleState.resumed);
+    if (_foreground && _everVerified) {
+      unawaited(_signIn(verifyOnly: true));
+    }
+  }
+
+  Future<void> _signIn({bool verifyOnly = false}) async {
+    if (_requestInFlight) return;
+    _requestInFlight = true;
+    _expiry?.cancel();
+    setState(() {
+      _verifying = true;
+      _errorState = null;
+    });
+    try {
+      if (!verifyOnly) widget.telegram.ready();
+      if (verifyOnly || widget.session.sessionInfo != null) {
+        await widget.session.verifySession();
+      } else {
+        final launch = widget.telegram.initData;
+        if (launch.isEmpty) {
+          if (mounted) {
+            setState(() {
+              _verifying = false;
+              _errorState = AuthenticationScreenState.outsideTelegram;
+            });
+          }
+          return;
+        }
+        await widget.session.signIn(launch);
+      }
+      if (!mounted) return;
+      final info = widget.session.sessionInfo;
+      if (info == null) {
+        setState(() {
+          _verifying = false;
+          _errorState = AuthenticationScreenState.expiredSession;
+        });
+        return;
+      }
+      _expiry = Timer(info.expiresAt.difference(DateTime.now()), () {
+        if (!mounted) return;
+        setState(() {
+          _verifying = false;
+          _errorState = AuthenticationScreenState.expiredSession;
+        });
+      });
+      _everVerified = true;
+      setState(() => _verifying = false);
+    } on SessionException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _verifying = false;
+        _errorState = switch (error.code) {
+          'open_in_telegram' => AuthenticationScreenState.outsideTelegram,
+          'network_error' ||
+          'network_timeout' => AuthenticationScreenState.networkFailure,
+          'session_rate_limited' => AuthenticationScreenState.rateLimited,
+          'invalid_session' => AuthenticationScreenState.expiredSession,
+          'reopen_telegram' ||
+          'launch_already_used' ||
+          'invalid_or_expired_telegram_data' ||
+          'telegram_signature_invalid' ||
+          'invalid_telegram_user' ||
+          'duplicate_fields' => AuthenticationScreenState.invalidLaunch,
+          _ => AuthenticationScreenState.serverUnavailable,
+        };
+      });
+    } catch (_) {
+      // Never show raw JS/network errors, launch data, or credentials.
+      if (!mounted) return;
+      setState(() {
+        _verifying = false;
+        _errorState = AuthenticationScreenState.serverUnavailable;
+      });
+    } finally {
+      _requestInFlight = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _expiry?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final info = widget.session.sessionInfo;
+    if (_foreground && !_verifying && _errorState == null && info != null) {
+      return widget.authenticatedBuilder(context, info);
+    }
+    return AuthenticationScreen(
+      state:
+          _errorState ??
+          (_verifying || !_foreground
+              ? AuthenticationScreenState.verifying
+              : AuthenticationScreenState.signInRequired),
+      onOpenTelegram: widget.onOpenTelegram,
+      onBrowseLibrary: widget.onBrowseLibrary,
+    );
+  }
+}
