@@ -90,7 +90,7 @@ flutter build web --release
 
 Publish the contents of `build/web`, with `index.html` at the site root. Copy `assets/fonts/Inter-OFL.txt` and `assets/fonts/KantumruyPro-OFL.txt` into `build/web/font-licenses/` before publishing so the font licences accompany the distributed app.
 
-The existing site is `https://dampka.netlify.app`. Connect its production branch to `master` in this GitHub repository. Netlify reads `netlify.toml`, runs `bash tool/netlify-build.sh`, and publishes only `build/web`. The script verifies the pinned Flutter 3.47.6 revision, resolves the locked dependencies, runs analysis, Flutter tests and backend unit tests, then builds the normal app and copies the font licences. Any failing check stops deployment.
+The existing site, `https://dampka.netlify.app`, is connected to the `master` branch of this GitHub repository. The first Git-based production build was published successfully on 8 December 2026. Netlify reads `netlify.toml`, runs `bash tool/netlify-build.sh`, and publishes only `build/web`. The script verifies the pinned Flutter 3.47.6 revision, resolves the locked dependencies, runs analysis, Flutter tests and backend unit tests, then builds the normal app and copies the font licences. Any failing check stops deployment.
 
 After repository linking, pushes to `master` trigger a production build automatically. Commit and push only reviewed changes that are ready to publish. Local edits alone do not deploy. Confirm the commit and Published status in Netlify; `/deployment.json` identifies the built Git commit. Browser adapter tests remain a separate Chrome check from the Validation section.
 
