@@ -61,6 +61,8 @@ supabase/.temp/
 /.codex/
 /audit_exports/
 /docs/*.md
+# Local checkpoint audit; share the six assignment guides, not internal audit notes.
+/docs/team_assignments/Checkpoint_Review.md
 /document/Smart_Plant_Companion_Project_Context*.md
 
 # Local caches, deployment state, credentials and signing material.

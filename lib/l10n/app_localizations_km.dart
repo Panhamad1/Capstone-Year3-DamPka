@@ -10,6 +10,186 @@ class AppLocalizationsKm extends AppLocalizations {
   AppLocalizationsKm([String locale = 'km']) : super(locale);
 
   @override
+  String get libraryCurrentSelection => 'ជម្រើសបច្ចុប្បន្ន';
+
+  @override
+  String get libraryTagline => 'ជ្រុងបៃតងតូចរបស់អ្នក';
+
+  @override
+  String get libraryDiscover => 'ស្វែងយល់អំពីរុក្ខជាតិ';
+
+  @override
+  String get libraryPreviewIntro =>
+      'បណ្ណាល័យសាកល្បង · កម្មវិធីបង្ហាញតែរុក្ខជាតិដែលបានបោះពុម្ព។';
+
+  @override
+  String get libraryIntro => 'ស្វែងរករុក្ខជាតិដែលសមនឹងកន្លែងរបស់អ្នក។';
+
+  @override
+  String get librarySearchTitle => 'ស្វែងរករុក្ខជាតិ';
+
+  @override
+  String get librarySearchSubtitle => 'ស្វែងរករុក្ខជាតិតាមឈ្មោះ។';
+
+  @override
+  String get libraryPlantName => 'ឈ្មោះរុក្ខជាតិ';
+
+  @override
+  String get librarySearchHelp =>
+      'ស្វែងរកតាមឈ្មោះទូទៅ ឈ្មោះខ្មែរ ឬឈ្មោះវិទ្យាសាស្ត្រ';
+
+  @override
+  String get librarySearchAction => 'ស្វែងរក';
+
+  @override
+  String get librarySearchHint => 'ស្វែងរកតាមឈ្មោះរុក្ខជាតិ...';
+
+  @override
+  String get librarySearchTooLong => 'សូមប្រើមិនលើសពី 100 តួអក្សរ។';
+
+  @override
+  String get libraryAllCategories => 'ប្រភេទរុក្ខជាតិទាំង 5';
+
+  @override
+  String get libraryCategory => 'ប្រភេទរុក្ខជាតិ';
+
+  @override
+  String get libraryDifficulty => 'កម្រិតងាយស្រួល';
+
+  @override
+  String get libraryAllPlants => 'រុក្ខជាតិទាំងអស់';
+
+  @override
+  String get libraryAllDifficulties => 'គ្រប់កម្រិត';
+
+  @override
+  String get libraryCategoryTable => 'ក្នុងផ្ទះ (លើតុ)';
+
+  @override
+  String get libraryCategoryFloor => 'ក្នុងផ្ទះ (លើកម្រាល)';
+
+  @override
+  String get libraryCategoryEdible => 'យ៉រ (រុក្ខជាតិបរិភោគ / ជី)';
+
+  @override
+  String get libraryCategoryFlowers => 'យ៉រ (ផ្កា / វល្លិ)';
+
+  @override
+  String get libraryCategoryOther => 'ផ្សេងៗ';
+
+  @override
+  String get libraryEasy => 'ងាយស្រួល';
+
+  @override
+  String get libraryMedium => 'មធ្យម';
+
+  @override
+  String get libraryHard => 'ពិបាក';
+
+  @override
+  String get libraryFiltersTitle => 'តម្រងរុក្ខជាតិ';
+
+  @override
+  String get libraryApplyFilters => 'អនុវត្តតម្រង';
+
+  @override
+  String get libraryFilterPlants => 'តម្រងរុក្ខជាតិ';
+
+  @override
+  String get libraryFilterHelp =>
+      'ជ្រើសរើសប្រភេទ និងកម្រិតងាយស្រួល រួចអនុវត្តតម្រង។';
+
+  @override
+  String get librarySearchResults => 'លទ្ធផលស្វែងរក';
+
+  @override
+  String get libraryMatchingPlants => 'រុក្ខជាតិដែលត្រូវគ្នា';
+
+  @override
+  String get librarySelectedFilters => 'តម្រងដែលបានជ្រើសរើស';
+
+  @override
+  String get libraryPreviewResults =>
+      'ឧទាហរណ៍រចនាប៉ុណ្ណោះ។ លទ្ធផលពិតប្រើទិន្នន័យរុក្ខជាតិដែលបានបោះពុម្ព។';
+
+  @override
+  String get libraryResultsDescription =>
+      'រុក្ខជាតិដែលត្រូវនឹងការស្វែងរក និងតម្រងរបស់អ្នក។';
+
+  @override
+  String get libraryChangeFilters => 'កែតម្រង';
+
+  @override
+  String get libraryClearSearch => 'លុបការស្វែងរក';
+
+  @override
+  String get libraryClearFilters => 'លុបតម្រង';
+
+  @override
+  String get libraryBrowsePlants => 'មើលរុក្ខជាតិ';
+
+  @override
+  String get libraryDesignPreview => 'គំរូរចនា';
+
+  @override
+  String get libraryNoMatches => 'រកមិនឃើញរុក្ខជាតិ';
+
+  @override
+  String get libraryNoMatchesHelp =>
+      'សូមសាកល្បងឈ្មោះផ្សេង ឬកែតម្រងដើម្បីមើលរុក្ខជាតិបន្ថែម។';
+
+  @override
+  String get libraryPhotoUnavailable => 'មិនមានរូបថត';
+
+  @override
+  String get libraryTab => 'បណ្ណាល័យ';
+
+  @override
+  String get libraryGardenTab => 'សួនខ្ញុំ';
+
+  @override
+  String get libraryRemindersTab => 'រំលឹក';
+
+  @override
+  String get libraryInfoTab => 'ព័ត៌មាន';
+
+  @override
+  String get libraryLoadingHeading => 'កំពុងផ្ទុកបណ្ណាល័យ';
+
+  @override
+  String get libraryLoadingTitle => 'កំពុងផ្ទុករុក្ខជាតិ';
+
+  @override
+  String get libraryLoadingExplanation =>
+      'បណ្ណាល័យរុក្ខជាតិកំពុងផ្ទុក។ សួនឯកជនរបស់អ្នកនៅតែត្រូវបានការពារ។';
+
+  @override
+  String get libraryEmptyHeading => 'បណ្ណាល័យកំពុងរៀបចំ';
+
+  @override
+  String get libraryEmptyTitle => 'មិនទាន់មានរុក្ខជាតិដែលបានបោះពុម្ព';
+
+  @override
+  String get libraryEmptyExplanation =>
+      'កំណត់ត្រាដែលមានស្រាប់ត្រូវបានរក្សាទុក។ រុក្ខជាតិដែលមិនទាន់បានបោះពុម្ព មិនត្រូវបានបង្ហាញក្នុងបណ្ណាល័យសាធារណៈទេ។';
+
+  @override
+  String get libraryErrorHeading => 'មិនអាចផ្ទុកបណ្ណាល័យបាន';
+
+  @override
+  String get libraryErrorTitle => 'មិនអាចផ្ទុករុក្ខជាតិបាន';
+
+  @override
+  String get libraryErrorExplanation =>
+      'សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្ដងទៀត។ នេះមិនមានន័យថាបណ្ណាល័យគ្មានរុក្ខជាតិទេ។';
+
+  @override
+  String get libraryRefresh => 'ផ្ទុកឡើងវិញ';
+
+  @override
+  String get libraryRetry => 'ព្យាយាមម្ដងទៀត';
+
+  @override
   String get authRequiredTitle => 'ចូលគណនីដើម្បីមើលសួន';
 
   @override
@@ -181,4 +361,1046 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get sessionLogoutExplanation =>
       'អត្តសញ្ញាណរបស់អ្នកបានផ្ទៀងផ្ទាត់សម្រាប់វគ្គនេះ។ សួនរបស់អ្នកជាឯកជន។ ការចាកចេញបញ្ចប់វគ្គនេះ ហើយការចាកចេញពីគ្រប់ឧបករណ៍ដកសិទ្ធិវគ្គ DamPka ទាំងអស់របស់អ្នក។';
+
+  @override
+  String get detailsReviewTitle => 'ព័ត៌មានរុក្ខជាតិកំពុងពិនិត្យ';
+
+  @override
+  String get detailsReviewBody =>
+      'គំរូរចនា។ បង្ហាញតែរុក្ខជាតិដែលបានផ្សព្វផ្សាយ។ ប្រើអង់គ្លេស បើខ្វះខ្លឹមសារខ្មែរដែលបានពិនិត្យ។';
+
+  @override
+  String get detailsPhotoMissing =>
+      'មិនមានរូបថតយោង\nមិនទាន់មានរូបថតដែលបានអនុម័ត';
+
+  @override
+  String get detailsNameFallback =>
+      'ប្រើឈ្មោះខ្មែរដែលបានពិនិត្យ បើមាន · បើមិនមាន ប្រើអង់គ្លេស';
+
+  @override
+  String get detailsCatalogue => 'ពីបញ្ជីរុក្ខជាតិ';
+
+  @override
+  String get detailsGlance => 'ព័ត៌មានសង្ខេប';
+
+  @override
+  String get detailsEssentials => 'ព័ត៌មានសំខាន់សម្រាប់អ្នកចាប់ផ្តើម';
+
+  @override
+  String get detailsSunlight => 'ពន្លឺថ្ងៃ';
+
+  @override
+  String get detailsWater => 'ទឹក';
+
+  @override
+  String get detailsDifficulty => 'កម្រិតលំបាក';
+
+  @override
+  String get detailsEdible => 'ផ្នែកអាចបរិភោគបាន';
+
+  @override
+  String get detailsUnderReview => 'កំពុងពិនិត្យ';
+
+  @override
+  String get detailsObserve => 'ពិនិត្យដី ឬឫស';
+
+  @override
+  String get detailsPending => 'រង់ចាំការពិនិត្យ';
+
+  @override
+  String get detailsAbout => 'អំពីរុក្ខជាតិនេះ';
+
+  @override
+  String get detailsAboutPending => 'មិនទាន់មានការពិពណ៌នាដែលបានពិនិត្យទេ។';
+
+  @override
+  String get detailsGallery => 'វិចិត្រសាលដំណាក់កាលលូតលាស់';
+
+  @override
+  String get detailsGalleryHelp =>
+      'រូបថតយោងដែលបានអនុម័តសម្រាប់ដំណាក់កាលពាក់ព័ន្ធ។';
+
+  @override
+  String get detailsYoung => 'ដំណាក់កាលក្មេង';
+
+  @override
+  String get detailsGrowing => 'កំពុងលូតលាស់';
+
+  @override
+  String get detailsFlower => 'ផ្កា / ផ្លែ';
+
+  @override
+  String get detailsRest => 'សម្រាក';
+
+  @override
+  String get detailsStagePhotoMissing => 'មិនទាន់មានរូបថតដំណាក់កាលនេះ';
+
+  @override
+  String get detailsNoReference => 'មិនទាន់មានរូបថតយោងដែលបានអនុម័តទេ។';
+
+  @override
+  String get detailsReferenceGallery => 'វិចិត្រសាលយោង';
+
+  @override
+  String get detailsGalleryDisclaimer =>
+      'នេះជារុក្ខជាតិឧទាហរណ៍ មិនមែនជាការព្យាករណ៍អាយុទេ។ ការមើលនៅទីនេះមិនប្តូរសួនដែលបានរក្សាទុកទេ។';
+
+  @override
+  String get detailsPhotoCreditsHelp =>
+      'ព័ត៌មានអ្នកថតរូប និងអាជ្ញាបណ្ណបង្ហាញជាមួយរូបថតដែលបានអនុម័ត។';
+
+  @override
+  String get detailsCare => 'ការណែនាំថែទាំ';
+
+  @override
+  String get detailsCareHelp => 'ព័ត៌មានថែទាំដែលបានពិនិត្យ បើមាន';
+
+  @override
+  String get detailsLightPending => 'ការណែនាំអំពីពន្លឺកំពុងពិនិត្យ។';
+
+  @override
+  String get detailsWatering => 'ការស្រោចទឹក';
+
+  @override
+  String get detailsWaterPending =>
+      'ការណែនាំអំពីសំណើមកំពុងពិនិត្យ។ ការរំលឹកគឺដើម្បីពិនិត្យ មិនមែនជាបញ្ជាឱ្យស្រោចទឹកទេ។';
+
+  @override
+  String get detailsSoil => 'ដី និងផើង';
+
+  @override
+  String get detailsSoilPending => 'ការណែនាំអំពីដី និងផើងកំពុងពិនិត្យ។';
+
+  @override
+  String get detailsGrowingHarvest => 'ការដាំ និងប្រមូលផល';
+
+  @override
+  String get detailsApplicable => 'បង្ហាញតែព័ត៌មានពាក់ព័ន្ធដែលបានពិនិត្យ';
+
+  @override
+  String get detailsGrowingGuidance => 'ការណែនាំដាំដុះ';
+
+  @override
+  String get detailsGrowingPending => 'ការណែនាំដាំដុះកំពុងពិនិត្យ។';
+
+  @override
+  String get detailsHarvestGuidance => 'ការណែនាំប្រមូលផល';
+
+  @override
+  String get detailsHarvestPending => 'ការណែនាំប្រមូលផលកំពុងពិនិត្យ។';
+
+  @override
+  String get detailsProblems => 'បញ្ហារុក្ខជាតិ';
+
+  @override
+  String get detailsProblemsPending => 'ព័ត៌មានបញ្ហារុក្ខជាតិកំពុងពិនិត្យ។';
+
+  @override
+  String get detailsCommonProblems => 'បញ្ហាទូទៅ';
+
+  @override
+  String get detailsSymptoms => 'ស្គាល់រោគសញ្ញា និងស្វែងរកជំហានបន្ទាប់';
+
+  @override
+  String get detailsGuidanceReview => 'ការណែនាំកំពុងពិនិត្យ';
+
+  @override
+  String get detailsProblemsReview =>
+      'យើងកំពុងពិនិត្យព័ត៌មានបញ្ហា និងប្រភពសម្រាប់រុក្ខជាតិនេះ។';
+
+  @override
+  String get detailsPropagation => 'ការណែនាំបន្តពូជ';
+
+  @override
+  String get detailsPropagationReview => 'ការណែនាំបន្តពូជកំពុងពិនិត្យ';
+
+  @override
+  String get detailsPropagationPending =>
+      'មិនទាន់មានការណែនាំបន្តពូជដែលបានពិនិត្យទេ។';
+
+  @override
+  String get detailsSafety => 'សុវត្ថិភាព និងការប៉ះពាល់';
+
+  @override
+  String get detailsHumanSafety =>
+      'ព័ត៌មានសុវត្ថិភាពសម្រាប់មនុស្សរង់ចាំការពិនិត្យ។';
+
+  @override
+  String get detailsPetSafety =>
+      'ព័ត៌មានសុវត្ថិភាពសម្រាប់សត្វចិញ្ចឹមរង់ចាំការពិនិត្យ។ ការខ្វះភស្តុតាងមិនមានន័យថាមានសុវត្ថិភាពទេ។';
+
+  @override
+  String get detailsSources => 'ប្រភព និងការផ្តល់កិត្តិយស';
+
+  @override
+  String get detailsSourcesHelp => 'ប្រភពស្រាវជ្រាវ និងរូបភាពរបស់រុក្ខជាតិនេះ';
+
+  @override
+  String get detailsViewSources => 'មើលប្រភពរុក្ខជាតិ និងកិត្តិយសរូបថត';
+
+  @override
+  String get detailsEvidence => 'ភស្តុតាង និងវិសាលភាពសម្រាប់រុក្ខជាតិនេះ';
+
+  @override
+  String get detailsCreator => 'អ្នកបង្កើតរូបថត និងអាជ្ញាបណ្ណ';
+
+  @override
+  String get detailsApprovedPhotos => 'ផ្សព្វផ្សាយតែរូបថតយោងដែលបានអនុម័ត';
+
+  @override
+  String get detailsIllustrations =>
+      'មិនមានរូបថតដែលបានអនុម័តទេ។ រូបគំនូរដែលមានគឺជាគំរូរចនា។';
+
+  @override
+  String get detailsCreditsTitle => 'ប្រភព និងកិត្តិយសរូបថត';
+
+  @override
+  String get detailsPublicationNote =>
+      'គំរូរចនា · ការផ្សព្វផ្សាយ និងការពិនិត្យស្រាវជ្រាវត្រូវការការអនុម័តដាច់ដោយឡែក។';
+
+  @override
+  String get detailsAdd => 'បន្ថែមទៅសួនរបស់ខ្ញុំ';
+
+  @override
+  String get detailsAddUnavailable =>
+      'មិនអាចប្រើក្នុងគំរូនេះទេ។ ការបង្កើតសួនមិនទាន់ភ្ជាប់។';
+
+  @override
+  String get detailsResearchSources => 'ប្រភពស្រាវជ្រាវ';
+
+  @override
+  String get detailsResearchPending =>
+      'តំណស្រាវជ្រាវដែលបានពិនិត្យនឹងបង្ហាញនៅទីនេះ។';
+
+  @override
+  String get detailsNoPhotoTitle => 'មិនមានរូបថតយោងដែលបានអនុម័ត';
+
+  @override
+  String get detailsCreditsPending =>
+      'មិនទាន់មានរូបថតយោងដែលបានអនុម័តទេ។ អ្នកបង្កើតរូបថត អាជ្ញាបណ្ណ និងប្រភពនឹងបង្ហាញជាមួយរូបថតដែលបានអនុម័ត។';
+
+  @override
+  String get gardenStageYoung => 'ក្មេង / ទើបដាំ';
+
+  @override
+  String get gardenStageActive => 'កំពុងលូតលាស់';
+
+  @override
+  String get gardenStageFlower => 'ចេញផ្កា / ផ្លែ / ប្រមូលផល';
+
+  @override
+  String get gardenStageRest => 'លូតលាស់យឺត / សម្រាក';
+
+  @override
+  String get gardenClimate => 'អាកាសធាតុតំបន់';
+
+  @override
+  String get gardenPlace => 'កន្លែងដាំ';
+
+  @override
+  String get gardenPot => 'ទំហំផើង';
+
+  @override
+  String get gardenMedium => 'សារធាតុដាំដុះ';
+
+  @override
+  String get gardenRain => 'ការប៉ះទឹកភ្លៀង';
+
+  @override
+  String get gardenReminderOff => 'បិទ · មិនមានការរំលឹកដដែលៗ';
+
+  @override
+  String get gardenDays => 'ថ្ងៃ';
+
+  @override
+  String get gardenPersonalChoice => 'ជម្រើសផ្ទាល់ខ្លួន';
+
+  @override
+  String get gardenMockNotice =>
+      'សួនគំរូ · ទិន្នន័យបណ្ដោះអាសន្នប៉ុណ្ណោះ។ មិនរក្សាទុកទៅគណនី ឬពពកពិតទេ។';
+
+  @override
+  String get gardenPlanHelp =>
+      'ជ្រើសផែនការថែទាំផ្ទាល់ខ្លួនសម្រាប់រុក្ខជាតិនេះ។';
+
+  @override
+  String get gardenChoosePlan => 'ជ្រើសផែនការថែទាំ';
+
+  @override
+  String get gardenReviewedOnly => 'អាចចម្លងតែគំរូសកម្មដែលបានពិនិត្យ។';
+
+  @override
+  String get gardenTemplatePending => 'គំរូថែទាំមិនទាន់រួច';
+
+  @override
+  String get gardenTemplatePendingHelp =>
+      'គំរូថែទាំរង់ចាំការពិនិត្យ។ មិនចម្លងកិច្ចការអសកម្ម ឬមិនទាន់ពិនិត្យទេ។';
+
+  @override
+  String get gardenOwnPlan => 'បង្កើតផែនការផ្ទាល់ខ្លួន';
+
+  @override
+  String get gardenEmptyPlan => 'ចាប់ផ្ដើមជាមួយផែនការទទេ';
+
+  @override
+  String get gardenEmptyPlanHelp =>
+      'បន្ថែមការពិនិត្យ កិច្ចការ និងដំណាក់កាលនៅពេលក្រោយ។ មិនបើកគំរូមិនទាន់ពិនិត្យទេ។';
+
+  @override
+  String get gardenNoWaterSchedule => 'មិនមានកាលវិភាគស្រោចទឹកស្វ័យប្រវត្តិ។';
+
+  @override
+  String get gardenNextSetup => 'បន្ទាប់៖ ព័ត៌មានរុក្ខជាតិ និងបរិយាកាសដាំដុះ។';
+
+  @override
+  String get gardenContinuePlan => 'បន្តជាមួយផែនការផ្ទាល់ខ្លួន';
+
+  @override
+  String get gardenSetupHelp =>
+      'រក្សាទុកព័ត៌មានរុក្ខជាតិ។ អ្នកអាចកែបាននៅពេលក្រោយ។';
+
+  @override
+  String get gardenStepOne => 'ជំហាន ១ នៃ ៣ · ព័ត៌មានរុក្ខជាតិ';
+
+  @override
+  String get gardenNickname => 'ឈ្មោះហៅក្រៅ (ជាជម្រើស)';
+
+  @override
+  String get gardenNicknameError => 'ប្រើមិនលើស ១០០ តួអក្សរក្នុងគំរូនេះ។';
+
+  @override
+  String get gardenStartDate => 'ថ្ងៃចាប់ផ្ដើម';
+
+  @override
+  String get gardenStage => 'ដំណាក់កាលលូតលាស់';
+
+  @override
+  String get gardenChooseStage => 'ជ្រើសដំណាក់កាលដែលអ្នកសង្កេតឃើញ';
+
+  @override
+  String get gardenStageHelp =>
+      'បង្ហាញតែដំណាក់កាលពាក់ព័ន្ធ។ ការមើលវិចិត្រសាលមិនប្ដូរជម្រើសនេះទេ។';
+
+  @override
+  String get gardenStageGuidance => 'ការណែនាំដំណាក់កាល';
+
+  @override
+  String get gardenBeginnerTip => 'គន្លឹះសម្រាប់អ្នកចាប់ផ្ដើម';
+
+  @override
+  String get gardenObserveStage =>
+      'ជ្រើសដំណាក់កាលតាមការសង្កេត។ ដំណាក់កាលខ្លះមិនអនុវត្តចំពោះរុក្ខជាតិទាំងអស់ទេ។';
+
+  @override
+  String get gardenContinueConditions => 'បន្តទៅបរិយាកាសដាំដុះ';
+
+  @override
+  String get gardenConditions => 'បរិយាកាសដាំដុះ';
+
+  @override
+  String get gardenConditionsHelp =>
+      'កត់ត្រាបរិយាកាស ហើយជ្រើសចន្លោះពេលរំលឹកដោយខ្លួនឯង។';
+
+  @override
+  String get gardenYourConditions => 'បរិយាកាសដាំដុះរបស់អ្នក';
+
+  @override
+  String get gardenStepTwo => 'ជំហាន ២ នៃ ៣ · ជ្រើសអ្វីដែលសមនឹងរុក្ខជាតិ។';
+
+  @override
+  String get gardenNotSelected => 'មិនទាន់ជ្រើស';
+
+  @override
+  String get gardenNotSure => 'មិនប្រាកដ?';
+
+  @override
+  String get gardenConditionsTip =>
+      'ពិពណ៌នាអ្វីដែលស្រដៀងបំផុត ឬទុកទទេ។ ជម្រើសទាំងនេះមិនគណនាការណែនាំថែទាំទេ។';
+
+  @override
+  String get gardenEditConditions => 'កែបរិយាកាសដាំដុះ';
+
+  @override
+  String get gardenSaveConditions => 'រក្សាទុកបរិយាកាស';
+
+  @override
+  String get gardenConditionError => 'ប្រើមិនលើស ២០០ តួអក្សរក្នុងគំរូនេះ។';
+
+  @override
+  String get gardenIntervalUnchanged => 'ចន្លោះពេលរបស់អ្នកមិនប្ដូរ';
+
+  @override
+  String get gardenIntervalUnchangedHelp =>
+      'ការប្ដូរបរិយាកាសមិនប្ដូរចន្លោះពេលរំលឹកដែលអ្នកជ្រើសទេ។';
+
+  @override
+  String get gardenReviewReminders => 'មើលផែនការរំលឹក';
+
+  @override
+  String get gardenReminders => 'ផែនការរំលឹកផ្ទាល់ខ្លួន';
+
+  @override
+  String get gardenStepThree => 'ជំហាន ៣ នៃ ៣ · មើលផែនការផ្ទាល់ខ្លួន';
+
+  @override
+  String get gardenCheckReminder => 'ការរំលឹកពិនិត្យរបស់អ្នក';
+
+  @override
+  String get gardenChooseInterval => 'ជ្រើសចន្លោះពេលដោយខ្លួនឯង';
+
+  @override
+  String get gardenReminderHelp =>
+      'កត់ត្រាបរិយាកាសជាមួយរុក្ខជាតិ។ ជ្រើសចន្លោះពេលដែលសមនឹងអ្នក។ ពិនិត្យរុក្ខជាតិមុនស្រោចទឹក។';
+
+  @override
+  String get gardenHowCheck => 'របៀបពិនិត្យ';
+
+  @override
+  String get gardenCheckPending =>
+      'ការណែនាំពិនិត្យរុក្ខជាតិនេះកំពុងពិនិត្យ។ មិនបើកការណែនាំស្រោចទឹកទេ។';
+
+  @override
+  String get gardenMakeWork => 'កែឱ្យសមនឹងអ្នក';
+
+  @override
+  String get gardenEditable => 'កាលវិភាគរបស់អ្នកអាចកែបាន។';
+
+  @override
+  String get gardenFrequency => 'ភាពញឹកញាប់នៃការរំលឹក';
+
+  @override
+  String get gardenCustomPrompt => 'ឬកំណត់ចន្លោះពេលផ្ទាល់ខ្លួន';
+
+  @override
+  String get gardenCustomInterval => 'ជ្រើសចន្លោះពេលផ្ទាល់ខ្លួន';
+
+  @override
+  String get gardenReminderStatus => 'ស្ថានភាពរំលឹក';
+
+  @override
+  String get gardenFertilizerOff =>
+      'ការរំលឹកដាក់ជីនៅបិទ។ មិនបើកការណែនាំដាក់ជីមិនទាន់ពិនិត្យទេ។';
+
+  @override
+  String get gardenIntervalTitle => 'ចន្លោះពេលរំលឹក';
+
+  @override
+  String get gardenSelectedInterval => 'ចន្លោះពេលដែលជ្រើស';
+
+  @override
+  String get gardenPersonalSchedule => 'កាលវិភាគផ្ទាល់ខ្លួន';
+
+  @override
+  String get gardenScheduleDisclaimer =>
+      'នេះកំណត់ការពិនិត្យ ឬកិច្ចការ មិនមែនការណែនាំស្រោចទឹកដែលបានផ្ទៀងផ្ទាត់ទេ។';
+
+  @override
+  String get gardenCustomDays => 'ចំនួនថ្ងៃគត់ផ្ទាល់ខ្លួន';
+
+  @override
+  String get gardenPositiveDays =>
+      'ចំនួនថ្ងៃគត់វិជ្ជមាន ត្រូវពិនិត្យមុនរក្សាទុក។';
+
+  @override
+  String get gardenIntervalError => 'បញ្ចូលចំនួនថ្ងៃគត់វិជ្ជមាន។';
+
+  @override
+  String get gardenUseInterval => 'ប្រើចន្លោះពេលនេះ';
+
+  @override
+  String get gardenSavePlant => 'រក្សាទុករុក្ខជាតិ';
+
+  @override
+  String get gardenSaving => 'កំពុងរក្សាទុក';
+
+  @override
+  String get gardenSavingTitle => 'កំពុងរក្សាទុកការផ្លាស់ប្ដូរ';
+
+  @override
+  String get gardenSavingHelp => 'កំពុងរក្សាទុក។ សូមរង់ចាំការបញ្ជាក់។';
+
+  @override
+  String get gardenSaved => 'បានរក្សាទុក';
+
+  @override
+  String get gardenSavedTitle => 'បានរក្សាទុកការផ្លាស់ប្ដូរ';
+
+  @override
+  String get gardenMockSavedHelp =>
+      'រក្សាទុកក្នុងសួនគំរូប៉ុណ្ណោះ។ មិនរក្សាទុកទៅ Supabase ទេ។ ការចាប់ផ្ដើមគំរូឡើងវិញនឹងសម្អាតទិន្នន័យ។';
+
+  @override
+  String get gardenSaveFailed => 'មិនអាចរក្សាទុកបាន';
+
+  @override
+  String get gardenFailedTitle => 'មិនទាន់បញ្ជាក់ថាបានរក្សាទុក';
+
+  @override
+  String get gardenFailedHelp =>
+      'រក្សាទុកទិន្នន័យបញ្ចូល។ ការសាកល្បងម្ដងទៀតប្រើប្រតិបត្តិការដដែល ដើម្បីជៀសវាងរុក្ខជាតិស្ទួនពេលបាត់ការឆ្លើយតប។';
+
+  @override
+  String get gardenReviewChange => 'មើលការផ្លាស់ប្ដូររង់ចាំ';
+
+  @override
+  String get gardenPendingTitle => 'នៅតែត្រូវការការបញ្ជាក់';
+
+  @override
+  String get gardenPendingHelp =>
+      'នេះជាទិន្នន័យសម្រាប់មើលប៉ុណ្ណោះ។ ត្រឡប់ ហើយសាកល្បងរក្សាទុកដដែល ដើម្បីបញ្ជាក់លទ្ធផលមុនកែ ឬផ្ញើថ្មី។';
+
+  @override
+  String get gardenContinue => 'បន្ត';
+
+  @override
+  String get gardenHomeHelp => 'កន្លែងតូចសម្រាប់រុក្ខជាតិដែលអ្នកដាំ។';
+
+  @override
+  String get gardenYourPlants => 'រុក្ខជាតិរបស់អ្នក';
+
+  @override
+  String get gardenNoPlants => 'មិនទាន់បន្ថែមរុក្ខជាតិ';
+
+  @override
+  String get gardenStartLibrary =>
+      'ជ្រើសរុក្ខជាតិពីបណ្ណាល័យ ដើម្បីសាកល្បងគំរូនេះ។';
+
+  @override
+  String get gardenNoCopiedTasks =>
+      'ផែនការផ្ទាល់ខ្លួនទទេ · មិនចម្លងកិច្ចការ។ ចន្លោះពេលពិនិត្យជាជម្រើសផ្ទាល់ខ្លួន។ ការតាមដានកិច្ចការនឹងបង្កើតនៅពេលក្រោយ។';
+
+  @override
+  String get gardenSectionPending => 'ផ្នែកនេះមិនទាន់ភ្ជាប់ក្នុងគំរូទេ។';
+
+  @override
+  String get myGardenJourney => 'ដំណើរដាំដុះរបស់អ្នកចាប់ផ្ដើមនៅទីនេះ។';
+
+  @override
+  String get myGardenEmptyTitle => 'សួនរបស់អ្នកនៅទទេ';
+
+  @override
+  String get myGardenEmptyHelp =>
+      'មើលបណ្ណាល័យរុក្ខជាតិ ហើយបន្ថែមរុក្ខជាតិដំបូង ដើម្បីចាប់ផ្ដើមតាមដានការថែទាំ និងការលូតលាស់។';
+
+  @override
+  String get myGardenMadeForYou => 'សម្រាប់សួនតូចរបស់អ្នក';
+
+  @override
+  String get myGardenPlantsAppear => 'រុក្ខជាតិដែលអ្នកបន្ថែមនឹងបង្ហាញនៅទីនេះ។';
+
+  @override
+  String get myGardenPreviewBadge => 'សួនឯកជន · គំរូរចនា';
+
+  @override
+  String get myGardenYourGardenPlants => 'រុក្ខជាតិក្នុងសួនរបស់អ្នក';
+
+  @override
+  String get myGardenAdd => 'បន្ថែម';
+
+  @override
+  String get myGardenTodayCare => 'ការថែទាំថ្ងៃនេះ';
+
+  @override
+  String get myGardenNothingDue =>
+      'មិនមានកិច្ចការផ្ទាល់ខ្លួនដែលត្រូវធ្វើថ្ងៃនេះទេ។';
+
+  @override
+  String get myGardenDueHelp => 'កិច្ចការដល់ពេលតាមផែនការផ្ទាល់ខ្លួន';
+
+  @override
+  String get myGardenOverdue => 'ហួសកំណត់';
+
+  @override
+  String get myGardenDueToday => 'ដល់ពេលថ្ងៃនេះ';
+
+  @override
+  String get myGardenUpcoming => 'ពេលខាងមុខ';
+
+  @override
+  String get myGardenSeeReminders => 'មើលការរំលឹក';
+
+  @override
+  String get myGardenCount => 'ចំនួនរុក្ខជាតិ';
+
+  @override
+  String get myGardenNoTask => 'មិនទាន់មានកិច្ចការតាមកាលវិភាគ';
+
+  @override
+  String get myGardenStopped => 'បានបញ្ឈប់';
+
+  @override
+  String get myGardenStoppedHelp =>
+      'រក្សាទុកប្រវត្តិ ប៉ុន្តែបញ្ឈប់ការរំលឹកពិនិត្យ។';
+
+  @override
+  String get myGardenNextCheck => 'ការពិនិត្យបន្ទាប់';
+
+  @override
+  String get myGardenCheckTask => 'ពិនិត្យដី ឬឫស';
+
+  @override
+  String get myGardenSetIntervalLater =>
+      'មិនមានការរំលឹកពិនិត្យដដែលៗ។ អ្នកអាចកំណត់ចន្លោះពេល ពេលមានកម្មវិធីតាមដានការថែទាំ។';
+
+  @override
+  String get myGardenLoadingHeading => 'កំពុងផ្ទុកសួនរបស់អ្នក';
+
+  @override
+  String get myGardenLoadingTitle => 'កំពុងផ្ទុកសួនរបស់អ្នក';
+
+  @override
+  String get myGardenLoadingHelp =>
+      'កំពុងផ្ទុករុក្ខជាតិសម្រាប់គណនីគំរូ។ បង្ហាញសួនទទេ តែបន្ទាប់ពីទទួលការឆ្លើយតបជោគជ័យដែលមិនមានរុក្ខជាតិ។';
+
+  @override
+  String get myGardenErrorHeading => 'មិនអាចផ្ទុកសួនបាន';
+
+  @override
+  String get myGardenErrorTitle => 'មិនអាចផ្ទុកសួនរបស់អ្នកបាន';
+
+  @override
+  String get myGardenErrorHelp =>
+      'យើងមិនអាចផ្ទុកសួនបាន។ នេះមិនមានន័យថាសួនទទេទេ។ ពិនិត្យការតភ្ជាប់ ហើយសាកល្បងម្ដងទៀត។ បើសម័យប្រើប្រាស់បានបញ្ចប់ សូមចូលម្ដងទៀត។';
+
+  @override
+  String get myGardenForbiddenHeading => 'មិនអាចចូលមើលសួន';
+
+  @override
+  String get myGardenForbiddenTitle => 'មិនអាចចូលមើលសួននេះបាន';
+
+  @override
+  String get myGardenForbiddenHelp =>
+      'សម័យប្រើប្រាស់នេះមិនមានសិទ្ធិមើលសួននេះទេ។ មិនបង្ហាញរុក្ខជាតិឯកជនទេ។ សូមចូលជាមួយគណនីត្រឹមត្រូវ មុនសាកល្បងម្ដងទៀត។';
+
+  @override
+  String get myGardenTrackerPending =>
+      'ការតាមដានការថែទាំជាជំហានបន្ទាប់។ គំរូនេះរក្សាជម្រើសរុក្ខជាតិរបស់អ្នក មិនកត់ត្រាសកម្មភាពថែទាំទេ។';
+
+  @override
+  String get myGardenRemindersPending =>
+      'អេក្រង់រំលឹកមិនទាន់ភ្ជាប់។ ចំនួននៅសួនគណនាតាមចន្លោះពេលកិច្ចការផ្ទាល់ខ្លួន។';
+
+  @override
+  String get myGardenMockSignInHelp =>
+      'គំរូប៉ុណ្ណោះ៖ ជ្រើស Garden view: saved ដើម្បីសាកល្បងសម័យគណនីគំរូ។ មិនចូល Telegram ពិតទេ។';
+
+  @override
+  String get trackerFullPlan => 'ផែនការថែទាំពេញលេញ';
+
+  @override
+  String get trackerPlanHelp =>
+      'មើលកិច្ចការទាំងអស់នៅទីនេះ។ ចុចកែផែនការ ដើម្បីកែច្បាប់ចម្លងផ្ទាល់ខ្លួន។';
+
+  @override
+  String get trackerPreview => 'រុក្ខជាតិសួនគំរូ';
+
+  @override
+  String get trackerGettingStarted => 'ការចាប់ផ្ដើម';
+
+  @override
+  String get trackerProgress => 'វឌ្ឍនភាពបញ្ជី';
+
+  @override
+  String get trackerOneTime => 'បញ្ជីកិច្ចការម្ដង';
+
+  @override
+  String get trackerViewSteps => 'មើលជំហានទាំងអស់';
+
+  @override
+  String get trackerCareTasks => 'កិច្ចការថែទាំ';
+
+  @override
+  String get trackerRecordActualCare =>
+      'កត់ត្រាការសង្កេត និងការថែទាំ ពេលអ្នកបានធ្វើ។';
+
+  @override
+  String get trackerEditPlan => 'កែផែនការថែទាំ';
+
+  @override
+  String get trackerPersonalPlan => 'ផែនការផ្ទាល់ខ្លួន';
+
+  @override
+  String get trackerOnlyThisEntry =>
+      'ការកែប្រែប៉ះពាល់តែរុក្ខជាតិនេះ។ ត្រឡប់វិញ ដើម្បីបោះបង់ការកែប្រែមិនទាន់រក្សាទុក។';
+
+  @override
+  String get trackerSavePlan => 'រក្សាទុកផែនការថែទាំ';
+
+  @override
+  String get trackerFertilize => 'ដាក់ជី';
+
+  @override
+  String get trackerFertilized => 'បានដាក់ជី';
+
+  @override
+  String get trackerFertilizerGuide => 'ព័ត៌មានអំពីជី';
+
+  @override
+  String get trackerFertilizerPending =>
+      'រង់ចាំការពិនិត្យ។ មិនបើកចន្លោះពេល ឬការណែនាំដាក់ជីដែលមិនទាន់ផ្ទៀងផ្ទាត់ទេ។';
+
+  @override
+  String get trackerFertilizerSafety =>
+      'អនុវត្តតាមការណែនាំដែលបានពិនិត្យ និងស្លាកផលិតផល។ ការរំលឹកផ្ទាល់ខ្លួនមិនមែនជាការណែនាំស្រាវជ្រាវទេ។';
+
+  @override
+  String get trackerFertilizerReminder => 'ការរំលឹកដាក់ជី';
+
+  @override
+  String get trackerKeepOff => 'ទុកការរំលឹកបិទ';
+
+  @override
+  String get trackerUsePersonalReminder => 'រក្សាទុកជម្រើសរំលឹកផ្ទាល់ខ្លួន';
+
+  @override
+  String get trackerSetInterval => 'កំណត់ចន្លោះពេល';
+
+  @override
+  String get trackerNotSet => 'មិនទាន់កំណត់';
+
+  @override
+  String get trackerRecordCheck => 'កត់ត្រាការពិនិត្យ';
+
+  @override
+  String get trackerLastObservation => 'ការសង្កេតចុងក្រោយ';
+
+  @override
+  String get trackerWaterSeparate => 'ការស្រោចទឹកកត់ត្រាដាច់ដោយឡែក';
+
+  @override
+  String get trackerWaterSeparateHelp =>
+      'សង្កេតសំណើម។ កត់ត្រាការស្រោចទឹកពិតដាច់ដោយឡែក។';
+
+  @override
+  String get trackerRecordCare => 'កត់ត្រាការថែទាំ';
+
+  @override
+  String get trackerRecordWater => 'កត់ត្រាការស្រោចទឹក';
+
+  @override
+  String get trackerWatered => 'បានស្រោចទឹក';
+
+  @override
+  String get trackerObserved => 'បានសង្កេតសំណើម';
+
+  @override
+  String get trackerTaskDone => 'បានធ្វើកិច្ចការផ្ទាល់ខ្លួន';
+
+  @override
+  String get trackerRecordTask => 'កត់ត្រាកិច្ចការដែលបានធ្វើ';
+
+  @override
+  String get trackerRecordFertilizer => 'កត់ត្រាការដាក់ជី';
+
+  @override
+  String get trackerSaveRecord => 'រក្សាទុកកំណត់ត្រា';
+
+  @override
+  String get trackerConfirmWater => 'បញ្ជាក់ថាបានស្រោចទឹក';
+
+  @override
+  String get trackerDidWater => 'តើអ្នកបានស្រោចទឹកពិតមែនទេ?';
+
+  @override
+  String get trackerWaterConfirmHelp =>
+      'បញ្ជាក់តែពេលបានស្រោចទឹក។ កិច្ចការដល់ពេល ឬការសង្កេតថាស្ងួត មិនមែនជាកំណត់ត្រាស្រោចទឹកទេ។';
+
+  @override
+  String get trackerDidFertilize => 'តើអ្នកបានដាក់ជីពិតមែនទេ?';
+
+  @override
+  String get trackerFertilizerRecordHelp =>
+      'នេះកត់ត្រាសកម្មភាពដែលអ្នកបានធ្វើ។ វាមិនបើកកាលវិភាគ ឬធ្វើឱ្យការណែនាំរង់ចាំក្លាយជាការណែនាំអនុម័តទេ។';
+
+  @override
+  String get trackerDidTask => 'តើអ្នកបានធ្វើកិច្ចការនេះទេ?';
+
+  @override
+  String get trackerTaskRecordHelp =>
+      'បញ្ជាក់តែកិច្ចការដែលបានជ្រើស។ កិច្ចការផ្សេងមិនប្ដូរ។';
+
+  @override
+  String get trackerDateTime => 'ថ្ងៃ និងម៉ោង';
+
+  @override
+  String get trackerOptionalNote => 'កំណត់ចំណាំជាជម្រើស';
+
+  @override
+  String get trackerRecordError =>
+      'ពិនិត្យទិន្នន័យ។ អត្ថបទត្រូវស្ថិតក្នុងកម្រិតគំរូ ថ្ងៃត្រូវនៅចន្លោះថ្ងៃចាប់ផ្ដើម និងពេលនេះ ហើយចន្លោះពេលត្រូវសមនឹងប្រតិទិន។';
+
+  @override
+  String get trackerReviewObservation => 'មើលការសង្កេត';
+
+  @override
+  String get trackerWhatObserved => 'អ្នកបានសង្កេតឃើញអ្វី?';
+
+  @override
+  String get trackerNotSaved => 'បានជ្រើសការសង្កេត · មិនទាន់រក្សាទុក';
+
+  @override
+  String get trackerObservationHelp =>
+      'ជ្រើសការសង្កេត រួចរក្សាទុក។ ការពិនិត្យមិនកត់ត្រាស្រោចទឹក ឬបើកការណែនាំទេ។';
+
+  @override
+  String get trackerDry => 'ស្ងួត';
+
+  @override
+  String get trackerMoist => 'សើមល្មម';
+
+  @override
+  String get trackerWet => 'សើមខ្លាំង';
+
+  @override
+  String get trackerSelectObservation => 'ជ្រើសការសង្កេតជាមុន';
+
+  @override
+  String get trackerSaveObservation => 'រក្សាទុកការសង្កេត';
+
+  @override
+  String get trackerNeverByDate => 'កុំស្រោចទឹកតាមថ្ងៃតែមួយមុខ';
+
+  @override
+  String get trackerCheckSafety =>
+      'ការរំលឹកគឺដើម្បីពិនិត្យដី ឬឫស។ ប្រើការណែនាំដែលបានពិនិត្យសម្រាប់រុក្ខជាតិ មុនសម្រេចស្រោចទឹក។';
+
+  @override
+  String get trackerPersonalNote => 'កំណត់ចំណាំផ្ទាល់ខ្លួន';
+
+  @override
+  String get trackerGardenNote => 'កំណត់ចំណាំសួន';
+
+  @override
+  String get trackerSaveNote => 'រក្សាទុកកំណត់ចំណាំ';
+
+  @override
+  String get trackerNoteLimit => 'ប្រើមិនលើស ៤០០០ តួអក្សរក្នុងគំរូនេះ។';
+
+  @override
+  String get trackerMyNotes => 'កំណត់ចំណាំរបស់ខ្ញុំ';
+
+  @override
+  String get trackerEditNote => 'កែកំណត់ចំណាំ';
+
+  @override
+  String get trackerNoNote => 'មិនទាន់មានកំណត់ចំណាំផ្ទាល់ខ្លួន។';
+
+  @override
+  String get trackerChecklistMilestone => 'បញ្ជី និងចំណុចសំខាន់';
+
+  @override
+  String get trackerChecklist => 'ជំហានក្នុងបញ្ជី';
+
+  @override
+  String get trackerMilestone => 'ចំណុចសំខាន់';
+
+  @override
+  String get trackerPersonalItem => 'បញ្ជី ឬចំណុចសំខាន់ផ្ទាល់ខ្លួន';
+
+  @override
+  String get trackerItemHelp =>
+      'កត់ត្រាអ្វីដែលអ្នកបានសង្កេត។ មិនមានការព្យាករណ៍លូតលាស់ស្វ័យប្រវត្តិ។';
+
+  @override
+  String get trackerItem => 'ធាតុ';
+
+  @override
+  String get trackerItemError => 'បញ្ចូលធាតុផ្ទាល់ខ្លួនមិនលើស ៣០០ តួអក្សរ។';
+
+  @override
+  String get trackerCompleted => 'បានធ្វើរួច';
+
+  @override
+  String get trackerReached => 'បានសម្រេច';
+
+  @override
+  String get trackerDateObserved => 'ថ្ងៃសង្កេត';
+
+  @override
+  String get trackerNotRecorded => 'មិនទាន់កត់ត្រា';
+
+  @override
+  String get trackerSaveItem => 'រក្សាទុកធាតុ';
+
+  @override
+  String get trackerChecklistHelp =>
+      'បញ្ជីផ្ទាល់ខ្លួន · លទ្ធផលតាមកំណត់ត្រារបស់អ្នក';
+
+  @override
+  String get trackerNoSteps => 'មិនទាន់មានជំហានក្នុងបញ្ជីផ្ទាល់ខ្លួន។';
+
+  @override
+  String get trackerAddStep => 'បន្ថែមជំហាន';
+
+  @override
+  String get trackerEditSteps => 'កែជំហាន';
+
+  @override
+  String get trackerMilestones => 'ចំណុចសំខាន់';
+
+  @override
+  String get trackerMilestonesHelp => 'អបអរវឌ្ឍនភាពរបស់រុក្ខជាតិ។';
+
+  @override
+  String get trackerNoMilestones => 'មិនទាន់មានចំណុចសំខាន់ផ្ទាល់ខ្លួន។';
+
+  @override
+  String get trackerAddMilestone => 'បន្ថែមចំណុចសំខាន់';
+
+  @override
+  String get trackerTaskName => 'ឈ្មោះកិច្ចការ';
+
+  @override
+  String get trackerTaskNameError => 'បញ្ចូលឈ្មោះកិច្ចការមិនលើស ១០០ តួអក្សរ។';
+
+  @override
+  String get trackerInstructions => 'ការណែនាំផ្ទាល់ខ្លួន (ជាជម្រើស)';
+
+  @override
+  String get trackerAddTask => 'បន្ថែមកិច្ចការផ្ទាល់ខ្លួន';
+
+  @override
+  String get trackerEditTask => 'កែកិច្ចការ';
+
+  @override
+  String get trackerSaveTask => 'រក្សាទុកកិច្ចការ';
+
+  @override
+  String get trackerNoReminder => 'មិនមានការរំលឹក';
+
+  @override
+  String get trackerGuideIntervalUnavailable =>
+      'មិនមានចន្លោះពេលណែនាំដែលបានពិនិត្យ';
+
+  @override
+  String get trackerPersonalIntervalHelp =>
+      'ជ្រើសចន្លោះពេលផ្ទាល់ខ្លួន ឬទុកការរំលឹកបិទ។ ការរំលឹកមិនមានន័យថាត្រូវស្រោចទឹកទេ។';
+
+  @override
+  String get trackerRemoveTask => 'លុបកិច្ចការ';
+
+  @override
+  String get trackerDeleteTask => 'លុបកិច្ចការផ្ទាល់ខ្លួននេះ?';
+
+  @override
+  String get trackerDeleteTaskHelp =>
+      'លុបតែកិច្ចការនេះ។ កំណត់ត្រាថែទាំនៅតែមានក្នុងប្រវត្តិ ដោយគ្មានតំណកិច្ចការ ពេលរក្សាទុកផែនការ។';
+
+  @override
+  String get trackerRestoreGuide => 'ស្ដារគំរូណែនាំ';
+
+  @override
+  String get trackerRestorePending => 'គំរូណែនាំដំបូងរង់ចាំការពិនិត្យ';
+
+  @override
+  String get trackerRestoreHelp =>
+      'មិនទាន់មានគំរូណែនាំដែលបានពិនិត្យ។ រក្សាទុកកិច្ចការផ្ទាល់ខ្លួនដែលមាន។';
+
+  @override
+  String get trackerNoTasks => 'មិនមានកិច្ចការថែទាំផ្ទាល់ខ្លួន';
+
+  @override
+  String get trackerEmptyPlanHelp =>
+      'បន្ថែមតែកិច្ចការដែលអ្នកជ្រើស។ មិនបើកគំរូមិនទាន់ពិនិត្យ។';
+
+  @override
+  String get trackerSettings => 'ការកំណត់រុក្ខជាតិ';
+
+  @override
+  String get trackerSaveSettings => 'រក្សាទុកការកំណត់រុក្ខជាតិ';
+
+  @override
+  String get trackerReminderPreferences => 'ជម្រើសរំលឹក';
+
+  @override
+  String get trackerNoRecalculate =>
+      'ចន្លោះពេលដែលអ្នកជ្រើសមិនប្ដូរ ពេលកែបរិយាកាស ឬដំណាក់កាលលូតលាស់។';
+
+  @override
+  String get trackerManage => 'គ្រប់គ្រងរុក្ខជាតិ';
+
+  @override
+  String get trackerManagePlant => 'គ្រប់គ្រងរុក្ខជាតិ';
+
+  @override
+  String get trackerStopEntry => 'ឈប់តាមដានរុក្ខជាតិនេះ?';
+
+  @override
+  String get trackerConfirmStop => 'បញ្ជាក់ការបញ្ឈប់';
+
+  @override
+  String get trackerStopHelp =>
+      'បញ្ឈប់ការរំលឹក ហើយរក្សាទុករុក្ខជាតិ ផែនការ កំណត់ចំណាំ និងប្រវត្តិថែទាំ។';
+
+  @override
+  String get trackerDeleteEntry => 'លុបរុក្ខជាតិសួននេះ?';
+
+  @override
+  String get trackerDeleteEntryHelp =>
+      'លុបតែរុក្ខជាតិគំរូនេះ កិច្ចការ កំណត់ចំណាំ និងប្រវត្តិ។ រក្សាទុករុក្ខជាតិសួនផ្សេង និងរុក្ខជាតិក្នុងបណ្ណាល័យ។';
+
+  @override
+  String get trackerConfirmDelete => 'បញ្ជាក់ការលុប';
+
+  @override
+  String get trackerHistory => 'ប្រវត្តិថែទាំ';
+
+  @override
+  String get trackerCareLog => 'កំណត់ត្រាថែទាំ';
+
+  @override
+  String get trackerHistoryHelp =>
+      'បង្ហាញតែការថែទាំដែលអ្នកកត់ត្រា។ ការស្រោចទឹក និងការពិនិត្យនៅដាច់ដោយឡែក។';
+
+  @override
+  String get trackerNoRecords => 'មិនទាន់មានកំណត់ត្រាថែទាំ។';
+
+  @override
+  String get trackerAddRecord => 'បន្ថែមកំណត់ត្រាថែទាំ';
+
+  @override
+  String get trackerViewAll => 'មើលទាំងអស់';
+
+  @override
+  String get trackerWarnings => 'សញ្ញាព្រមាន';
+
+  @override
+  String get trackerWarningsPending => 'ព័ត៌មានព្រមានរុក្ខជាតិរង់ចាំការពិនិត្យ';
+
+  @override
+  String get trackerNoDiagnosis => 'មិនសន្និដ្ឋានជំងឺតាមការរំលឹក ឬរូបថត។';
+
+  @override
+  String get trackerResearchPending =>
+      'ការស្រាវជ្រាវដែលខ្វះនៅរង់ចាំ។ មើលប្រវត្តិរុក្ខជាតិសម្រាប់ប្រភពដែលមាន។';
+
+  @override
+  String get trackerProblems => 'មើលបញ្ហា និងប្រភព';
+
+  @override
+  String get trackerPlantInfo => 'មើលព័ត៌មានរុក្ខជាតិ';
+
+  @override
+  String get trackerPhotos => 'រូបថតផ្ទាល់ខ្លួន';
+
+  @override
+  String get trackerJournalPending =>
+      'វិចិត្រសាលរូបថតជាជំហានដាច់ដោយឡែក។ មិនបង្ហោះ ឬកែរូបថតទេ។';
+
+  @override
+  String get trackerLocalOnly =>
+      'គំរូក្នុងម៉ាស៊ីនប៉ុណ្ណោះ · មិនធ្វើសមកាលកម្ម ឬកែគណនីពិត។';
+
+  @override
+  String get trackerUnavailable => 'មិនមានរុក្ខជាតិសួននេះ';
+
+  @override
+  String get trackerConflict => 'រុក្ខជាតិនេះបានផ្លាស់ប្ដូរ';
+
+  @override
+  String get trackerConflictHelp =>
+      'មើលរុក្ខជាតិបច្ចុប្បន្ន មុនរក្សាទុកម្ដងទៀត។ សេចក្ដីព្រាងមិនបានសរសេរជាន់ការកែប្រែថ្មីទេ។';
+
+  @override
+  String get trackerNextDue => 'ពេលកំណត់បន្ទាប់';
 }

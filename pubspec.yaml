@@ -61,6 +61,11 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/library_ui/
+    - assets/plant_details_ui/
+    - assets/garden_ui/
+    - assets/tracker_ui/
   fonts:
     - family: Inter
       fonts:
