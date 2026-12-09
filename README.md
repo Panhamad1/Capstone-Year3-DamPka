@@ -26,7 +26,7 @@ The last recorded catalogue inspection found 30 plants, none published, and no a
 - `master` is the production branch. Pushing it triggers Netlify deployment.
 - `develop` is the shared development branch. Create your feature branches from it.
 - The lead's local `wip/reminders-draft` branch preserves unfinished Reminders code separately. It is not shared on GitHub and must not be merged wholesale into `develop`.
-- Submit small reviewed pull requests into `develop`. No GitHub protections or CI workflows are configured by these instructions.
+- Submit small reviewed pull requests into `develop`. See [contribution instructions](CONTRIBUTING.md) for build checks, reviews and release boundaries.
 
 Read the [six team assignments](docs/team_assignments/01_LEAD_Backend_and_Integration.md). The lead coordinates backend, shared interfaces, navigation and releases. Teammates own bounded presentation, validation, localization and testing work. Reuse existing code and preserve truthful authorship.
 
@@ -130,6 +130,8 @@ See [backend setup and API contract](supabase/README.md). The included migration
 Never commit bot tokens, service-role keys, raw Telegram launch data, real session tokens, database dumps or private user records. The public project reference and function URL identify the backend; they are not credentials.
 
 ## Validation
+
+GitHub Actions runs the [Flutter CI workflow](.github/workflows/flutter-checks.yml) for pull requests into `develop`/`master` and pushes to those branches. Its `Flutter checks` job runs analysis, localization verification, Flutter/backend/browser tests and both web builds. The workflow does not deploy or use Supabase credentials. Branch protection requires the check and a teammate review; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```sh
 flutter analyze --no-pub
