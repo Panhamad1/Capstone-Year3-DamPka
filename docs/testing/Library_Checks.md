@@ -1,5 +1,6 @@
 Browser: Chrome
 OS: Windows 11
+Tested commit and date: not recorded by the original tester.
 
 ## Case 1
 Action: Search "Mint"
