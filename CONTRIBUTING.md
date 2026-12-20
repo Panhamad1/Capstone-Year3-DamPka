@@ -1,6 +1,6 @@
 # Contributing to DamPka
 
-Read [README.md](README.md) for project status, then your [GitHub issue](https://github.com/Panhamad1/Capstone-Year3-DamPka/issues) for the task, allowed files and acceptance criteria. This guide covers setup and contributions. Individual assignments and broader team-management notes are shared separately from the source repository.
+Read [README.md](README.md) for project status, then your [GitHub issue](https://github.com/Panhamad1/Capstone-Year3-DamPka/issues) for the task, allowed files and acceptance criteria. This guide covers setup and contributions. Current assignments and acceptance criteria are in GitHub Issues. Issues #1–#5 also link to the archived assignment guides for historical context.
 
 DamPka targets Flutter Web inside Telegram. Keep Android portability, follow the existing Figma design and keep backend/platform code out of widgets. English is default; Khmer is the alternative. Reuse existing features rather than rebuilding them.
 
