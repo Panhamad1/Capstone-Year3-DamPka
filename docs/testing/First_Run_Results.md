@@ -1,4 +1,8 @@
-# Library Checks
+# First-run checks
+
+**Tested commit:** Not recorded by the original tester.
+**Observation date:** December 20, 2026 (from the recorded observation timestamp).
+**Watering history after the observation:** Not recorded. The PASS below covers recording the observation only.
  
 **Browser:** Google Chrome  
 **OS:** Windows 11
