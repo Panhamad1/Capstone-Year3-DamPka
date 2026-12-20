@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | Purpose / Capstone I | DamPka is a plant-care application for Cambodian home gardeners, developed as a Capstone I project. | — | PENDING_REVIEW | Confirm approved project/app description. |
 | Care guidance | Care information is general guidance, not a guarantee of plant health or results. Please consider your plant’s conditions and seek qualified advice when needed. | — | PENDING_REVIEW | Lead/user approval of disclaimer wording and scope. |
-| Community link | Join our community on Telegram | — | PENDING_REVIEW | **Actual group URL: NOT_PROVIDED.** The bot/Mini App link is not confirmed as the community group link. |
+| App tutorials | Open the DamPka app tutorials on Telegram. | — | PENDING_REVIEW | The lead supplied the tutorial destination for staging. Confirm its publication before adding the invite to public copy. |
 | Credits / limitations | DamPka is in development; some features use temporary mock data. AI scanning, push notifications, offline synchronization, and private-photo delivery are not available or verified. | — | PENDING_REVIEW | Approved source authors, photo credits/licences, and any other credits; none supplied. Confirm limitation wording before use. |
 
 No university, team-member, plant-source, or photo-licence attribution is asserted here. Khmer is intentionally omitted pending a reviewed translation.
