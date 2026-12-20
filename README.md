@@ -28,7 +28,7 @@ The last recorded catalogue inspection found 30 plants, none published, and no a
 - The lead's local `wip/reminders-draft` branch preserves unfinished Reminders code separately. It is not shared on GitHub and must not be merged wholesale into `develop`.
 - Submit small reviewed pull requests into `develop`. See [contribution instructions](CONTRIBUTING.md) for build checks, reviews and release boundaries.
 
-Read the [six team assignments](docs/team_assignments/01_LEAD_Backend_and_Integration.md). The lead coordinates backend, shared interfaces, navigation and releases. Teammates own bounded presentation, validation, localization and testing work. Reuse existing code and preserve truthful authorship.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, branches, tests and pull requests. Individual tasks and acceptance criteria are maintained in [GitHub Issues](https://github.com/Panhamad1/Capstone-Year3-DamPka/issues). The lead coordinates backend, shared interfaces, navigation and releases; broader assignment notes are shared separately from the source repository.
 
 Netlify settings checked on 9 December 2026: production branch `master`, branch deploys set to production only, and Deploy Previews enabled for pull requests against production/deployable branches. A direct push to `develop` does not meet those deployment rules. Recheck if settings change; do not open a release PR into `master` without deployment approval. No deployment is needed to run the mock preview.
 
@@ -112,7 +112,6 @@ assets/*_ui/         Figma interface artwork and provenance notes
 web/                 Web entrypoint, manifest and icons
 test/                Flutter and browser adapter tests
 tool/                Local previews, synthetic fixtures and build script
-docs/team_assignments/  Six bounded team assignments
 supabase/
   functions/         Telegram verification and private API handlers
   migrations/        Existing database security migration
