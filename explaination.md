@@ -24,6 +24,8 @@ Netlify serves the Flutter web files. Supabase handles the catalogue, Telegram v
 - The iPhone recording shows the live Library inside Telegram, with the Hoya and Friendship Plant general photos and their credits visible. The project owner reported that the other plants they checked also displayed correctly. The recording does not cover all five entries.
 - The project owner confirmed that My Garden opens inside Telegram on their iPhone. A separate live smoke test verified that an owner could upload, read and delete a test photo. Signed-out and second-account reads were denied. The test records and photo were removed.
 - A staging Chrome check verified independent care-plan edits, separate observation and watering records, and reminder updates. It also verified that a disconnected private session stays locked and a failed write requires manual retry after reconnecting.
+- The handoff branch fills in the remaining Khmer interface messages and opens tutorials through the Telegram Mini App link API, with a browser fallback. The branch has a narrow-screen Khmer Info test. Review the wording and try the button from a phone after the branch is published to staging.
+- The branch passed Flutter analysis, 345 Flutter tests, 85 backend tests, four Chrome adapter tests, and the local staging web build and package check.
 
 ## Pull and run locally
 
@@ -55,7 +57,7 @@ In the preview, pick **Reply: design examples** to try the Library and sample ga
 
 1. On a phone, use the staging link to add two entries for the same plant. Edit one care plan and confirm the second entry stays unchanged. Record an observation and watering, then check reminders.
 2. Reopen staging with the same Telegram account on another device. Check that its garden and photo journal still appear. With a second account, confirm those entries stay private.
-3. Check the Khmer wording and layout on a small phone. Open the tutorial from Info. Capture the phone model, Telegram version, steps, expected result and actual result for any issue.
+3. On the branch's next staging build, check the Khmer wording and layout on a small phone. Open the tutorial from Info and check that Telegram shows the tutorial group. Capture the phone model, Telegram version, steps, expected result and actual result for any issue.
 4. Finish the iPhone photo-credit sweep with the table below. Check the **General plant photo** label, photographer, licence and original-source link.
 
 | Plant | Stage with a general photo | Credit | Licence |

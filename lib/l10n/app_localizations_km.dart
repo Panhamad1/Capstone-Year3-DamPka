@@ -856,11 +856,10 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get gardenPositiveDays =>
-      'Choose 1–3,650 days, or leave reminders off.';
+      'ជ្រើសរើសចន្លោះពី ១ ដល់ ៣,៦៥០ ថ្ងៃ ឬទុកការរំលឹកឱ្យបិទ។';
 
   @override
-  String get gardenIntervalError =>
-      'Enter a whole number from 1 to 3,650 days.';
+  String get gardenIntervalError => 'បញ្ចូលចំនួនគត់ពី ១ ដល់ ៣,៦៥០ ថ្ងៃ។';
 
   @override
   String get gardenUseInterval => 'ប្រើចន្លោះពេលនេះ';
@@ -1495,222 +1494,226 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get trackerResumeHelp =>
-      'Resume in-app reminders using your saved personal intervals. Existing notes, tasks and history are kept.';
+      'បន្តការរំលឹកក្នុងកម្មវិធីតាមចន្លោះពេលដែលអ្នកបានរក្សាទុក។ កំណត់ត្រា កិច្ចការ និងប្រវត្តិនៅតែរក្សាទុក។';
 
   @override
   String get trackerRecentHistory =>
-      'Latest 5 saved records. Open all history for older records.';
+      'កំណត់ត្រាចុងក្រោយ ៥។ បើកប្រវត្តិទាំងអស់ដើម្បីមើលកំណត់ត្រាចាស់ៗ។';
 
   @override
-  String get trackerRecordNow =>
-      'This records care at the time you press Save.';
+  String get trackerRecordNow => 'កម្មវិធីកត់ត្រាការថែទាំនៅពេលអ្នកចុចរក្សាទុក។';
 
   @override
   String get trackerIntervalLimit =>
-      'Enter a whole number from 1 to 3,650 days, or leave reminders off.';
+      'បញ្ចូលចំនួនគត់ពី ១ ដល់ ៣,៦៥០ ថ្ងៃ ឬទុកការរំលឹកឱ្យបិទ។';
 
   @override
-  String get trackerResumeEntry => 'Resume growing';
+  String get trackerResumeEntry => 'បន្តដាំ';
 
   @override
-  String get trackerCareRecordType => 'What does this task record?';
+  String get trackerCareRecordType => 'តើកិច្ចការនេះកត់ត្រាអ្វី?';
 
   @override
   String get trackerRemindersUnavailable =>
-      'Reminders unavailable. Refresh to check saved schedules.';
+      'មិនអាចបង្ហាញការរំលឹកបានទេ។ ផ្ទុកឡើងវិញដើម្បីពិនិត្យកាលវិភាគដែលបានរក្សាទុក។';
 
   @override
-  String get trackerPersonalReminderLabel => 'Your chosen personal interval';
+  String get trackerPersonalReminderLabel => 'ចន្លោះពេលរំលឹកដែលអ្នកបានជ្រើសរើស';
 
   @override
-  String get trackerRemindersSubtitle => 'Your plant care, all in one place.';
+  String get trackerRemindersSubtitle =>
+      'មើលកិច្ចការថែទាំរុក្ខជាតិរបស់អ្នកនៅទីនេះ។';
 
   @override
-  String get trackerNoneDue => 'No tasks due now';
+  String get trackerNoneDue => 'ឥឡូវនេះគ្មានកិច្ចការដល់ពេលធ្វើទេ';
 
   @override
-  String get trackerTasksAttention => 'task(s) need attention';
+  String get trackerTasksAttention => 'កិច្ចការត្រូវពិនិត្យ';
 
   @override
   String get trackerRemindersHelp =>
-      'Check your care tasks when you open the app.';
+      'ពិនិត្យកិច្ចការថែទាំនៅពេលអ្នកបើកកម្មវិធី។';
 
   @override
-  String get trackerNoOverdue => 'No overdue tasks — nice work!';
+  String get trackerNoOverdue => 'គ្មានកិច្ចការហួសកំណត់ទេ។';
 
   @override
-  String get trackerNoUpcoming => 'No upcoming tasks with an enabled reminder.';
+  String get trackerNoUpcoming => 'គ្មានកិច្ចការខាងមុខដែលបានបើកការរំលឹកទេ។';
 
   @override
-  String get trackerRemindersFromPlan => 'Reminders use your care plan';
+  String get trackerRemindersFromPlan => 'ការរំលឹកផ្អែកលើផែនការថែទាំរបស់អ្នក';
 
   @override
-  String get infoSubtitle => 'A little more about your plant companion.';
+  String get infoSubtitle =>
+      'ស្វែងយល់បន្ថែមអំពីកម្មវិធីថែទាំរុក្ខជាតិរបស់អ្នក។';
 
   @override
-  String get infoLanguage => 'Language preferences';
+  String get infoLanguage => 'ជ្រើសរើសភាសា';
 
   @override
-  String get infoSync => 'Sync status';
+  String get infoSync => 'ស្ថានភាពរក្សាទុកទិន្នន័យ';
 
   @override
   String get infoAbout =>
-      'Made to help beginners explore and care for plants, with a focus on Cambodia.';
+      'កម្មវិធីនេះជួយអ្នកចាប់ផ្តើមស្គាល់ និងថែទាំរុក្ខជាតិ ដោយផ្តោតលើប្រទេសកម្ពុជា។';
 
   @override
-  String get infoTabs => 'Plant Library · My Garden · Reminders';
+  String get infoTabs => 'បណ្ណាល័យរុក្ខជាតិ · សួនរបស់ខ្ញុំ · ការរំលឹក';
 
   @override
-  String get infoCommunity => 'App tutorials';
+  String get infoCommunity => 'មេរៀនប្រើកម្មវិធី';
 
   @override
-  String get infoTelegram => 'Learn to use DamPka on Telegram';
+  String get infoTelegram => 'រៀនប្រើ ដាំផ្កា នៅលើ Telegram';
 
   @override
-  String get infoCommunityHelp =>
-      'Find tutorials and instructions for using the app.';
+  String get infoCommunityHelp => 'រកមើលមេរៀន និងការណែនាំអំពីរបៀបប្រើកម្មវិធី។';
 
   @override
-  String get infoCommunityPending => 'Community link pending';
+  String get infoCommunityPending => 'តំណក្រុមមិនទាន់មានទេ';
 
   @override
-  String get infoCredits => 'Sources and photo credits';
+  String get infoCredits => 'ប្រភពព័ត៌មាន និងឈ្មោះម្ចាស់រូបថត';
 
   @override
   String get infoCreditsHelp =>
-      'Open a plant profile in the Library for its available sources and approved photo credits.';
+      'បើកទំព័រព័ត៌មានរុក្ខជាតិក្នុងបណ្ណាល័យ ដើម្បីមើលប្រភព និងឈ្មោះម្ចាស់រូបថតដែលបានអនុម័ត។';
 
   @override
-  String get infoDisclaimer => 'Care tips are guidance';
+  String get infoDisclaimer => 'គន្លឹះថែទាំសម្រាប់ជាការណែនាំ';
 
   @override
   String get infoDisclaimerHelp =>
-      'Conditions vary. Observe your plant—care suggestions are not guarantees.';
+      'លក្ខខណ្ឌដាំដុះអាចខុសគ្នា។ សូមសង្កេតរុក្ខជាតិរបស់អ្នក ព្រោះការណែនាំមិនធានាលទ្ធផលទេ។';
 
   @override
-  String get infoConfirmedCloud => 'Confirmed cloud saves';
+  String get infoConfirmedCloud => 'ទិន្នន័យដែលបានរក្សាទុកលើម៉ាស៊ីនមេ';
 
   @override
   String get infoCloudHelp =>
-      'Only confirmed cloud changes can be recovered. A failed or unconfirmed save needs checking before you leave the editor.';
+      'អាចយកមកវិញបានតែទិន្នន័យដែលម៉ាស៊ីនមេបានបញ្ជាក់ថារក្សាទុករួច។ សូមពិនិត្យការរក្សាទុកដែលបរាជ័យ ឬមិនទាន់បានបញ្ជាក់ មុនពេលចេញពីទំព័រកែសម្រួល។';
 
   @override
   String get infoSyncHelp =>
-      'The app confirms saved changes when the server responds. If a change is unconfirmed, you can retry it safely. Offline access and background synchronization are unavailable.';
+      'កម្មវិធីបញ្ជាក់ការរក្សាទុក នៅពេលទទួលចម្លើយពីម៉ាស៊ីនមេ។ បើមិនទាន់បានបញ្ជាក់ អ្នកអាចសាកល្បងម្តងទៀតដោយសុវត្ថិភាព។ ការប្រើដោយគ្មានអ៊ីនធឺណិត និងការធ្វើសមកាលកម្មនៅផ្ទៃខាងក្រោយមិនទាន់មានទេ។';
 
   @override
   String get infoLogoutUnconfirmed =>
-      'Sign-out was not confirmed. Retry, or close the app. Private requests still require a valid session.';
+      'មិនទាន់មានការបញ្ជាក់ពីការចាកចេញពីគណនីទេ។ សាកល្បងម្តងទៀត ឬបិទកម្មវិធី។ ការចូលប្រើទិន្នន័យឯកជននៅតែត្រូវការសម័យចូលប្រើដែលមានសុពលភាព។';
 
   @override
-  String get libraryNextPage => 'Next plants';
+  String get libraryNextPage => 'រុក្ខជាតិទំព័របន្ទាប់';
 
   @override
-  String get libraryPreviousPage => 'Previous plants';
+  String get libraryPreviousPage => 'រុក្ខជាតិទំព័រមុន';
 
   @override
-  String get gardenEntryName => 'Garden entry name (optional)';
+  String get gardenEntryName => 'ឈ្មោះរុក្ខជាតិក្នុងសួន (មិនបាច់បំពេញក៏បាន)';
 
   @override
   String get trackerPrivateDeleteHelp =>
-      'Permanently remove only this garden entry, its personal tasks, notes and care history. The catalogue and other entries are kept. Back cancels.';
+      'លុបរុក្ខជាតិនេះចេញពីសួនរបស់អ្នកជាអចិន្ត្រៃយ៍ រួមទាំងកិច្ចការ កំណត់ត្រា និងប្រវត្តិថែទាំរបស់វា។ បណ្ណាល័យ និងរុក្ខជាតិផ្សេងទៀតក្នុងសួននៅដដែល។ ចុចត្រឡប់ដើម្បីបោះបង់។';
 
   @override
   String get trackerSettingsDateHelp =>
-      'Use YYYY-MM-DD for the start date. It cannot move past a saved care record. Changes to conditions never choose new reminder intervals for you.';
+      'ប្រើទម្រង់ YYYY-MM-DD សម្រាប់ថ្ងៃចាប់ផ្តើម។ ថ្ងៃចាប់ផ្តើមមិនអាចនៅក្រោយកំណត់ត្រាថែទាំដែលបានរក្សាទុកទេ។ ការផ្លាស់ប្តូរលក្ខខណ្ឌដាំដុះមិនប្តូរចន្លោះពេលរំលឹកដោយស្វ័យប្រវត្តិទេ។';
 
   @override
   String get photoSaveUnconfirmed =>
-      'Photo change not confirmed. Retry sends the same request safely. Reopen the journal to check saved photos.';
+      'មិនទាន់មានការបញ្ជាក់ពីការផ្លាស់ប្តូររូបថតទេ។ ការសាកល្បងម្តងទៀតនឹងផ្ញើសំណើដដែលដោយសុវត្ថិភាព។ បើកកំណត់ហេតុរូបថតឡើងវិញដើម្បីពិនិត្យរូបដែលបានរក្សាទុក។';
 
   @override
-  String get photoUnavailable => 'Photo unavailable';
+  String get photoUnavailable => 'មិនអាចបង្ហាញរូបថតបានទេ';
 
   @override
-  String get photoPrivateEntry => 'Private · current garden entry';
+  String get photoPrivateEntry => 'ឯកជន · សម្រាប់រុក្ខជាតិនេះក្នុងសួនរបស់អ្នក';
 
   @override
-  String get photoDelete => 'Delete photo?';
+  String get photoDelete => 'លុបរូបថតនេះ?';
 
   @override
   String get photoDeleteHelp =>
-      'Remove this photo from your private journal. It becomes inaccessible immediately and the file is queued for cleanup.';
+      'លុបរូបថតនេះចេញពីកំណត់ហេតុឯកជនរបស់អ្នក។ វាមិនអាចចូលមើលបានភ្លាមៗ ហើយឯកសារនេះនឹងរង់ចាំការលុប។';
 
   @override
-  String get photoNoPhotos => 'No photos yet';
+  String get photoNoPhotos => 'មិនទាន់មានរូបថត';
 
   @override
   String get photoNoPhotosHelp =>
-      'Add your first photo to follow this plant\'s progress. Your garden photos are private.';
+      'បន្ថែមរូបថតដំបូងដើម្បីតាមដានការលូតលាស់របស់រុក្ខជាតិនេះ។ រូបថតក្នុងសួនរបស់អ្នកជាឯកជន។';
 
   @override
-  String get photoAdd => 'Add photo';
+  String get photoAdd => 'បន្ថែមរូបថត';
 
   @override
-  String get photoOpen => 'Open photo';
+  String get photoOpen => 'បើករូបថត';
 
   @override
-  String get photoChoose => 'Choose a garden photo';
+  String get photoChoose => 'ជ្រើសរើសរូបថតរុក្ខជាតិក្នុងសួន';
 
   @override
   String get photoChooseHelp =>
-      'Choose a JPEG or PNG up to 5 MB and 16 megapixels. You can add an optional caption and taken date.';
+      'ជ្រើសរើសរូប JPEG ឬ PNG ដែលមិនលើសពី ៥ MB និង ១៦ មេហ្គាភីកសែល។ អ្នកអាចបន្ថែមចំណងជើង និងថ្ងៃថតបាន។';
 
   @override
   String get photoInputError =>
-      'Check the image, caption and date. Use a JPEG or PNG within the limits, a caption up to 2,000 characters, and a valid date no later than today.';
+      'ពិនិត្យរូបថត ចំណងជើង និងកាលបរិច្ឆេទ។ ប្រើរូប JPEG ឬ PNG ដែលមិនលើសទំហំកំណត់ ចំណងជើងមិនលើសពី ២,០០០ តួអក្សរ និងថ្ងៃថតមិនក្រោយថ្ងៃនេះ។';
 
   @override
-  String get photoUpload => 'Upload photo';
+  String get photoUpload => 'បង្ហោះរូបថត';
 
   @override
-  String get photoCaption => 'Caption (optional)';
+  String get photoCaption => 'ចំណងជើង (មិនបាច់បំពេញក៏បាន)';
 
   @override
-  String get photoTakenDate => 'Taken date (optional, YYYY-MM-DD)';
+  String get photoTakenDate => 'ថ្ងៃថត (មិនបាច់បំពេញក៏បាន, YYYY-MM-DD)';
 
   @override
-  String get infoOpenTutorials => 'Open app tutorials';
+  String get infoOpenTutorials => 'បើកមេរៀនប្រើកម្មវិធី';
+
+  @override
+  String get infoTutorialOpenFailed =>
+      'មិនអាចបើកមេរៀនបានទេ។ សូមសាកល្បងម្តងទៀត។';
 
   @override
   String get trackerRecordDateHelp =>
-      'Choose when you performed the care. Dates must be between this entry\'s start date and now.';
+      'ជ្រើសរើសពេលដែលអ្នកបានថែទាំ។ កាលបរិច្ឆេទត្រូវស្ថិតនៅចន្លោះថ្ងៃចាប់ផ្តើមដាំ និងពេលបច្ចុប្បន្ន។';
 
   @override
-  String get trackerRecordDate => 'Care date (YYYY-MM-DD)';
+  String get trackerRecordDate => 'ថ្ងៃថែទាំ (YYYY-MM-DD)';
 
   @override
-  String get trackerRecordTime => 'Care time (HH:mm)';
+  String get trackerRecordTime => 'ម៉ោងថែទាំ (HH:mm)';
 
   @override
-  String get previousPage => 'Previous page';
+  String get previousPage => 'ទំព័រមុន';
 
   @override
-  String get nextPage => 'Next page';
+  String get nextPage => 'ទំព័របន្ទាប់';
 
   @override
-  String get detailsPrototypeTitle => 'Reviewed care guidance';
+  String get detailsPrototypeTitle => 'ការណែនាំថែទាំដែលបានពិនិត្យ';
 
   @override
   String get detailsPrototypeHelp =>
-      'Review the source limitations below. Reminder dates prompt you to check the plant’s condition. Record watering separately. Catalogue photos appear after approval.';
+      'អានអំពីដែនកំណត់របស់ប្រភពខាងក្រោម។ ការរំលឹកជួយឱ្យអ្នកចងចាំពិនិត្យស្ថានភាពរុក្ខជាតិ។ កត់ត្រាការស្រោចទឹកដាច់ដោយឡែក។ រូបថតក្នុងបណ្ណាល័យនឹងបង្ហាញបន្ទាប់ពីបានអនុម័ត។';
 
   @override
-  String get detailsLikelyCause => 'Possible cause';
+  String get detailsLikelyCause => 'មូលហេតុដែលអាចកើតមាន';
 
   @override
-  String get detailsSuggestedAction => 'Suggested action';
+  String get detailsSuggestedAction => 'សកម្មភាពដែលបានណែនាំ';
 
   @override
-  String get detailsHumanSafetyTitle => 'Human safety';
+  String get detailsHumanSafetyTitle => 'សុវត្ថិភាពសម្រាប់មនុស្ស';
 
   @override
-  String get detailsPetSafetyTitle => 'Pet safety';
+  String get detailsPetSafetyTitle => 'សុវត្ថិភាពសម្រាប់សត្វចិញ្ចឹម';
 
   @override
-  String get detailsStarterPlan => 'Starter care plan';
+  String get detailsStarterPlan => 'ផែនការថែទាំដំបូង';
 
   @override
   String get detailsReviewedStageHelp =>
-      'Stage guidance is reference information. It does not predict this plant\'s age, progress or health. Your saved stage changes only when you edit it.';
+      'ការណែនាំអំពីដំណាក់កាលលូតលាស់សម្រាប់ជាឯកសារយោង។ វាមិនអាចទស្សន៍ទាយអាយុ ការលូតលាស់ ឬសុខភាពរុក្ខជាតិនេះបានទេ។ ដំណាក់កាលដែលបានរក្សាទុកផ្លាស់ប្តូរតែនៅពេលអ្នកកែសម្រួលប៉ុណ្ណោះ។';
 }

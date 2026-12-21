@@ -12,10 +12,45 @@ import 'package:smart_plant_companion/screens/app/capstone_shell.dart';
 import 'package:smart_plant_companion/screens/library/library_widgets.dart';
 import 'package:smart_plant_companion/screens/garden/my_garden_screen.dart';
 import 'package:smart_plant_companion/screens/garden/private_care_tracker_view.dart';
+import 'package:smart_plant_companion/screens/info/info_screen.dart';
 
 import 'private_care_tracker_test.dart' show id, response;
 
 void main() {
+  testWidgets('Khmer Info is scrollable on a narrow phone', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var tutorialOpened = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('km'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: InfoScreen(
+          onTabSelected: (_) {},
+          onAccount: () {},
+          onLanguage: () {},
+          onSync: () {},
+          onSources: () {},
+          onTutorial: () => tutorialOpened = true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tutorial = find.text('បើកមេរៀនប្រើកម្មវិធី');
+    await tester.ensureVisible(tutorial);
+    await tester.pumpAndSettle();
+    await tester.tap(tutorial);
+    expect(tutorialOpened, isTrue);
+
+    await tester.ensureVisible(find.text('គន្លឹះថែទាំសម្រាប់ជាការណែនាំ'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   for (final empty in [false, true]) {
     testWidgets(
       'integrated My Garden opens ${empty ? 'D empty plan' : 'A copied tasks'} through guarded session',

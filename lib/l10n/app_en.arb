@@ -511,6 +511,7 @@
   "photoCaption": "Caption (optional)",
   "photoTakenDate": "Taken date (optional, YYYY-MM-DD)",
   "infoOpenTutorials": "Open app tutorials",
+  "infoTutorialOpenFailed": "Could not open the tutorials. Please try again.",
   "trackerRecordDateHelp": "Choose when you performed the care. Dates must be between this entry's start date and now.",
   "trackerRecordDate": "Care date (YYYY-MM-DD)",
   "trackerRecordTime": "Care time (HH:mm)",

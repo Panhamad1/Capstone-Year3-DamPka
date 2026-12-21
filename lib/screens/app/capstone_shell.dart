@@ -351,7 +351,18 @@ class _CapstoneShellState extends State<CapstoneShell> {
         builder: (infoContext) => InfoScreen(
           onTabSelected: _tab,
           onSources: () => _tab(0),
-          onTutorial: () => unawaited(openDamPkaTutorials()),
+          onTutorial: () async {
+            final opened = await openDamPkaTutorials();
+            if (!opened && infoContext.mounted) {
+              ScaffoldMessenger.of(infoContext).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(infoContext).infoTutorialOpenFailed,
+                  ),
+                ),
+              );
+            }
+          },
           onSync: () => showDialog<void>(
             context: infoContext,
             builder: (c) => AlertDialog(

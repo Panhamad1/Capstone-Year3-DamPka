@@ -3164,6 +3164,12 @@ abstract class AppLocalizations {
   /// **'Open app tutorials'**
   String get infoOpenTutorials;
 
+  /// No description provided for @infoTutorialOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the tutorials. Please try again.'**
+  String get infoTutorialOpenFailed;
+
   /// No description provided for @trackerRecordDateHelp.
   ///
   /// In en, this message translates to:

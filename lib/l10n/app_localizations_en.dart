@@ -1687,6 +1687,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get infoOpenTutorials => 'Open app tutorials';
 
   @override
+  String get infoTutorialOpenFailed =>
+      'Could not open the tutorials. Please try again.';
+
+  @override
   String get trackerRecordDateHelp =>
       'Choose when you performed the care. Dates must be between this entry\'s start date and now.';
 

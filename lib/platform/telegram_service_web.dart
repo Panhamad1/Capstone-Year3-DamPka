@@ -16,6 +16,14 @@ extension type _Telegram._(JSObject _) implements JSObject {
 extension type _TelegramWebApp._(JSObject _) implements JSObject {
   external String? get initData;
   external void ready();
+  external void openTelegramLink(String url);
+}
+
+bool openLinkInsideTelegram(String url) {
+  final webApp = _telegram?.webApp;
+  if (webApp == null || (webApp.initData ?? '').isEmpty) return false;
+  webApp.openTelegramLink(url);
+  return true;
 }
 
 class PlatformTelegramService implements TelegramService {
