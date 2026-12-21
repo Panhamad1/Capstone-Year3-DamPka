@@ -5,6 +5,9 @@ import 'telegram_service.dart';
 @JS('globalThis.Telegram')
 external _Telegram? get _telegram;
 
+@JS('globalThis.dampkaStagingLaunchData')
+external String? get _stagingLaunchData;
+
 extension type _Telegram._(JSObject _) implements JSObject {
   @JS('WebApp')
   external _TelegramWebApp? get webApp;
@@ -17,7 +20,13 @@ extension type _TelegramWebApp._(JSObject _) implements JSObject {
 
 class PlatformTelegramService implements TelegramService {
   @override
-  String get initData => _telegram?.webApp?.initData ?? '';
+  String get initData {
+    if (const bool.fromEnvironment('CAPSTONE_STAGING')) {
+      final launchData = _stagingLaunchData;
+      if (launchData != null && launchData.isNotEmpty) return launchData;
+    }
+    return _telegram?.webApp?.initData ?? '';
+  }
 
   @override
   void ready() => _telegram?.webApp?.ready();

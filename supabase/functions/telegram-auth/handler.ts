@@ -3,19 +3,36 @@ import type { Rpc, Settings } from "../_shared/backend.ts";
 import { cors, failure, HttpError, readJson, response } from "../_shared/http.ts";
 import { verifyTelegram } from "../_shared/telegram.ts";
 
-export function authHandler(config: Settings, rpc: Rpc, now = () => Date.now()) {
+type LaunchVerifier = (initData: unknown, nowSeconds: number) => ReturnType<typeof verifyTelegram>;
+
+export function authHandler(
+  config: Settings,
+  rpc: Rpc,
+  now = () => Date.now(),
+  localOrigin?: string,
+  verifyLaunch?: LaunchVerifier,
+  rejectedStartParam?: string,
+) {
+  const botToken = config.botToken;
+  const verifier = verifyLaunch ?? (botToken
+    ? (initData: unknown, nowSeconds: number) => verifyTelegram(initData, botToken, nowSeconds)
+    : undefined);
   return async (request: Request): Promise<Response> => {
     let headers: Record<string, string> = {};
     try {
-      headers = cors(request, config.allowedOrigins);
+      headers = cors(request, config.allowedOrigins, localOrigin);
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
       if (request.method !== "POST") throw new HttpError(405, "method_not_allowed");
       const body = await readJson(request);
       if (Object.keys(body).some((key) => key !== "initData")) throw new HttpError(400, "invalid_request");
-      if (!config.botToken || !config.serviceKey || !config.supabaseUrl) {
+      if (!verifier || !config.serviceKey || !config.supabaseUrl) {
         throw new HttpError(503, "server_configuration_error");
       }
-      const identity = await verifyTelegram(body.initData, config.botToken, Math.floor(now() / 1000));
+      const identity = await verifier(body.initData, Math.floor(now() / 1000));
+      if (rejectedStartParam && typeof body.initData === "string" &&
+          new URLSearchParams(body.initData).get("start_param") === rejectedStartParam) {
+        throw new HttpError(401, "invalid_or_expired_telegram_data");
+      }
       const token = newSessionToken();
       const result = await rpc("issue_telegram_session", {
         p_telegram_user_id: identity.telegramUserId,

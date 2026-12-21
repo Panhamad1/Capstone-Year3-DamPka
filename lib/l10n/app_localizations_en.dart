@@ -278,6 +278,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'DamPka could not complete verification. Please try again later by reopening the Mini App. Your private records remain protected.';
 
   @override
+  String get authStagingTesterRequired =>
+      'This Telegram account is not on the staging tester list.';
+
+  @override
   String get telegramLinkFailed =>
       'Could not open Telegram. Please open @dampka_bot and launch DamPka.';
 
@@ -436,6 +440,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailsStagePhotoMissing => 'Stage photo not available yet';
 
   @override
+  String get detailsGeneralPhotoTitle => 'General plant photo';
+
+  @override
+  String get detailsGeneralPhotoBody =>
+      'This photo shows the plant. A photo for this growth stage is pending.';
+
+  @override
   String get detailsNoReference =>
       'No approved reference photograph is available yet.';
 
@@ -451,7 +462,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Photographer and licence details appear with each approved photo.';
 
   @override
+  String get detailsPhotoResized => 'Photo resized for DamPka.';
+
+  @override
+  String get detailsPhotoSource => 'Original photo';
+
+  @override
   String get detailsCare => 'Care guide';
+
+  @override
+  String get detailsCareStartStep => 'Start step';
+
+  @override
+  String get detailsCareTask => 'Care task';
+
+  @override
+  String get detailsCareWarningSign => 'Warning sign';
+
+  @override
+  String get detailsCareUnavailable =>
+      'Approved care guidance is unavailable for this plant.';
+
+  @override
+  String get detailsGrowthStages => 'Growth stages';
+
+  @override
+  String get detailsGrowthStagesUnavailable =>
+      'Growth stages are unavailable for this plant.';
 
   @override
   String get detailsCareHelp => 'Reviewed care details when available';
@@ -682,6 +719,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gardenStage => 'Growth stage';
 
   @override
+  String get gardenNoStageAvailable =>
+      'No growth stage is available for this plant. You can continue without one.';
+
+  @override
+  String get gardenStagingPlan => 'Care items to copy';
+
+  @override
+  String get gardenStagingSavedHelp =>
+      'The plant was saved to your private garden.';
+
+  @override
+  String get gardenPlaceIndoor => 'Indoor';
+
+  @override
+  String get gardenPlaceBalcony => 'Balcony';
+
+  @override
+  String get gardenPlaceOutdoor => 'Outdoor';
+
+  @override
   String get gardenChooseStage => 'Choose the observed stage';
 
   @override
@@ -807,10 +864,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gardenPositiveDays =>
-      'Positive whole days; validation happens before save.';
+      'Choose 1–3,650 days, or leave reminders off.';
 
   @override
-  String get gardenIntervalError => 'Enter a positive whole number of days.';
+  String get gardenIntervalError =>
+      'Enter a whole number from 1 to 3,650 days.';
 
   @override
   String get gardenUseInterval => 'Use this interval';
@@ -958,8 +1016,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myGardenLoadingTitle => 'Loading your garden';
 
   @override
-  String get myGardenLoadingHelp =>
-      'Loading entries for the mock account. An empty garden appears only after a successful response with no entries.';
+  String get myGardenLoadingHelp => 'Loading your saved plants.';
+
+  @override
+  String get myGardenStagingSessionHelp =>
+      'Sign in through Telegram to view your garden.';
 
   @override
   String get myGardenErrorHeading => 'Unable to load your garden';
@@ -1417,4 +1478,253 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trackerNextDue => 'Next due';
+
+  @override
+  String get trackerStagingReadOnly => 'Saved care plan · read only';
+
+  @override
+  String get trackerEmptySavedPlan => 'No saved care tasks';
+
+  @override
+  String get trackerStagingSavedPlan => 'Saved personal care plan';
+
+  @override
+  String get trackerPrivateEditHelp =>
+      'Edit, add or remove items in this entry’s personal plan. Changes stay unsaved until Save care plan. New tasks have reminders off. Back cancels unsaved changes.';
+
+  @override
+  String get trackerPrivateTextError =>
+      'Enter text using 2,000 characters or fewer.';
+
+  @override
+  String get trackerPrivateSaveUnconfirmed =>
+      'Save not confirmed. Retry sends the same change safely. Reopen the plan to check its saved state.';
+
+  @override
+  String get trackerReloadPlan => 'Reload saved plan';
+
+  @override
+  String get trackerPrivateRemoveHelp =>
+      'Remove this item from this entry’s plan when you save. Other garden entries and the catalogue stay unchanged.';
+
+  @override
+  String get trackerResumeHelp =>
+      'Resume in-app reminders using your saved personal intervals. Existing notes, tasks and history are kept.';
+
+  @override
+  String get trackerRecentHistory =>
+      'Latest 5 saved records. Open all history for older records.';
+
+  @override
+  String get trackerRecordNow =>
+      'This records care at the time you press Save.';
+
+  @override
+  String get trackerIntervalLimit =>
+      'Enter a whole number from 1 to 3,650 days, or leave reminders off.';
+
+  @override
+  String get trackerResumeEntry => 'Resume growing';
+
+  @override
+  String get trackerCareRecordType => 'What does this task record?';
+
+  @override
+  String get trackerRemindersUnavailable =>
+      'Reminders unavailable. Refresh to check saved schedules.';
+
+  @override
+  String get trackerPersonalReminderLabel => 'Your chosen personal interval';
+
+  @override
+  String get trackerRemindersSubtitle => 'Your plant care, all in one place.';
+
+  @override
+  String get trackerNoneDue => 'No tasks due now';
+
+  @override
+  String get trackerTasksAttention => 'task(s) need attention';
+
+  @override
+  String get trackerRemindersHelp =>
+      'Check your care tasks when you open the app.';
+
+  @override
+  String get trackerNoOverdue => 'No overdue tasks — nice work!';
+
+  @override
+  String get trackerNoUpcoming => 'No upcoming tasks with an enabled reminder.';
+
+  @override
+  String get trackerRemindersFromPlan => 'Reminders use your care plan';
+
+  @override
+  String get infoSubtitle => 'A little more about your plant companion.';
+
+  @override
+  String get infoLanguage => 'Language preferences';
+
+  @override
+  String get infoSync => 'Sync status';
+
+  @override
+  String get infoAbout =>
+      'Made to help beginners explore and care for plants, with a focus on Cambodia.';
+
+  @override
+  String get infoTabs => 'Plant Library · My Garden · Reminders';
+
+  @override
+  String get infoCommunity => 'App tutorials';
+
+  @override
+  String get infoTelegram => 'Learn to use DamPka on Telegram';
+
+  @override
+  String get infoCommunityHelp =>
+      'Find tutorials and instructions for using the app.';
+
+  @override
+  String get infoCommunityPending => 'Community link pending';
+
+  @override
+  String get infoCredits => 'Sources and photo credits';
+
+  @override
+  String get infoCreditsHelp =>
+      'Open a plant profile in the Library for its available sources and approved photo credits.';
+
+  @override
+  String get infoDisclaimer => 'Care tips are guidance';
+
+  @override
+  String get infoDisclaimerHelp =>
+      'Conditions vary. Observe your plant—care suggestions are not guarantees.';
+
+  @override
+  String get infoConfirmedCloud => 'Confirmed cloud saves';
+
+  @override
+  String get infoCloudHelp =>
+      'Only confirmed cloud changes can be recovered. A failed or unconfirmed save needs checking before you leave the editor.';
+
+  @override
+  String get infoSyncHelp =>
+      'The app confirms saved changes when the server responds. If a change is unconfirmed, you can retry it safely. Offline access and background synchronization are unavailable.';
+
+  @override
+  String get infoLogoutUnconfirmed =>
+      'Sign-out was not confirmed. Retry, or close the app. Private requests still require a valid session.';
+
+  @override
+  String get libraryNextPage => 'Next plants';
+
+  @override
+  String get libraryPreviousPage => 'Previous plants';
+
+  @override
+  String get gardenEntryName => 'Garden entry name (optional)';
+
+  @override
+  String get trackerPrivateDeleteHelp =>
+      'Permanently remove only this garden entry, its personal tasks, notes and care history. The catalogue and other entries are kept. Back cancels.';
+
+  @override
+  String get trackerSettingsDateHelp =>
+      'Use YYYY-MM-DD for the start date. It cannot move past a saved care record. Changes to conditions never choose new reminder intervals for you.';
+
+  @override
+  String get photoSaveUnconfirmed =>
+      'Photo change not confirmed. Retry sends the same request safely. Reopen the journal to check saved photos.';
+
+  @override
+  String get photoUnavailable => 'Photo unavailable';
+
+  @override
+  String get photoPrivateEntry => 'Private · current garden entry';
+
+  @override
+  String get photoDelete => 'Delete photo?';
+
+  @override
+  String get photoDeleteHelp =>
+      'Remove this photo from your private journal. It becomes inaccessible immediately and the file is queued for cleanup.';
+
+  @override
+  String get photoNoPhotos => 'No photos yet';
+
+  @override
+  String get photoNoPhotosHelp =>
+      'Add your first photo to follow this plant\'s progress. Your garden photos are private.';
+
+  @override
+  String get photoAdd => 'Add photo';
+
+  @override
+  String get photoOpen => 'Open photo';
+
+  @override
+  String get photoChoose => 'Choose a garden photo';
+
+  @override
+  String get photoChooseHelp =>
+      'Choose a JPEG or PNG up to 5 MB and 16 megapixels. You can add an optional caption and taken date.';
+
+  @override
+  String get photoInputError =>
+      'Check the image, caption and date. Use a JPEG or PNG within the limits, a caption up to 2,000 characters, and a valid date no later than today.';
+
+  @override
+  String get photoUpload => 'Upload photo';
+
+  @override
+  String get photoCaption => 'Caption (optional)';
+
+  @override
+  String get photoTakenDate => 'Taken date (optional, YYYY-MM-DD)';
+
+  @override
+  String get infoOpenTutorials => 'Open app tutorials';
+
+  @override
+  String get trackerRecordDateHelp =>
+      'Choose when you performed the care. Dates must be between this entry\'s start date and now.';
+
+  @override
+  String get trackerRecordDate => 'Care date (YYYY-MM-DD)';
+
+  @override
+  String get trackerRecordTime => 'Care time (HH:mm)';
+
+  @override
+  String get previousPage => 'Previous page';
+
+  @override
+  String get nextPage => 'Next page';
+
+  @override
+  String get detailsPrototypeTitle => 'Reviewed care guidance';
+
+  @override
+  String get detailsPrototypeHelp =>
+      'Review the source limitations below. Reminder dates prompt you to check the plant’s condition. Record watering separately. Catalogue photos appear after approval.';
+
+  @override
+  String get detailsLikelyCause => 'Possible cause';
+
+  @override
+  String get detailsSuggestedAction => 'Suggested action';
+
+  @override
+  String get detailsHumanSafetyTitle => 'Human safety';
+
+  @override
+  String get detailsPetSafetyTitle => 'Pet safety';
+
+  @override
+  String get detailsStarterPlan => 'Starter care plan';
+
+  @override
+  String get detailsReviewedStageHelp =>
+      'Stage guidance is reference information. It does not predict this plant\'s age, progress or health. Your saved stage changes only when you edit it.';
 }

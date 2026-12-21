@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:smart_plant_companion/data/models/plant_details_preview_data.dart';
 import 'package:smart_plant_companion/data/models/plant_library_exception.dart';
 import 'package:smart_plant_companion/data/models/plant_summary.dart';
 import 'package:smart_plant_companion/platform/plant_library_api.dart';
@@ -36,6 +37,86 @@ MockClient mockClient(Future<http.Response> Function(http.Request) handler) {
 }
 
 void main() {
+  test(
+    'details request uses the exact ID and handles a missing plant',
+    () async {
+      final api = PlantLibraryApi(
+        client: mockClient((request) async {
+          expect(jsonDecode(request.body), {
+            'action': 'detail',
+            'plant_id': 'A',
+          });
+          return http.Response(
+            '{"error":"plant_not_found"}',
+            404,
+            headers: jsonHeaders,
+          );
+        }),
+      );
+      expect(await api.getPlantDetails('A'), isNull);
+      await expectLater(
+        api.getPlantDetails('A/D'),
+        throwsA(code('invalid_request')),
+      );
+    },
+  );
+
+  test('detail response parses reviewed items and applicable stages', () async {
+    final details = page(available: true, limit: 1);
+    final data = details['data'] as Map<String, dynamic>;
+    data.addAll({
+      'total_matches': 1,
+      'plants': [
+        {
+          'plant_id': 'A',
+          'common_name': 'Synthetic A',
+          'scientific_name': 'Test A',
+          'category': 'Other',
+          'difficulty': 'Easy',
+          'accepted_name_or_alias': null,
+          'khmer_name': null,
+          'image': null,
+        },
+      ],
+      'care_items': [
+        {'item_type': 'Start step', 'description': 'Synthetic test item A1'},
+      ],
+      'growth_stage_ids': ['YOUNG', 'ACTIVE'],
+    });
+    final api = PlantLibraryApi(
+      client: mockClient(
+        (_) async =>
+            http.Response(jsonEncode(details), 200, headers: jsonHeaders),
+      ),
+    );
+    final plant = (await api.getPlantDetails('A'))!;
+    expect(plant.plant.plantId, 'A');
+    expect(plant.careItems.single.type, PlantCareItemType.startStep);
+    expect(plant.careItems.single.description, 'Synthetic test item A1');
+    expect(plant.applicableStages, [
+      PlantGrowthStage.young,
+      PlantGrowthStage.active,
+    ]);
+
+    await expectLater(
+      api.getPlantDetails('D'),
+      throwsA(code('invalid_response')),
+    );
+    data['growth_stage_ids'] = ['YOUNG', 'YOUNG'];
+    await expectLater(
+      api.getPlantDetails('A'),
+      throwsA(code('invalid_response')),
+    );
+    data['growth_stage_ids'] = [];
+    data['care_items'] = [
+      {'item_type': 'Care task', 'description': ' '},
+    ];
+    await expectLater(
+      api.getPlantDetails('A'),
+      throwsA(code('invalid_response')),
+    );
+  });
+
   test(
     'known HTTP failure does not wait for stream cancellation cleanup',
     () async {
@@ -388,6 +469,7 @@ void main() {
     );
     for (final url in [
       'http://example.test/functions/',
+      'http://127.0.0.1:8000/',
       'https://example.test/functions',
       'https://user:password@example.test/functions/',
       'https://example.test/functions/?secret=value',
@@ -395,6 +477,20 @@ void main() {
       expect(
         () => PlantLibraryApi(client: client, functionsBaseUrl: Uri.parse(url)),
         throwsArgumentError,
+      );
+    }
+    for (final (url, allowed) in [
+      ('http://127.0.0.1:8000/', true),
+      ('http://127.0.0.1:8001/', false),
+      ('http://example.test:8000/', false),
+    ]) {
+      expect(
+        () => PlantLibraryApi(
+          client: client,
+          functionsBaseUrl: Uri.parse(url),
+          allowLocalPreview: true,
+        ),
+        allowed ? returnsNormally : throwsArgumentError,
       );
     }
     expect(

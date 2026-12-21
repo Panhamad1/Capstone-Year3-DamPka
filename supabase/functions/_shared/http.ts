@@ -21,12 +21,12 @@ export function response(body: unknown, status = 200, headers: HeadersInit = {})
   });
 }
 
-export function cors(request: Request, configuredOrigins: string): Record<string, string> {
+export function cors(request: Request, configuredOrigins: string, localOrigin?: string): Record<string, string> {
   const origins = configuredOrigins.split(",").map((value) => value.trim()).filter(Boolean);
   if (origins.length === 0 || origins.some((origin) => {
     try {
       const url = new URL(origin);
-      return url.protocol !== "https:" || url.origin !== origin;
+      return (url.protocol !== "https:" && origin !== localOrigin) || url.origin !== origin;
     } catch {
       return true;
     }

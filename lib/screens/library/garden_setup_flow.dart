@@ -6,12 +6,13 @@ import '../../data/services/garden_setup_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'library_widgets.dart';
 
-String gardenStageLabel(AppLocalizations s, PlantGrowthStage stage) =>
+String gardenStageLabel(AppLocalizations s, PlantGrowthStage? stage) =>
     switch (stage) {
       PlantGrowthStage.young => s.gardenStageYoung,
       PlantGrowthStage.active => s.gardenStageActive,
       PlantGrowthStage.flowerHarvest => s.gardenStageFlower,
       PlantGrowthStage.slowRest => s.gardenStageRest,
+      null => s.gardenNotSelected,
     };
 
 String conditionLabel(AppLocalizations s, GrowingCondition condition) =>
@@ -114,10 +115,12 @@ class GardenSetupFlow extends StatefulWidget {
     required this.details,
     required this.service,
     required this.onSaved,
+    this.staging = false,
   });
   final PlantDetailsPreviewData details;
   final GardenSetupService service;
   final ValueChanged<GardenSetupReceipt> onSaved;
+  final bool staging;
 
   @override
   State<GardenSetupFlow> createState() => _GardenSetupFlowState();
@@ -127,7 +130,7 @@ class _GardenSetupFlowState extends State<GardenSetupFlow> {
   final _nickname = TextEditingController();
   final _form = GlobalKey<FormState>();
   DateTime _date = DateUtils.dateOnly(DateTime.now());
-  late PlantGrowthStage _stage = widget.details.applicableStages.first;
+  late PlantGrowthStage? _stage = widget.details.applicableStages.firstOrNull;
   Map<GrowingCondition, String> _conditions = {};
   int? _interval;
   int _step = 0;
@@ -213,7 +216,10 @@ class _GardenSetupFlowState extends State<GardenSetupFlow> {
     final selected = await Navigator.of(context)
         .push<Map<GrowingCondition, String>>(
           MaterialPageRoute(
-            builder: (_) => GardenConditionsEditor(initial: _conditions),
+            builder: (_) => GardenConditionsEditor(
+              initial: _conditions,
+              staging: widget.staging,
+            ),
           ),
         );
     if (mounted && selected != null) setState(() => _conditions = selected);
@@ -329,7 +335,9 @@ class _GardenSetupFlowState extends State<GardenSetupFlow> {
               description: saving
                   ? s.gardenSavingHelp
                   : saved
-                  ? s.gardenMockSavedHelp
+                  ? (widget.staging
+                        ? s.gardenStagingSavedHelp
+                        : s.gardenMockSavedHelp)
                   : expired
                   ? s.authExpiredExplanation
                   : s.gardenFailedHelp,
@@ -355,7 +363,7 @@ class _GardenSetupFlowState extends State<GardenSetupFlow> {
       _ => s.detailsAdd,
     };
     final next = switch (_step) {
-      0 => s.gardenContinuePlan,
+      0 => widget.staging ? s.gardenContinue : s.gardenContinuePlan,
       1 => s.gardenContinueConditions,
       2 => s.gardenReviewReminders,
       _ => s.gardenSavePlant,
@@ -374,7 +382,7 @@ class _GardenSetupFlowState extends State<GardenSetupFlow> {
           primary: true,
           onPressed: () {
             FocusScope.of(context).unfocus();
-            if (_step == 0 && !_ownPlan) {
+            if (_step == 0 && !widget.staging && !_ownPlan) {
               _ownPlan = true;
             }
             if (_step == 1 && !_form.currentState!.validate()) return;
@@ -393,29 +401,44 @@ class _GardenSetupFlowState extends State<GardenSetupFlow> {
               description:
                   '${plant.scientificName}\n${categoryLabel(s, plant.category)}',
             ),
-            _text(s.gardenChoosePlan, bold: true, size: 19),
-            _text(s.gardenReviewedOnly),
-            Semantics(
-              enabled: false,
-              child: Opacity(
-                opacity: .55,
-                child: LibraryCard(
-                  title: s.gardenTemplatePending,
-                  description: s.gardenTemplatePendingHelp,
+            if (widget.staging)
+              if (widget.details.careItems.isEmpty)
+                LibraryCard(
+                  title: s.gardenEmptyPlan,
+                  description: s.gardenEmptyPlanHelp,
+                )
+              else
+                gardenPanel([
+                  _text(s.gardenStagingPlan, bold: true, size: 19),
+                  for (final item in widget.details.careItems)
+                    _text(item.description),
+                  _text(s.gardenNoWaterSchedule),
+                ], tinted: true)
+            else ...[
+              _text(s.gardenChoosePlan, bold: true, size: 19),
+              _text(s.gardenReviewedOnly),
+              Semantics(
+                enabled: false,
+                child: Opacity(
+                  opacity: .55,
+                  child: LibraryCard(
+                    title: s.gardenTemplatePending,
+                    description: s.gardenTemplatePendingHelp,
+                  ),
                 ),
               ),
-            ),
-            LibraryButton(
-              s.gardenOwnPlan,
-              selected: _ownPlan,
-              onPressed: () => setState(() => _ownPlan = true),
-            ),
-            if (_ownPlan)
-              gardenPanel([
-                _text(s.gardenEmptyPlan, bold: true),
-                _text(s.gardenEmptyPlanHelp),
-                _text(s.gardenNoWaterSchedule),
-              ], tinted: true),
+              LibraryButton(
+                s.gardenOwnPlan,
+                selected: _ownPlan,
+                onPressed: () => setState(() => _ownPlan = true),
+              ),
+              if (_ownPlan)
+                gardenPanel([
+                  _text(s.gardenEmptyPlan, bold: true),
+                  _text(s.gardenEmptyPlanHelp),
+                  _text(s.gardenNoWaterSchedule),
+                ], tinted: true),
+            ],
             _text(s.gardenNextSetup),
           ],
           if (_step == 1) ...[
@@ -440,26 +463,34 @@ class _GardenSetupFlowState extends State<GardenSetupFlow> {
                       .formatShortDate(_date),
                   onPressed: _chooseDate,
                 ),
-                GardenChoice(
-                  label: s.gardenStage,
-                  value: gardenStageLabel(s, _stage),
-                  onPressed: _chooseStage,
-                ),
-                _text(s.gardenStageHelp),
-                gardenPanel([
-                  _text(s.gardenStageGuidance, bold: true),
-                  _text(
-                    widget.details.applicableStages
-                        .map((stage) => gardenStageLabel(s, stage))
-                        .join(' · '),
+                if (widget.details.applicableStages.isEmpty)
+                  LibraryCard(
+                    title: s.gardenStage,
+                    description: s.gardenNoStageAvailable,
+                  )
+                else ...[
+                  GardenChoice(
+                    label: s.gardenStage,
+                    value: gardenStageLabel(s, _stage),
+                    onPressed: _chooseStage,
                   ),
-                ], tinted: true),
+                  _text(s.gardenStageHelp),
+                  gardenPanel([
+                    _text(s.gardenStageGuidance, bold: true),
+                    _text(
+                      widget.details.applicableStages
+                          .map((stage) => gardenStageLabel(s, stage))
+                          .join(' · '),
+                    ),
+                  ], tinted: true),
+                ],
               ]),
             ),
-            LibraryCard(
-              title: s.gardenBeginnerTip,
-              description: s.gardenObserveStage,
-            ),
+            if (widget.details.applicableStages.isNotEmpty)
+              LibraryCard(
+                title: s.gardenBeginnerTip,
+                description: s.gardenObserveStage,
+              ),
           ],
           if (_step == 2) ...[
             _text(s.gardenConditionsHelp),
@@ -513,8 +544,13 @@ class _GardenSetupFlowState extends State<GardenSetupFlow> {
 }
 
 class GardenConditionsEditor extends StatefulWidget {
-  const GardenConditionsEditor({super.key, required this.initial});
+  const GardenConditionsEditor({
+    super.key,
+    required this.initial,
+    this.staging = false,
+  });
   final Map<GrowingCondition, String> initial;
+  final bool staging;
   @override
   State<GardenConditionsEditor> createState() => _GardenConditionsEditorState();
 }
@@ -560,18 +596,34 @@ class _GardenConditionsEditorState extends State<GardenConditionsEditor> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: gardenPanel([
-                    TextFormField(
-                      key: ValueKey('condition-${entry.key.name}'),
-                      controller: entry.value,
-                      style: libraryText(context, 14),
-                      decoration: gardenInput(
-                        context,
-                        conditionLabel(s, entry.key),
+                    if (widget.staging && entry.key == GrowingCondition.place)
+                      DropdownButtonFormField<String>(
+                        initialValue: entry.value.text,
+                        decoration: gardenInput(context, s.gardenPlace),
+                        items: [
+                          for (final (value, label) in [
+                            ('', s.gardenNotSelected),
+                            ('Indoor', s.gardenPlaceIndoor),
+                            ('Balcony', s.gardenPlaceBalcony),
+                            ('Outdoor', s.gardenPlaceOutdoor),
+                          ])
+                            DropdownMenuItem(value: value, child: Text(label)),
+                        ],
+                        onChanged: (value) => entry.value.text = value ?? '',
+                      )
+                    else
+                      TextFormField(
+                        key: ValueKey('condition-${entry.key.name}'),
+                        controller: entry.value,
+                        style: libraryText(context, 14),
+                        decoration: gardenInput(
+                          context,
+                          conditionLabel(s, entry.key),
+                        ),
+                        validator: (value) => (value ?? '').runes.length > 200
+                            ? s.gardenConditionError
+                            : null,
                       ),
-                      validator: (value) => (value ?? '').runes.length > 200
-                          ? s.gardenConditionError
-                          : null,
-                    ),
                   ]),
                 ),
             ],

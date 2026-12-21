@@ -18,15 +18,19 @@ class MyGardenScreen extends StatelessWidget {
     required this.onRetry,
     required this.onRefresh,
     required this.onSignIn,
+    this.summaryOnly = false,
+    this.savedReminders = false,
   });
   final MyGardenState state;
   final VoidCallback onLibrary;
-  final ValueChanged<MyGardenEntry> onEntrySelected;
+  final ValueChanged<MyGardenEntry>? onEntrySelected;
   final VoidCallback onReminders;
   final VoidCallback onInfo;
   final VoidCallback onRetry;
   final Future<void> Function() onRefresh;
   final VoidCallback onSignIn;
+  final bool summaryOnly;
+  final bool savedReminders;
 
   @override
   Widget build(BuildContext context) {
@@ -219,20 +223,21 @@ class MyGardenScreen extends StatelessWidget {
       ]);
     } else {
       children.addAll([
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: const Color(0xFFE3F0E4),
-            borderRadius: BorderRadius.circular(12),
+        if (!summaryOnly)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE3F0E4),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: _text(
+              context,
+              s.myGardenPreviewBadge,
+              size: 13,
+              bold: true,
+              color: libraryGreen,
+            ),
           ),
-          child: _text(
-            context,
-            s.myGardenPreviewBadge,
-            size: 13,
-            bold: true,
-            color: libraryGreen,
-          ),
-        ),
         _panel([
           LayoutBuilder(
             builder: (context, constraints) {
@@ -261,47 +266,48 @@ class MyGardenScreen extends StatelessWidget {
             },
           ),
         ]),
-        _panel([
-          _text(
-            context,
-            s.myGardenTodayCare,
-            size: 16,
-            bold: true,
-            color: libraryInk,
-          ),
-          _text(
-            context,
-            state.needsAttention == 0
-                ? s.myGardenNothingDue
-                : s.myGardenDueHelp,
-            color: libraryGreen,
-          ),
-          Wrap(
-            spacing: 14,
-            runSpacing: 6,
-            children: [
-              _text(
-                context,
-                '${s.myGardenOverdue}: ${state.count(GardenCheckDue.overdue)}',
-                size: 13,
-                color: libraryGreen,
-              ),
-              _text(
-                context,
-                '${s.myGardenDueToday}: ${state.count(GardenCheckDue.today)}',
-                size: 13,
-                color: libraryGreen,
-              ),
-              _text(
-                context,
-                '${s.myGardenUpcoming}: ${state.count(GardenCheckDue.upcoming)}',
-                size: 13,
-                color: libraryGreen,
-              ),
-            ],
-          ),
-          LibraryButton(s.myGardenSeeReminders, onPressed: onReminders),
-        ], tinted: true),
+        if (!summaryOnly || savedReminders)
+          _panel([
+            _text(
+              context,
+              s.myGardenTodayCare,
+              size: 16,
+              bold: true,
+              color: libraryInk,
+            ),
+            _text(
+              context,
+              state.needsAttention == 0
+                  ? s.myGardenNothingDue
+                  : s.myGardenDueHelp,
+              color: libraryGreen,
+            ),
+            Wrap(
+              spacing: 14,
+              runSpacing: 6,
+              children: [
+                _text(
+                  context,
+                  '${s.myGardenOverdue}: ${state.count(GardenCheckDue.overdue)}',
+                  size: 13,
+                  color: libraryGreen,
+                ),
+                _text(
+                  context,
+                  '${s.myGardenDueToday}: ${state.count(GardenCheckDue.today)}',
+                  size: 13,
+                  color: libraryGreen,
+                ),
+                _text(
+                  context,
+                  '${s.myGardenUpcoming}: ${state.count(GardenCheckDue.upcoming)}',
+                  size: 13,
+                  color: libraryGreen,
+                ),
+              ],
+            ),
+            LibraryButton(s.myGardenSeeReminders, onPressed: onReminders),
+          ], tinted: true),
         _text(
           context,
           '${s.gardenYourPlants} · ${state.entries.length}',
@@ -324,6 +330,42 @@ class MyGardenScreen extends StatelessWidget {
 
   Widget _entry(BuildContext context, MyGardenEntry entry) {
     final s = AppLocalizations.of(context);
+    final summary = entry.summary;
+    if (summary != null) {
+      final nickname = summary.nickname?.trim() ?? '';
+      final date = summary.startDate;
+      return Material(
+        key: ValueKey('garden-entry-${entry.id}'),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onEntrySelected == null ? null : () => onEntrySelected!(entry),
+          child: _panel([
+            _text(
+              context,
+              summary.displayName,
+              size: 16,
+              bold: true,
+              color: libraryInk,
+            ),
+            if (nickname.isNotEmpty) _text(context, summary.commonName??summary.plantId),
+            if(summary.scientificName!=null)_text(context,summary.scientificName!),
+            if (date != null)
+              _text(
+                context,
+                '${s.gardenStartDate} · ${MaterialLocalizations.of(context).formatShortDate(date)}',
+              ),
+            if (summary.active == false) _text(context, s.myGardenStopped),
+            if (savedReminders && entry.nextReminder != null)
+              _text(
+                context,
+                '${s.trackerNextDue} · ${MaterialLocalizations.of(context).formatShortDate(entry.nextReminder!.dueOn)}',
+              ),
+          ]),
+        ),
+      );
+    }
     final plant = entry.draft.details.plant;
     final nickname = entry.draft.nickname.trim();
     final reminder = entry.nextReminder;
@@ -349,7 +391,7 @@ class MyGardenScreen extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => onEntrySelected(entry),
+        onTap: onEntrySelected == null ? null : () => onEntrySelected!(entry),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(

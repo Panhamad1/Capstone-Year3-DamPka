@@ -2,6 +2,12 @@ import '../../platform/session_api.dart';
 import '../models/app_session.dart';
 import '../models/garden_entry_summary.dart';
 import '../models/session_exception.dart';
+import '../models/garden_care_snapshot.dart';
+import '../models/garden_care_edit.dart';
+import '../models/garden_care_change.dart';
+import '../models/garden_photo.dart';
+import '../models/garden_setup_draft.dart';
+import '../models/saved_garden_reminder.dart';
 
 /// Owns the in-memory session. The UI never needs to handle its token.
 class SessionService {
@@ -90,11 +96,64 @@ class SessionService {
     return _withSession((session) => _api.listGardens(session.accessToken));
   }
 
+  /// Restores an existing opaque credential only after the server verifies it.
+  /// Used by the loopback staging harness; it never accepts a claimed identity.
+  Future<void> restoreSession(String token) async {
+    if (_disposed) throw const SessionException('service_closed');
+    if (_signingIn) throw const SessionException('operation_in_progress');
+    if (!RegExp(r'^[A-Za-z0-9_-]{43}$').hasMatch(token)) {
+      throw const SessionException('invalid_session', statusCode: 401);
+    }
+    _session = null;
+    final generation = ++_generation;
+    final info = await _api.checkSession(token);
+    if (_disposed ||
+        generation != _generation ||
+        !info.expiresAt.isAfter(_now())) {
+      throw const SessionException('invalid_session', statusCode: 401);
+    }
+    _session = AppSession(accessToken: token, info: info);
+  }
+
+  Future<
+    ({List<GardenEntrySummary> entries, List<SavedGardenReminder> reminders})
+  >
+  gardenDashboard() =>
+      _withSession((s) => _api.getGardenDashboard(s.accessToken));
+  Future<GardenCareSnapshot> gardenWorkspace(String id) =>
+      _withSession((s) => _api.getGardenWorkspace(s.accessToken, id));
+  Future<void> saveGardenPlan(GardenCareEdit edit) =>
+      _withSession((s) => _api.saveGardenCare(s.accessToken, edit));
+  Future<void> changeGarden(GardenCareChange change) =>
+      _withSession((s) => _api.changeGardenCare(s.accessToken, change));
+  Future<GardenSetupReceipt> createGarden(GardenSetupOperation operation) =>
+      _withSession((s) => _api.createGarden(s.accessToken, operation));
+  Future<List<SavedGardenReminder>> reminders() =>
+      _withSession((s) => _api.listReminders(s.accessToken));
+  Future<GardenHistoryPage> gardenHistory(String id, int offset) =>
+      _withSession(
+        (s) => _api.getGardenHistory(s.accessToken, id, offset: offset),
+      );
+  Future<GardenPhotoPage> gardenPhotos(String id, int offset) => _withSession(
+    (s) => _api.listGardenPhotos(s.accessToken, id, offset: offset),
+  );
+  Future<GardenPhotoImage> gardenPhoto(String entry, String photo) =>
+      _withSession((s) => _api.getGardenPhoto(s.accessToken, entry, photo));
+  Future<void> uploadGardenPhoto(GardenPhotoUpload upload) =>
+      _withSession((s) => _api.uploadGardenPhoto(s.accessToken, upload));
+  Future<void> deleteGardenPhoto(
+    String entry,
+    String photo,
+    String operation,
+  ) => _withSession(
+    (s) => _api.deleteGardenPhoto(s.accessToken, entry, photo, operation),
+  );
+
   AppSession _requireSession() {
     final current = _activeSession;
     if (current == null) {
       _session = null;
-      throw const SessionException('invalid_session');
+      throw const SessionException('invalid_session', statusCode: 401);
     }
     return current;
   }

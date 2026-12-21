@@ -7,7 +7,6 @@ import '../../data/services/my_garden_service.dart';
 import 'my_garden_screen.dart';
 
 /// Lifecycle and subscription wrapper; the caller supplies an authorized source.
-/// The development preview supplies a synthetic account, never a real session.
 class MyGardenView extends StatefulWidget {
   const MyGardenView({
     super.key,
@@ -17,13 +16,17 @@ class MyGardenView extends StatefulWidget {
     required this.onReminders,
     required this.onInfo,
     required this.onSignIn,
+    this.summaryOnly = false,
+    this.savedReminders = false,
   });
   final MyGardenService service;
   final VoidCallback onLibrary;
-  final ValueChanged<MyGardenEntry> onEntrySelected;
+  final ValueChanged<MyGardenEntry>? onEntrySelected;
   final VoidCallback onReminders;
   final VoidCallback onInfo;
   final VoidCallback onSignIn;
+  final bool summaryOnly;
+  final bool savedReminders;
   @override
   State<MyGardenView> createState() => _MyGardenViewState();
 }
@@ -50,6 +53,10 @@ class _MyGardenViewState extends State<MyGardenView>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      widget.service.lock();
+      return;
+    }
     if (state == AppLifecycleState.resumed &&
         mounted &&
         (ModalRoute.of(context)?.isCurrent ?? true)) {
@@ -76,6 +83,8 @@ class _MyGardenViewState extends State<MyGardenView>
       onSignIn: widget.onSignIn,
       onRetry: () => unawaited(widget.service.load()),
       onRefresh: widget.service.load,
+      summaryOnly: widget.summaryOnly,
+      savedReminders: widget.savedReminders,
     ),
   );
 }

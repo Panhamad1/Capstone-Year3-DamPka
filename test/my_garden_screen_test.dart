@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_plant_companion/data/models/my_garden_state.dart';
+import 'package:smart_plant_companion/data/models/garden_entry_summary.dart';
 import 'package:smart_plant_companion/data/services/my_garden_service.dart';
 import 'package:smart_plant_companion/l10n/app_localizations.dart';
 import 'package:smart_plant_companion/screens/garden/my_garden_screen.dart';
@@ -32,6 +33,7 @@ Future<void> showGarden(
   VoidCallback? onInfo,
   VoidCallback? onSignIn,
   Future<void> Function()? onRefresh,
+  bool summaryOnly = false,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -54,6 +56,7 @@ Future<void> showGarden(
           onRetry: onRetry ?? () {},
           onSignIn: onSignIn ?? () {},
           onRefresh: onRefresh ?? () async {},
+          summaryOnly: summaryOnly,
         ),
       ),
     ),
@@ -70,6 +73,39 @@ void main() {
       await (FontLoader(font.key)..addFont(rootBundle.load(font.value))).load();
     }
   });
+  testWidgets(
+    'private summary card opens the selected entry without invented reminders',
+    (tester) async {
+      var opened = false;
+      await showGarden(
+        tester,
+        MyGardenState(
+          status: MyGardenStatus.ready,
+          today: today,
+          entries: [
+            MyGardenEntry.fromSummary(
+              GardenEntrySummary.fromJson({
+                'garden_entry_id': 'owned-entry',
+                'plant_id': 'A',
+                'nickname': 'Owner A test plant',
+                'start_date': '2026-12-16',
+                'status': 'stopped',
+              }),
+            ),
+          ],
+        ),
+        summaryOnly: true,
+        onEntry: (_) => opened = true,
+      );
+      expect(find.text('Owner A test plant'), findsOneWidget);
+      expect(find.text('Plant count: 1'), findsOneWidget);
+      expect(find.text('Stopped'), findsOneWidget);
+      expect(find.text("Today's care"), findsNothing);
+      expect(find.text('No task scheduled yet'), findsNothing);
+      await flow.tap(tester, find.text('Owner A test plant'));
+      expect(opened, isTrue);
+    },
+  );
   testWidgets('home counts, Add, reminder and Info actions; pull to refresh', (
     tester,
   ) async {

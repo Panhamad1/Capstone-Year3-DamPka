@@ -602,6 +602,12 @@ abstract class AppLocalizations {
   /// **'DamPka could not complete verification. Please try again later by reopening the Mini App. Your private records remain protected.'**
   String get authServerExplanation;
 
+  /// No description provided for @authStagingTesterRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This Telegram account is not on the staging tester list.'**
+  String get authStagingTesterRequired;
+
   /// No description provided for @telegramLinkFailed.
   ///
   /// In en, this message translates to:
@@ -890,6 +896,18 @@ abstract class AppLocalizations {
   /// **'Stage photo not available yet'**
   String get detailsStagePhotoMissing;
 
+  /// No description provided for @detailsGeneralPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'General plant photo'**
+  String get detailsGeneralPhotoTitle;
+
+  /// No description provided for @detailsGeneralPhotoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo shows the plant. A photo for this growth stage is pending.'**
+  String get detailsGeneralPhotoBody;
+
   /// No description provided for @detailsNoReference.
   ///
   /// In en, this message translates to:
@@ -914,11 +932,59 @@ abstract class AppLocalizations {
   /// **'Photographer and licence details appear with each approved photo.'**
   String get detailsPhotoCreditsHelp;
 
+  /// No description provided for @detailsPhotoResized.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo resized for DamPka.'**
+  String get detailsPhotoResized;
+
+  /// No description provided for @detailsPhotoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Original photo'**
+  String get detailsPhotoSource;
+
   /// No description provided for @detailsCare.
   ///
   /// In en, this message translates to:
   /// **'Care guide'**
   String get detailsCare;
+
+  /// No description provided for @detailsCareStartStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Start step'**
+  String get detailsCareStartStep;
+
+  /// No description provided for @detailsCareTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Care task'**
+  String get detailsCareTask;
+
+  /// No description provided for @detailsCareWarningSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning sign'**
+  String get detailsCareWarningSign;
+
+  /// No description provided for @detailsCareUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved care guidance is unavailable for this plant.'**
+  String get detailsCareUnavailable;
+
+  /// No description provided for @detailsGrowthStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth stages'**
+  String get detailsGrowthStages;
+
+  /// No description provided for @detailsGrowthStagesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth stages are unavailable for this plant.'**
+  String get detailsGrowthStagesUnavailable;
 
   /// No description provided for @detailsCareHelp.
   ///
@@ -1334,6 +1400,42 @@ abstract class AppLocalizations {
   /// **'Growth stage'**
   String get gardenStage;
 
+  /// No description provided for @gardenNoStageAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No growth stage is available for this plant. You can continue without one.'**
+  String get gardenNoStageAvailable;
+
+  /// No description provided for @gardenStagingPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Care items to copy'**
+  String get gardenStagingPlan;
+
+  /// No description provided for @gardenStagingSavedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The plant was saved to your private garden.'**
+  String get gardenStagingSavedHelp;
+
+  /// No description provided for @gardenPlaceIndoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Indoor'**
+  String get gardenPlaceIndoor;
+
+  /// No description provided for @gardenPlaceBalcony.
+  ///
+  /// In en, this message translates to:
+  /// **'Balcony'**
+  String get gardenPlaceBalcony;
+
+  /// No description provided for @gardenPlaceOutdoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdoor'**
+  String get gardenPlaceOutdoor;
+
   /// No description provided for @gardenChooseStage.
   ///
   /// In en, this message translates to:
@@ -1565,13 +1667,13 @@ abstract class AppLocalizations {
   /// No description provided for @gardenPositiveDays.
   ///
   /// In en, this message translates to:
-  /// **'Positive whole days; validation happens before save.'**
+  /// **'Choose 1–3,650 days, or leave reminders off.'**
   String get gardenPositiveDays;
 
   /// No description provided for @gardenIntervalError.
   ///
   /// In en, this message translates to:
-  /// **'Enter a positive whole number of days.'**
+  /// **'Enter a whole number from 1 to 3,650 days.'**
   String get gardenIntervalError;
 
   /// No description provided for @gardenUseInterval.
@@ -1847,8 +1949,14 @@ abstract class AppLocalizations {
   /// No description provided for @myGardenLoadingHelp.
   ///
   /// In en, this message translates to:
-  /// **'Loading entries for the mock account. An empty garden appears only after a successful response with no entries.'**
+  /// **'Loading your saved plants.'**
   String get myGardenLoadingHelp;
+
+  /// No description provided for @myGardenStagingSessionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in through Telegram to view your garden.'**
+  String get myGardenStagingSessionHelp;
 
   /// No description provided for @myGardenErrorHeading.
   ///
@@ -2689,6 +2797,450 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next due'**
   String get trackerNextDue;
+
+  /// No description provided for @trackerStagingReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved care plan · read only'**
+  String get trackerStagingReadOnly;
+
+  /// No description provided for @trackerEmptySavedPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved care tasks'**
+  String get trackerEmptySavedPlan;
+
+  /// No description provided for @trackerStagingSavedPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved personal care plan'**
+  String get trackerStagingSavedPlan;
+
+  /// No description provided for @trackerPrivateEditHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit, add or remove items in this entry’s personal plan. Changes stay unsaved until Save care plan. New tasks have reminders off. Back cancels unsaved changes.'**
+  String get trackerPrivateEditHelp;
+
+  /// No description provided for @trackerPrivateTextError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter text using 2,000 characters or fewer.'**
+  String get trackerPrivateTextError;
+
+  /// No description provided for @trackerPrivateSaveUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save not confirmed. Retry sends the same change safely. Reopen the plan to check its saved state.'**
+  String get trackerPrivateSaveUnconfirmed;
+
+  /// No description provided for @trackerReloadPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload saved plan'**
+  String get trackerReloadPlan;
+
+  /// No description provided for @trackerPrivateRemoveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this item from this entry’s plan when you save. Other garden entries and the catalogue stay unchanged.'**
+  String get trackerPrivateRemoveHelp;
+
+  /// No description provided for @trackerResumeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume in-app reminders using your saved personal intervals. Existing notes, tasks and history are kept.'**
+  String get trackerResumeHelp;
+
+  /// No description provided for @trackerRecentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest 5 saved records. Open all history for older records.'**
+  String get trackerRecentHistory;
+
+  /// No description provided for @trackerRecordNow.
+  ///
+  /// In en, this message translates to:
+  /// **'This records care at the time you press Save.'**
+  String get trackerRecordNow;
+
+  /// No description provided for @trackerIntervalLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 1 to 3,650 days, or leave reminders off.'**
+  String get trackerIntervalLimit;
+
+  /// No description provided for @trackerResumeEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume growing'**
+  String get trackerResumeEntry;
+
+  /// No description provided for @trackerCareRecordType.
+  ///
+  /// In en, this message translates to:
+  /// **'What does this task record?'**
+  String get trackerCareRecordType;
+
+  /// No description provided for @trackerRemindersUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders unavailable. Refresh to check saved schedules.'**
+  String get trackerRemindersUnavailable;
+
+  /// No description provided for @trackerPersonalReminderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chosen personal interval'**
+  String get trackerPersonalReminderLabel;
+
+  /// No description provided for @trackerRemindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plant care, all in one place.'**
+  String get trackerRemindersSubtitle;
+
+  /// No description provided for @trackerNoneDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks due now'**
+  String get trackerNoneDue;
+
+  /// No description provided for @trackerTasksAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'task(s) need attention'**
+  String get trackerTasksAttention;
+
+  /// No description provided for @trackerRemindersHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your care tasks when you open the app.'**
+  String get trackerRemindersHelp;
+
+  /// No description provided for @trackerNoOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'No overdue tasks — nice work!'**
+  String get trackerNoOverdue;
+
+  /// No description provided for @trackerNoUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming tasks with an enabled reminder.'**
+  String get trackerNoUpcoming;
+
+  /// No description provided for @trackerRemindersFromPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders use your care plan'**
+  String get trackerRemindersFromPlan;
+
+  /// No description provided for @infoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A little more about your plant companion.'**
+  String get infoSubtitle;
+
+  /// No description provided for @infoLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language preferences'**
+  String get infoLanguage;
+
+  /// No description provided for @infoSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync status'**
+  String get infoSync;
+
+  /// No description provided for @infoAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Made to help beginners explore and care for plants, with a focus on Cambodia.'**
+  String get infoAbout;
+
+  /// No description provided for @infoTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Plant Library · My Garden · Reminders'**
+  String get infoTabs;
+
+  /// No description provided for @infoCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'App tutorials'**
+  String get infoCommunity;
+
+  /// No description provided for @infoTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn to use DamPka on Telegram'**
+  String get infoTelegram;
+
+  /// No description provided for @infoCommunityHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Find tutorials and instructions for using the app.'**
+  String get infoCommunityHelp;
+
+  /// No description provided for @infoCommunityPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Community link pending'**
+  String get infoCommunityPending;
+
+  /// No description provided for @infoCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources and photo credits'**
+  String get infoCredits;
+
+  /// No description provided for @infoCreditsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a plant profile in the Library for its available sources and approved photo credits.'**
+  String get infoCreditsHelp;
+
+  /// No description provided for @infoDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Care tips are guidance'**
+  String get infoDisclaimer;
+
+  /// No description provided for @infoDisclaimerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Conditions vary. Observe your plant—care suggestions are not guarantees.'**
+  String get infoDisclaimerHelp;
+
+  /// No description provided for @infoConfirmedCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed cloud saves'**
+  String get infoConfirmedCloud;
+
+  /// No description provided for @infoCloudHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirmed cloud changes can be recovered. A failed or unconfirmed save needs checking before you leave the editor.'**
+  String get infoCloudHelp;
+
+  /// No description provided for @infoSyncHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The app confirms saved changes when the server responds. If a change is unconfirmed, you can retry it safely. Offline access and background synchronization are unavailable.'**
+  String get infoSyncHelp;
+
+  /// No description provided for @infoLogoutUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-out was not confirmed. Retry, or close the app. Private requests still require a valid session.'**
+  String get infoLogoutUnconfirmed;
+
+  /// No description provided for @libraryNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next plants'**
+  String get libraryNextPage;
+
+  /// No description provided for @libraryPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous plants'**
+  String get libraryPreviousPage;
+
+  /// No description provided for @gardenEntryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden entry name (optional)'**
+  String get gardenEntryName;
+
+  /// No description provided for @trackerPrivateDeleteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently remove only this garden entry, its personal tasks, notes and care history. The catalogue and other entries are kept. Back cancels.'**
+  String get trackerPrivateDeleteHelp;
+
+  /// No description provided for @trackerSettingsDateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use YYYY-MM-DD for the start date. It cannot move past a saved care record. Changes to conditions never choose new reminder intervals for you.'**
+  String get trackerSettingsDateHelp;
+
+  /// No description provided for @photoSaveUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo change not confirmed. Retry sends the same request safely. Reopen the journal to check saved photos.'**
+  String get photoSaveUnconfirmed;
+
+  /// No description provided for @photoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo unavailable'**
+  String get photoUnavailable;
+
+  /// No description provided for @photoPrivateEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Private · current garden entry'**
+  String get photoPrivateEntry;
+
+  /// No description provided for @photoDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete photo?'**
+  String get photoDelete;
+
+  /// No description provided for @photoDeleteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this photo from your private journal. It becomes inaccessible immediately and the file is queued for cleanup.'**
+  String get photoDeleteHelp;
+
+  /// No description provided for @photoNoPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos yet'**
+  String get photoNoPhotos;
+
+  /// No description provided for @photoNoPhotosHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first photo to follow this plant\'s progress. Your garden photos are private.'**
+  String get photoNoPhotosHelp;
+
+  /// No description provided for @photoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get photoAdd;
+
+  /// No description provided for @photoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open photo'**
+  String get photoOpen;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a garden photo'**
+  String get photoChoose;
+
+  /// No description provided for @photoChooseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPEG or PNG up to 5 MB and 16 megapixels. You can add an optional caption and taken date.'**
+  String get photoChooseHelp;
+
+  /// No description provided for @photoInputError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the image, caption and date. Use a JPEG or PNG within the limits, a caption up to 2,000 characters, and a valid date no later than today.'**
+  String get photoInputError;
+
+  /// No description provided for @photoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload photo'**
+  String get photoUpload;
+
+  /// No description provided for @photoCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption (optional)'**
+  String get photoCaption;
+
+  /// No description provided for @photoTakenDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken date (optional, YYYY-MM-DD)'**
+  String get photoTakenDate;
+
+  /// No description provided for @infoOpenTutorials.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app tutorials'**
+  String get infoOpenTutorials;
+
+  /// No description provided for @trackerRecordDateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose when you performed the care. Dates must be between this entry\'s start date and now.'**
+  String get trackerRecordDateHelp;
+
+  /// No description provided for @trackerRecordDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Care date (YYYY-MM-DD)'**
+  String get trackerRecordDate;
+
+  /// No description provided for @trackerRecordTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Care time (HH:mm)'**
+  String get trackerRecordTime;
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get previousPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get nextPage;
+
+  /// No description provided for @detailsPrototypeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed care guidance'**
+  String get detailsPrototypeTitle;
+
+  /// No description provided for @detailsPrototypeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the source limitations below. Reminder dates prompt you to check the plant’s condition. Record watering separately. Catalogue photos appear after approval.'**
+  String get detailsPrototypeHelp;
+
+  /// No description provided for @detailsLikelyCause.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible cause'**
+  String get detailsLikelyCause;
+
+  /// No description provided for @detailsSuggestedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested action'**
+  String get detailsSuggestedAction;
+
+  /// No description provided for @detailsHumanSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Human safety'**
+  String get detailsHumanSafetyTitle;
+
+  /// No description provided for @detailsPetSafetyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pet safety'**
+  String get detailsPetSafetyTitle;
+
+  /// No description provided for @detailsStarterPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Starter care plan'**
+  String get detailsStarterPlan;
+
+  /// No description provided for @detailsReviewedStageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage guidance is reference information. It does not predict this plant\'s age, progress or health. Your saved stage changes only when you edit it.'**
+  String get detailsReviewedStageHelp;
 }
 
 class _AppLocalizationsDelegate

@@ -5,7 +5,7 @@ import '../models/plant_library_exception.dart';
 import '../models/plant_library_state.dart';
 
 /// Public catalogue loading logic, with no dependency on Flutter or Telegram.
-/// This first step loads the first page; appending later pages is not wired yet.
+/// Searches start at page one; page controls keep the active filters.
 class PlantLibraryService {
   PlantLibraryService({required this._api});
 
@@ -18,6 +18,7 @@ class PlantLibraryService {
   );
   int _generation = 0;
   bool _disposed = false;
+  int _offset = 0;
 
   PlantLibraryState get state => _state;
 
@@ -40,7 +41,25 @@ class PlantLibraryService {
   );
 
   /// Retry the current search without losing the submitted text or filters.
-  Future<void> retry() => _reload();
+  Future<void> retry() {
+    _ensureOpen();
+    if (_state.status == PlantLibraryStatus.idle) return Future.value();
+    return _load(_state.search, offset: _offset);
+  }
+
+  Future<void> nextPage() {
+    final offset = _state.page?.nextOffset;
+    return offset == null
+        ? Future.value()
+        : _load(_state.search, offset: offset);
+  }
+
+  Future<void> previousPage() {
+    final page = _state.page;
+    if (page == null || page.offset == 0) return Future.value();
+    final offset = page.offset - page.limit;
+    return _load(_state.search, offset: offset < 0 ? 0 : offset);
+  }
 
   /// Recheck the current search, starting from its first page again.
   Future<void> refresh() => _reload();
@@ -51,9 +70,10 @@ class PlantLibraryService {
     return _load(_state.search);
   }
 
-  Future<void> _load(PlantLibrarySearch search) async {
+  Future<void> _load(PlantLibrarySearch search, {int offset = 0}) async {
     _ensureOpen();
     final generation = ++_generation;
+    _offset = offset;
     _publish(
       PlantLibraryState(status: PlantLibraryStatus.loading, search: search),
     );
@@ -63,7 +83,7 @@ class PlantLibraryService {
         category: search.category,
         difficulty: search.difficulty,
         limit: search.limit,
-        offset: 0,
+        offset: offset,
       );
       if (_disposed || generation != _generation) return;
       _publish(

@@ -1,32 +1,34 @@
 import '../models/garden_setup_draft.dart';
+import 'operation_id.dart';
 
 abstract interface class GardenSetupStore {
   Future<GardenSetupReceipt> save(GardenSetupOperation operation);
 }
 
-/// Preview orchestration only. A real backend must independently validate
-/// identity, ownership, publication, template eligibility and idempotency.
+/// Keeps the same immutable operation through a retry.
 class GardenSetupService {
   GardenSetupService(this.store);
   final GardenSetupStore store;
-  int _sequence = 0;
   final Map<String, Future<GardenSetupReceipt>> _pending = {};
 
   static int? parseInterval(String input) {
     final value = input.trim();
     if (!RegExp(r'^[0-9]+$').hasMatch(value)) return null;
     final days = int.tryParse(value);
-    return days != null && days > 0 ? days : null;
+    return days != null && days > 0 && days <= 3650 ? days : null;
   }
 
   GardenSetupOperation prepare(GardenSetupDraft draft) {
-    if (!draft.details.applicableStages.contains(draft.stage) ||
+    if ((draft.stage != null &&
+            !draft.details.applicableStages.contains(draft.stage)) ||
         draft.nickname.runes.length > 100 ||
         draft.conditions.values.any((value) => value.runes.length > 200) ||
-        (draft.checkIntervalDays != null && draft.checkIntervalDays! <= 0)) {
-      throw ArgumentError('Invalid preview garden draft');
+        (draft.checkIntervalDays != null &&
+            (draft.checkIntervalDays! <= 0 ||
+                draft.checkIntervalDays! > 3650))) {
+      throw ArgumentError('Invalid garden draft');
     }
-    return GardenSetupOperation('preview-add-${++_sequence}', draft);
+    return GardenSetupOperation(newOperationId(), draft);
   }
 
   /// Simultaneous submissions share one request; retries retain the operation.

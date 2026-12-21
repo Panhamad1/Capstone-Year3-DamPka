@@ -12,6 +12,7 @@ enum AuthenticationScreenState {
   networkFailure,
   rateLimited,
   serverUnavailable,
+  stagingTesterRequired,
 }
 
 /// Figma: AUTH 01–07 and 09; shared card, spacing and actions.
@@ -24,6 +25,7 @@ class AuthenticationScreen extends StatelessWidget {
     required this.state,
     required this.onOpenTelegram,
     required this.onBrowseLibrary,
+    this.staging = false,
   }) : message = null,
        busy = false;
 
@@ -35,6 +37,7 @@ class AuthenticationScreen extends StatelessWidget {
     required VoidCallback onSecondary,
     this.busy = false,
   }) : state = AuthenticationScreenState.signInRequired,
+       staging = false,
        onOpenTelegram = onPrimary,
        onBrowseLibrary = onSecondary;
 
@@ -50,6 +53,7 @@ class AuthenticationScreen extends StatelessWidget {
   })?
   message;
   final bool busy;
+  final bool staging;
 
   static const _background = Color(0xFFF7F9F5);
   static const _green = Color(0xFF2E6B4F);
@@ -98,7 +102,9 @@ class AuthenticationScreen extends StatelessWidget {
             AuthenticationScreenState.outsideTelegram => (
               strings.authOutsideTitle,
               strings.authOutsideSubtitle,
-              strings.authOutsideExplanation,
+              staging
+                  ? strings.authRequiredExplanation
+                  : strings.authOutsideExplanation,
             ),
             AuthenticationScreenState.invalidLaunch => (
               strings.authInvalidTitle,
@@ -124,6 +130,11 @@ class AuthenticationScreen extends StatelessWidget {
               strings.authServerTitle,
               strings.authServerSubtitle,
               strings.authServerExplanation,
+            ),
+            AuthenticationScreenState.stagingTesterRequired => (
+              strings.myGardenForbiddenHeading,
+              strings.authRequiredSubtitle,
+              strings.authStagingTesterRequired,
             ),
           };
 

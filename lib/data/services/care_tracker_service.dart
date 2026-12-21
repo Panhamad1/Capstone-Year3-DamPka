@@ -261,13 +261,14 @@ class CareTrackerService {
 
   CareChange settings(
     String id, {
-    required PlantGrowthStage stage,
+    required PlantGrowthStage? stage,
     required Map<GrowingCondition, String> conditions,
     required int? checkDays,
     required int? fertilizerDays,
   }) {
     final data = read(id);
-    if (!data.draft.details.applicableStages.contains(stage) ||
+    if ((stage != null &&
+            !data.draft.details.applicableStages.contains(stage)) ||
         conditions.values.any((v) => v.runes.length > 200)) {
       throw ArgumentError('Invalid settings');
     }

@@ -45,6 +45,71 @@ void main() {
     }
   });
 
+  testWidgets('catalogue-only details explain unavailable care and stages', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: PlantDetailsScreen(
+          catalogueOnly: true,
+          data: PlantDetailsPreviewData(
+            plant: PlantSummary.fromJson(libraryMockPlants.first),
+            applicableStages: const [],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Care guide'), findsOneWidget);
+    expect(
+      find.text('Approved care guidance is unavailable for this plant.'),
+      findsOneWidget,
+    );
+    expect(find.text('Growth stages'), findsOneWidget);
+    expect(
+      find.text('Growth stages are unavailable for this plant.'),
+      findsOneWidget,
+    );
+    expect(find.text('Growth stage gallery'), findsNothing);
+    expect(find.byType(FilledButton), findsNothing);
+  });
+
+  testWidgets('catalogue details show returned care and growth stages', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: PlantDetailsScreen(
+          catalogueOnly: true,
+          data: PlantDetailsPreviewData(
+            plant: PlantSummary.fromJson(libraryMockPlants.first),
+            applicableStages: const [
+              PlantGrowthStage.young,
+              PlantGrowthStage.active,
+            ],
+            careItems: const [
+              (
+                type: PlantCareItemType.startStep,
+                description: 'Synthetic test item A1',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final strings = AppLocalizations.of(
+      tester.element(find.byType(PlantDetailsScreen)),
+    );
+    expect(find.text('Synthetic test item A1'), findsOneWidget);
+    expect(find.text(strings.detailsYoung), findsOneWidget);
+    expect(find.text(strings.detailsGrowing), findsOneWidget);
+    expect(find.text(strings.detailsFlower), findsNothing);
+    expect(find.text(strings.detailsCareUnavailable), findsNothing);
+    expect(find.text(strings.detailsGrowthStagesUnavailable), findsNothing);
+  });
+
   for (final raw in libraryMockPlants) {
     testWidgets(
       '${raw['plant_id']} opens correct details and returns to library',

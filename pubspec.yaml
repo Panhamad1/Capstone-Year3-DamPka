@@ -66,6 +66,7 @@ flutter:
     - assets/plant_details_ui/
     - assets/garden_ui/
     - assets/tracker_ui/
+    - assets/capstone_ui/
   fonts:
     - family: Inter
       fonts:

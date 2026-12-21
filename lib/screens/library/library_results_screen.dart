@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/models/plant_library_state.dart';
 import '../../data/models/plant_summary.dart';
 import '../../l10n/app_localizations.dart';
+import 'catalogue_photo.dart';
 import 'library_widgets.dart';
 
 enum LibraryResultsMode { library, search, filtered }
@@ -22,6 +23,8 @@ class LibraryResultsScreen extends StatelessWidget {
     required this.onTabSelected,
     this.illustrationBuilder,
     this.isPreview = false,
+    this.onNextPage,
+    this.onPreviousPage,
   });
   final PlantLibraryState state;
   final LibraryResultsMode mode;
@@ -34,6 +37,17 @@ class LibraryResultsScreen extends StatelessWidget {
   final ValueChanged<int> onTabSelected;
   final Widget Function(PlantSummary)? illustrationBuilder;
   final bool isPreview;
+  final VoidCallback? onNextPage, onPreviousPage;
+
+  List<Widget> _pageControls(BuildContext context) {
+    final s = AppLocalizations.of(context), page = state.page!;
+    return [
+      if (page.offset > 0 && onPreviousPage != null)
+        LibraryButton(s.libraryPreviousPage, onPressed: onPreviousPage!),
+      if (page.nextOffset != null && onNextPage != null)
+        LibraryButton(s.libraryNextPage, onPressed: onNextPage!),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +84,7 @@ class LibraryResultsScreen extends StatelessWidget {
               primary: true,
               onPressed: () => onPlantSelected(plant),
             ),
+          ..._pageControls(context),
           if (mode == LibraryResultsMode.filtered)
             LibraryButton(s.libraryChangeFilters, onPressed: onFilters),
           LibraryButton(
@@ -329,6 +344,7 @@ class LibraryResultsScreen extends StatelessWidget {
                           );
                         },
                       ),
+                      ..._pageControls(context),
                     ],
                   ],
                 ),
@@ -375,11 +391,15 @@ class _PlantCard extends StatelessWidget {
                 height: 136,
                 child:
                     illustration ??
-                    Center(
-                      child: Text(
-                        s.libraryPhotoUnavailable,
-                        textAlign: TextAlign.center,
-                        style: libraryText(context, 13, color: libraryMuted),
+                    CataloguePhoto(
+                      image: plant.image,
+                      label: plant.displayName(s.localeName),
+                      fallback: Center(
+                        child: Text(
+                          s.libraryPhotoUnavailable,
+                          textAlign: TextAlign.center,
+                          style: libraryText(context, 13, color: libraryMuted),
+                        ),
                       ),
                     ),
               ),

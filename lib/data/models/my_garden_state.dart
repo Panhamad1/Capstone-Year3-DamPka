@@ -1,3 +1,4 @@
+import 'garden_entry_summary.dart';
 import 'garden_setup_draft.dart';
 
 /// Calendar dates, not elapsed 24-hour periods (which can cross DST changes).
@@ -37,11 +38,13 @@ GardenCheckDue gardenReminderDue(DateTime due, DateTime today) {
 /// A check comes only from the interval explicitly chosen for this entry.
 class MyGardenEntry {
   MyGardenEntry({
-    required this.receipt,
+    required GardenSetupReceipt receipt,
     this.lastCheckedOn,
     this.active = true,
     List<GardenReminder> extraReminders = const [],
-  }) : extraReminders = List.unmodifiable(extraReminders) {
+  }) : _receipt = receipt,
+       summary = null,
+       extraReminders = List.unmodifiable(extraReminders) {
     if (receipt.entryId.isEmpty ||
         (draft.checkIntervalDays != null && draft.checkIntervalDays! <= 0)) {
       throw ArgumentError('Invalid garden entry identity or check interval');
@@ -51,7 +54,19 @@ class MyGardenEntry {
       throw ArgumentError('A check cannot precede the entry start date');
     }
   }
-  final GardenSetupReceipt receipt;
+  MyGardenEntry.fromSummary(
+    GardenEntrySummary entry, {
+    List<GardenReminder> reminders = const [],
+  }) : _receipt = null,
+       summary = entry,
+       lastCheckedOn = null,
+       active = entry.active ?? true,
+       extraReminders = List.unmodifiable(reminders);
+
+  final GardenSetupReceipt? _receipt;
+  final GardenEntrySummary? summary;
+  GardenSetupReceipt get receipt =>
+      _receipt ?? (throw StateError('Garden details are unavailable'));
   final DateTime? lastCheckedOn;
   final bool active;
   final List<GardenReminder> extraReminders;
@@ -67,11 +82,11 @@ class MyGardenEntry {
     return sorted.firstOrNull;
   }
 
-  String get id => receipt.entryId;
+  String get id => summary?.id ?? receipt.entryId;
   GardenSetupDraft get draft => receipt.draft;
 
   DateTime? get nextCheckOn {
-    final interval = draft.checkIntervalDays;
+    final interval = _receipt?.draft.checkIntervalDays;
     if (!active || interval == null) return null;
     return gardenAddDays(lastCheckedOn ?? draft.startDate, interval);
   }

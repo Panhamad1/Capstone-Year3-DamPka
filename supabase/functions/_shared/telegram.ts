@@ -1,7 +1,7 @@
 import { hex, hmac } from "./crypto.ts";
 import { HttpError } from "./http.ts";
 
-export async function verifyTelegram(initData: unknown, botToken: string, nowSeconds: number) {
+export function parseTelegramLaunch(initData: unknown, nowSeconds: number) {
   if (typeof initData !== "string" || initData.length === 0 || initData.length > 10000) {
     throw new HttpError(400, "invalid_request");
   }
@@ -18,18 +18,14 @@ export async function verifyTelegram(initData: unknown, botToken: string, nowSec
       authDate > nowSeconds + 30 || nowSeconds - authDate > 300) {
     throw new HttpError(401, "invalid_or_expired_telegram_data");
   }
-  const dataCheckString = entries.filter(([key]) => key !== "hash")
-    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
-    .map(([key, value]) => `${key}=${value}`).join("\n");
-  const secret = await hmac(new TextEncoder().encode("WebAppData"), botToken);
-  const expected = hex(await hmac(new Uint8Array(secret), dataCheckString));
-  let difference = 0;
-  const provided = receivedHash.toLowerCase();
-  for (let index = 0; index < expected.length; index++) {
-    difference |= expected.charCodeAt(index) ^ provided.charCodeAt(index);
-  }
-  if (difference !== 0) throw new HttpError(401, "telegram_signature_invalid");
+  return { entries, params, authDate, receivedHash };
+}
 
+export function telegramIdentity(
+  params: ReadonlyMap<string, string>,
+  authDate: number,
+  launchHash: string,
+) {
   let user;
   try {
     user = JSON.parse(params.get("user") ?? "null");
@@ -44,8 +40,25 @@ export async function verifyTelegram(initData: unknown, botToken: string, nowSec
   return {
     telegramUserId: String(user.id),
     displayName: displayName || null,
-    // Fingerprint the verified HMAC, not the reorderable raw query string.
-    launchHash: expected,
+    launchHash,
     authDate,
   };
+}
+
+export async function verifyTelegram(initData: unknown, botToken: string, nowSeconds: number) {
+  const { entries, params, authDate, receivedHash } = parseTelegramLaunch(initData, nowSeconds);
+  const dataCheckString = entries.filter(([key]) => key !== "hash")
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+    .map(([key, value]) => `${key}=${value}`).join("\n");
+  const secret = await hmac(new TextEncoder().encode("WebAppData"), botToken);
+  const expected = hex(await hmac(new Uint8Array(secret), dataCheckString));
+  let difference = 0;
+  const provided = receivedHash.toLowerCase();
+  for (let index = 0; index < expected.length; index++) {
+    difference |= expected.charCodeAt(index) ^ provided.charCodeAt(index);
+  }
+  if (difference !== 0) throw new HttpError(401, "telegram_signature_invalid");
+
+  // Fingerprint the verified HMAC, not the reorderable raw query string.
+  return telegramIdentity(params, authDate, expected);
 }

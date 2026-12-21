@@ -6,3 +6,7 @@ verify_jwt = false
 
 [functions.dampka-api]
 verify_jwt = false
+
+# Capstone verifies Telegram launches, opaque sessions and the cleanup secret itself.
+[functions.capstone]
+verify_jwt = false

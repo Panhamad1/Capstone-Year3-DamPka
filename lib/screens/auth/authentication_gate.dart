@@ -19,12 +19,16 @@ class AuthenticationGate extends StatefulWidget {
     required this.onOpenTelegram,
     required this.onBrowseLibrary,
     required this.authenticatedBuilder,
+    this.isChoosingPhoto,
+    this.staging = false,
   });
 
   final SessionService session;
   final TelegramService telegram;
   final VoidCallback onOpenTelegram;
   final VoidCallback onBrowseLibrary;
+  final bool Function()? isChoosingPhoto;
+  final bool staging;
   final Widget Function(BuildContext, SessionInfo, void Function(bool))
   authenticatedBuilder;
 
@@ -40,6 +44,7 @@ class _AuthenticationGateState extends State<AuthenticationGate>
   bool _requestInFlight = false;
   bool _everVerified = false;
   bool _foreground = true;
+  bool _keepPhotoRoute = false;
   SessionLogoutState? _logoutState;
   bool _signedOut = false;
 
@@ -56,7 +61,15 @@ class _AuthenticationGateState extends State<AuthenticationGate>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!mounted) return;
-    setState(() => _foreground = state == AppLifecycleState.resumed);
+    setState(() {
+      _foreground = state == AppLifecycleState.resumed;
+      if (state == AppLifecycleState.inactive &&
+          widget.isChoosingPhoto?.call() == true) {
+        _keepPhotoRoute = true;
+      } else if (!_foreground && state != AppLifecycleState.inactive) {
+        _keepPhotoRoute = false;
+      }
+    });
     if (_foreground && _everVerified) {
       unawaited(_signIn(verifyOnly: true));
     }
@@ -107,7 +120,10 @@ class _AuthenticationGateState extends State<AuthenticationGate>
         });
       });
       _everVerified = true;
-      setState(() => _verifying = false);
+      setState(() {
+        _keepPhotoRoute = false;
+        _verifying = false;
+      });
     } on SessionException catch (error) {
       if (!mounted) return;
       setState(() {
@@ -118,6 +134,8 @@ class _AuthenticationGateState extends State<AuthenticationGate>
           'network_timeout' => AuthenticationScreenState.networkFailure,
           'session_rate_limited' => AuthenticationScreenState.rateLimited,
           'invalid_session' => AuthenticationScreenState.expiredSession,
+          'staging_tester_required' =>
+            AuthenticationScreenState.stagingTesterRequired,
           'reopen_telegram' ||
           'launch_already_used' ||
           'invalid_or_expired_telegram_data' ||
@@ -196,10 +214,9 @@ class _AuthenticationGateState extends State<AuthenticationGate>
             : widget.onBrowseLibrary,
       );
     }
-    if (_foreground && !_verifying && _errorState == null && info != null) {
-      return widget.authenticatedBuilder(context, info, _confirmLogout);
-    }
-    return AuthenticationScreen(
+    final visible = _foreground && !_verifying && _errorState == null;
+    final prompt = AuthenticationScreen(
+      staging: widget.staging,
       state:
           _errorState ??
           (_verifying || !_foreground
@@ -207,6 +224,27 @@ class _AuthenticationGateState extends State<AuthenticationGate>
               : AuthenticationScreenState.signInRequired),
       onOpenTelegram: widget.onOpenTelegram,
       onBrowseLibrary: widget.onBrowseLibrary,
+    );
+    if (info == null || _errorState != null || _signedOut) return prompt;
+    if (widget.isChoosingPhoto == null) {
+      return visible
+          ? widget.authenticatedBuilder(context, info, _confirmLogout)
+          : prompt;
+    }
+    if (!visible && !_keepPhotoRoute) return prompt;
+    // The system picker blurs Chrome. Hide the route until the session is verified again.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(
+          offstage: !visible,
+          child: ExcludeFocus(
+            excluding: !visible,
+            child: widget.authenticatedBuilder(context, info, _confirmLogout),
+          ),
+        ),
+        if (!visible) prompt,
+      ],
     );
   }
 }

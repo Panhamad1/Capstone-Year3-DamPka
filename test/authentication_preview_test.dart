@@ -24,7 +24,17 @@ void main() {
     layout_preview.main();
     await tester.pumpAndSettle();
     expect(find.text('Sign in to view your garden'), findsOneWidget);
-    expect(tester.widget<TabBar>(find.byType(TabBar)).tabs, hasLength(8));
+    final tabs = tester.widget<TabBar>(find.byType(TabBar));
+    expect(tabs.tabs, hasLength(9));
+    final controller = DefaultTabController.of(
+      tester.element(find.byType(TabBar)),
+    );
+    controller.animateTo(tabs.tabs.length - 1);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('This Telegram account is not on the staging tester list.'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

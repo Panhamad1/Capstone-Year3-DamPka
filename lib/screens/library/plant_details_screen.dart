@@ -2,13 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/plant_details_preview_data.dart';
 import '../../l10n/app_localizations.dart';
+import 'catalogue_photo.dart';
 import 'library_widgets.dart';
 import 'plant_credits_screen.dart';
 
-/// Local design preview only. No garden writes or network requests.
+/// Renders catalogue fields, with extra design sections in mock mode.
 class PlantDetailsScreen extends StatefulWidget {
-  const PlantDetailsScreen({super.key, required this.data, this.onPreviewAdd});
+  const PlantDetailsScreen({
+    super.key,
+    required this.data,
+    this.onPreviewAdd,
+    this.catalogueOnly = false,
+  });
   final PlantDetailsPreviewData data;
+  final bool catalogueOnly;
 
   /// Supplied only by the local preview; not an authorization decision.
   final VoidCallback? onPreviewAdd;
@@ -91,19 +98,47 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
     final plant = widget.data.plant;
+    final profile = widget.data.profile;
+    String fact(String key, String fallback) => profile?.text(key) ?? fallback;
     final stages = widget.data.applicableStages;
     final selected = _stage ?? (stages.isEmpty ? null : stages.first);
+    final stagePhotos = widget.data.stagePhotos[selected] ?? const [];
+    const generalReferenceStages = {
+      'PLANT-013': PlantGrowthStage.young,
+      'PLANT-015': PlantGrowthStage.young,
+      'PLANT-020': PlantGrowthStage.young,
+      'PLANT-024': PlantGrowthStage.active,
+      'PLANT-027': PlantGrowthStage.young,
+    };
+    final generalPhoto =
+        stagePhotos.isEmpty &&
+            generalReferenceStages[plant.plantId] == selected &&
+            selected != null
+        ? plant.image
+        : null;
     String stageLabel(PlantGrowthStage stage) => switch (stage) {
       PlantGrowthStage.young => s.detailsYoung,
       PlantGrowthStage.active => s.detailsGrowing,
       PlantGrowthStage.flowerHarvest => s.detailsFlower,
       PlantGrowthStage.slowRest => s.detailsRest,
     };
+    String careLabel(PlantCareItemType type) => switch (type) {
+      PlantCareItemType.startStep => s.detailsCareStartStep,
+      PlantCareItemType.careTask => s.detailsCareTask,
+      PlantCareItemType.milestone => s.trackerMilestone,
+      PlantCareItemType.warningSign => s.detailsCareWarningSign,
+    };
     final quick = [
-      ('sunlight', s.detailsSunlight, s.detailsUnderReview),
-      ('water', s.detailsWater, s.detailsObserve),
-      ('difficulty', s.detailsDifficulty, s.detailsUnderReview),
-      ('edible', s.detailsEdible, s.detailsPending),
+      ('sunlight', s.detailsSunlight, fact('light', s.detailsUnderReview)),
+      ('water', s.detailsWater, fact('when_to_water', s.detailsObserve)),
+      (
+        'difficulty',
+        s.detailsDifficulty,
+        profile == null
+            ? s.detailsUnderReview
+            : difficultyLabel(s, plant.difficulty),
+      ),
+      ('edible', s.detailsEdible, fact('edible_parts', s.detailsPending)),
     ];
     return Scaffold(
       backgroundColor: libraryBackground,
@@ -132,22 +167,42 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    LibraryCard(
-                      title: s.detailsReviewTitle,
-                      description: s.detailsReviewBody,
-                    ),
+                    if (!widget.catalogueOnly || profile != null)
+                      LibraryCard(
+                        title: profile == null
+                            ? s.detailsReviewTitle
+                            : s.detailsPrototypeTitle,
+                        description: profile == null
+                            ? s.detailsReviewBody
+                            : '${s.detailsPrototypeHelp}\n${fact('approval_label', '')}\n${fact('review_notes', '')}',
+                      ),
                     const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: CataloguePhoto(
+                        image: plant.image,
+                        label: plant.displayName(s.localeName),
+                        height: 200,
+                        fallback: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                          color: const Color(0xFFE3F0E4),
+                          child: _text(
+                            widget.catalogueOnly
+                                ? s.libraryPhotoUnavailable
+                                : s.detailsPhotoMissing,
+                            size: 16,
+                          ),
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE3F0E4),
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: _text(s.detailsPhotoMissing, size: 16),
                     ),
+                    if (plant.image?.caption case final caption?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: _text(caption, size: 13),
+                      ),
                     const SizedBox(height: 16),
                     Semantics(
                       header: true,
@@ -157,9 +212,10 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                       ),
                     ),
                     _text(plant.scientificName, size: 14),
-                    if (plant.acceptedNameOrAlias != null)
+                    if (plant.acceptedNameOrAlias != null &&
+                        plant.acceptedNameOrAlias != plant.scientificName)
                       _text(plant.acceptedNameOrAlias!),
-                    _text(s.detailsNameFallback),
+                    if (!widget.catalogueOnly) _text(s.detailsNameFallback),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -167,6 +223,8 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                       children: [
                         for (final label in [
                           categoryLabel(s, plant.category),
+                          if (widget.catalogueOnly && plant.difficulty != null)
+                            difficultyLabel(s, plant.difficulty),
                           s.detailsCatalogue,
                         ])
                           Container(
@@ -182,183 +240,342 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    _text(s.detailsGlance, size: 19, bold: true),
-                    _text(s.detailsEssentials),
-                    const SizedBox(height: 12),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final columns =
-                            constraints.maxWidth < 330 ||
-                                MediaQuery.textScalerOf(context).scale(14) > 21
-                            ? 1
-                            : 2;
-                        return Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: [
-                            for (final (icon, title, body) in quick)
-                              SizedBox(
-                                width:
-                                    (constraints.maxWidth -
-                                        (columns - 1) * 12) /
-                                    columns,
-                                child: Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(color: libraryBorder),
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        width: 34,
-                                        height: 28,
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFE3F0E4),
-                                          borderRadius: BorderRadius.circular(
-                                            14,
-                                          ),
-                                        ),
-                                        child: _icon(icon, size: 18),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      _text(title, bold: true),
-                                      _text(body),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    LibraryCard(
-                      title: s.detailsAbout,
-                      description: s.detailsAboutPending,
-                    ),
-                    const SizedBox(height: 16),
-                    _section(s.detailsGallery, s.detailsGalleryHelp, [
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (final stage in stages)
-                            LibraryButton(
-                              stageLabel(stage),
-                              compact: true,
-                              selected: selected == stage,
-                              onPressed: () => setState(() => _stage = stage),
+                    if (widget.catalogueOnly && profile == null) ...[
+                      const SizedBox(height: 16),
+                      _section(
+                        s.detailsCare,
+                        widget.data.careItems.isEmpty
+                            ? s.detailsCareUnavailable
+                            : '',
+                        [
+                          for (final item in widget.data.careItems)
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _text(careLabel(item.type), bold: true),
+                                _text(item.description),
+                              ],
                             ),
                         ],
                       ),
-                      Container(
-                        constraints: const BoxConstraints(minHeight: 166),
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF6F9F6),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                      const SizedBox(height: 12),
+                      _section(
+                        s.detailsGrowthStages,
+                        stages.isEmpty ? s.detailsGrowthStagesUnavailable : '',
+                        [for (final stage in stages) _text(stageLabel(stage))],
+                      ),
+                    ] else ...[
+                      const SizedBox(height: 16),
+                      _text(s.detailsGlance, size: 19, bold: true),
+                      _text(s.detailsEssentials),
+                      const SizedBox(height: 12),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final columns =
+                              constraints.maxWidth < 330 ||
+                                  MediaQuery.textScalerOf(context).scale(14) >
+                                      21
+                              ? 1
+                              : 2;
+                          return Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: [
+                              for (final (icon, title, body) in quick)
+                                SizedBox(
+                                  width:
+                                      (constraints.maxWidth -
+                                          (columns - 1) * 12) /
+                                      columns,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      border: Border.all(color: libraryBorder),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          width: 34,
+                                          height: 28,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFE3F0E4),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
+                                          ),
+                                          child: _icon(icon, size: 18),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        _text(title, bold: true),
+                                        _text(body),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      LibraryCard(
+                        title: s.detailsAbout,
+                        description: fact('description', s.detailsAboutPending),
+                      ),
+                      const SizedBox(height: 16),
+                      _section(s.detailsGallery, s.detailsGalleryHelp, [
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
                           children: [
-                            const Icon(
-                              Icons.image_outlined,
-                              color: libraryMuted,
-                              size: 28,
-                            ),
-                            const SizedBox(height: 12),
-                            _text(s.detailsStagePhotoMissing, bold: true),
-                            _text(s.detailsNoReference),
+                            for (final stage in stages)
+                              LibraryButton(
+                                stageLabel(stage),
+                                compact: true,
+                                selected: selected == stage,
+                                onPressed: () => setState(() => _stage = stage),
+                              ),
                           ],
                         ),
-                      ),
-                      if (selected != null)
+                        if (stagePhotos.isEmpty && generalPhoto == null)
+                          Container(
+                            constraints: const BoxConstraints(minHeight: 166),
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF6F9F6),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.image_outlined,
+                                  color: libraryMuted,
+                                  size: 28,
+                                ),
+                                const SizedBox(height: 12),
+                                _text(s.detailsStagePhotoMissing, bold: true),
+                                _text(s.detailsNoReference),
+                              ],
+                            ),
+                          ),
+                        if (generalPhoto != null) ...[
+                          _text(s.detailsGeneralPhotoTitle, bold: true),
+                          _text(s.detailsGeneralPhotoBody),
+                          CataloguePhoto(
+                            image: generalPhoto,
+                            label: s.detailsGeneralPhotoTitle,
+                            height: 215,
+                            fallback: _text(s.detailsStagePhotoMissing),
+                          ),
+                          CataloguePhotoCredit(photo: generalPhoto),
+                        ],
+                        for (final photo in stagePhotos) ...[
+                          CataloguePhoto(
+                            image: photo,
+                            label: photo.caption ?? s.detailsReferenceGallery,
+                            height: 215,
+                            fallback: _text(s.detailsStagePhotoMissing),
+                          ),
+                          CataloguePhotoCredit(photo: photo),
+                        ],
+                        if (selected != null && generalPhoto == null)
+                          _text(
+                            '${stageLabel(selected)} · ${s.detailsReferenceGallery}',
+                          ),
+                        if (profile?.stages[selected] case final guidance?) ...[
+                          _text(guidance.guidance),
+                          _text(guidance.moistureTrigger),
+                          _text(guidance.safetyOverride),
+                          _text(guidance.fertilizerGuidance),
+                          _text(guidance.caveat),
+                        ],
                         _text(
-                          '${stageLabel(selected)} · ${s.detailsReferenceGallery}',
+                          profile == null
+                              ? s.detailsGalleryDisclaimer
+                              : s.detailsReviewedStageHelp,
                         ),
-                      _text(s.detailsGalleryDisclaimer),
-                      _text(s.detailsPhotoCreditsHelp),
-                    ]),
-                    const SizedBox(height: 16),
-                    _section(s.detailsCare, s.detailsCareHelp, [
-                      _care(
-                        'sunlight_detail',
-                        s.detailsSunlight,
-                        s.detailsLightPending,
-                      ),
-                      const Divider(color: libraryBorder),
-                      _care(
-                        'water_detail',
-                        s.detailsWatering,
-                        s.detailsWaterPending,
-                      ),
-                      const Divider(color: libraryBorder),
-                      _care('soil', s.detailsSoil, s.detailsSoilPending),
-                    ]),
-                    const SizedBox(height: 16),
-                    _section(s.detailsGrowingHarvest, s.detailsApplicable, [
-                      for (final (title, body) in [
-                        (s.detailsGrowingGuidance, s.detailsGrowingPending),
-                        (s.detailsHarvestGuidance, s.detailsHarvestPending),
-                        (s.detailsProblems, s.detailsProblemsPending),
-                      ]) ...[
+                        _text(s.detailsPhotoCreditsHelp),
+                      ]),
+                      const SizedBox(height: 16),
+                      _section(s.detailsCare, s.detailsCareHelp, [
+                        _care(
+                          'sunlight_detail',
+                          s.detailsSunlight,
+                          fact('light', s.detailsLightPending),
+                        ),
                         const Divider(color: libraryBorder),
-                        _text(title, bold: true),
-                        _text(body),
-                      ],
-                    ]),
-                    const SizedBox(height: 16),
-                    _text(s.detailsCommonProblems, size: 19, bold: true),
-                    _text(s.detailsSymptoms),
-                    const SizedBox(height: 12),
-                    LibraryCard(
-                      title: s.detailsGuidanceReview,
-                      description: s.detailsProblemsReview,
-                    ),
-                    const SizedBox(height: 16),
-                    _section(s.detailsPropagation, s.detailsApplicable, [
-                      LibraryCard(
-                        title: s.detailsPropagationReview,
-                        description: s.detailsPropagationPending,
-                      ),
-                    ]),
-                    const SizedBox(height: 16),
-                    _section(
-                      s.detailsSafety,
-                      '',
-                      [
-                        _text(s.detailsHumanSafety),
+                        _care(
+                          'water_detail',
+                          s.detailsWatering,
+                          fact('when_to_water', s.detailsWaterPending),
+                        ),
                         const Divider(color: libraryBorder),
-                        _text(s.detailsPetSafety),
+                        _care(
+                          'soil',
+                          s.detailsSoil,
+                          fact('soil_and_pot', s.detailsSoilPending),
+                        ),
+                        if (profile?.text('soil_check_method')
+                            case final method?)
+                          _text(method),
+                        if (profile?.text('soil_exception')
+                            case final exception?)
+                          _text(exception),
+                        if (profile?.text('soil_interval_caveat')
+                            case final caveat?)
+                          _text(caveat),
+                      ]),
+                      const SizedBox(height: 16),
+                      _section(s.detailsGrowingHarvest, s.detailsApplicable, [
+                        for (final (title, body) in [
+                          (
+                            s.detailsGrowingGuidance,
+                            fact('soil_check_method', s.detailsGrowingPending),
+                          ),
+                          (
+                            s.detailsHarvestGuidance,
+                            fact('how_to_harvest', s.detailsHarvestPending),
+                          ),
+                          (
+                            s.detailsEdible,
+                            fact('edible_parts', s.detailsPending),
+                          ),
+                        ]) ...[
+                          const Divider(color: libraryBorder),
+                          _text(title, bold: true),
+                          _text(body),
+                        ],
+                      ]),
+                      const SizedBox(height: 16),
+                      _text(s.detailsCommonProblems, size: 19, bold: true),
+                      _text(s.detailsSymptoms),
+                      const SizedBox(height: 12),
+                      if (profile == null || profile.problems.isEmpty)
+                        LibraryCard(
+                          title: s.detailsGuidanceReview,
+                          description: s.detailsProblemsReview,
+                        ),
+                      for (final problem in profile?.problems ?? []) ...[
+                        LibraryCard(
+                          title: problem.problem,
+                          description:
+                              '${s.detailsLikelyCause}: ${problem.likelyCause}\n${s.detailsSuggestedAction}: ${problem.fix}\n${problem.notes}',
+                        ),
                       ],
-                      icon: 'safety',
-                      color: const Color(0xFFFCF0E8),
-                    ),
-                    const SizedBox(height: 16),
-                    _section(s.detailsSources, s.detailsSourcesHelp, [
-                      _text(s.detailsViewSources, bold: true),
-                      _text(s.detailsEvidence),
-                      _text(s.detailsCreator, bold: true),
-                      _text(s.detailsApprovedPhotos),
-                      const Divider(color: libraryBorder),
-                      _text(s.detailsIllustrations),
-                      LibraryButton(
-                        s.detailsCreditsTitle,
-                        onPressed: () => Navigator.of(context).push<void>(
-                          MaterialPageRoute(
-                            builder: (_) => PlantCreditsScreen(plant: plant),
+                      const SizedBox(height: 16),
+                      _section(s.detailsPropagation, s.detailsApplicable, [
+                        LibraryCard(
+                          title: fact(
+                            'propagation_method',
+                            s.detailsPropagationReview,
+                          ),
+                          description: fact(
+                            'propagation_steps',
+                            s.detailsPropagationPending,
                           ),
                         ),
+                      ]),
+                      const SizedBox(height: 16),
+                      _section(
+                        s.detailsSafety,
+                        '',
+                        [
+                          _text(
+                            profile == null
+                                ? s.detailsHumanSafety
+                                : s.detailsHumanSafetyTitle,
+                            bold: profile != null,
+                          ),
+                          if (profile != null)
+                            _text(
+                              fact(
+                                'human_safety_explanation',
+                                fact('human_safety', s.detailsHumanSafety),
+                              ),
+                            ),
+                          if (profile?.text('safety_avoid') case final caution?)
+                            _text(caution),
+                          const Divider(color: libraryBorder),
+                          _text(
+                            profile == null
+                                ? s.detailsPetSafety
+                                : s.detailsPetSafetyTitle,
+                            bold: profile != null,
+                          ),
+                          if (profile != null)
+                            _text(fact('pet_safety_status', s.detailsPending)),
+                          if (profile != null)
+                            _text(
+                              fact(
+                                'pet_safety_explanation',
+                                fact('pet_safety', s.detailsPetSafety),
+                              ),
+                            ),
+                        ],
+                        icon: 'safety',
+                        color: const Color(0xFFFCF0E8),
                       ),
-                    ], icon: 'sources'),
-                    const SizedBox(height: 16),
-                    _text(s.detailsPublicationNote),
+                      const SizedBox(height: 16),
+                      if (profile != null) ...[
+                        _section(
+                          s.trackerFertilizerGuide,
+                          s.trackerFertilizerSafety,
+                          [
+                            for (final key in [
+                              'fertilizer_beginner',
+                              'fertilizer_when',
+                              'fertilizer_product',
+                              'fertilizer_frequency_reference',
+                              'fertilizer_avoid',
+                              'fertilizer_evidence',
+                              'fertilizer_scope',
+                            ])
+                              if (profile.text(key) case final body?)
+                                _text(body),
+                            _text(s.trackerKeepOff, bold: true),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        _section(s.detailsStarterPlan, s.trackerOnlyThisEntry, [
+                          for (final item in widget.data.careItems)
+                            LibraryCard(
+                              title: careLabel(item.type),
+                              description: item.description,
+                            ),
+                        ]),
+                        const SizedBox(height: 16),
+                      ],
+                      _section(s.detailsSources, s.detailsSourcesHelp, [
+                        _text(s.detailsViewSources, bold: true),
+                        _text(s.detailsEvidence),
+                        _text(s.detailsCreator, bold: true),
+                        _text(s.detailsApprovedPhotos),
+                        const Divider(color: libraryBorder),
+                        _text(s.detailsIllustrations),
+                        LibraryButton(
+                          s.detailsCreditsTitle,
+                          onPressed: () => Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (_) => PlantCreditsScreen(
+                                plant: plant,
+                                profile: profile,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ], icon: 'sources'),
+                      const SizedBox(height: 16),
+                      _text(
+                        profile == null
+                            ? s.detailsPublicationNote
+                            : s.detailsPrototypeHelp,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -366,32 +583,42 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: ColoredBox(
-        color: Colors.white,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-            child: Center(
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 448),
-                child: Tooltip(
-                  message: widget.onPreviewAdd == null
-                      ? s.detailsAddUnavailable
-                      : s.gardenMockNotice,
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: widget.onPreviewAdd,
-                      icon: _icon('add', size: 23),
-                      label: Text(s.detailsAdd),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 52),
-                        padding: const EdgeInsets.all(12),
-                        textStyle: libraryText(context, 15, bold: true),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+      bottomNavigationBar: widget.catalogueOnly && widget.onPreviewAdd == null
+          ? null
+          : ColoredBox(
+              color: Colors.white,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 18,
+                  ),
+                  child: Center(
+                    heightFactor: 1,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 448),
+                      child: Tooltip(
+                        message: widget.catalogueOnly
+                            ? s.detailsAdd
+                            : widget.onPreviewAdd == null
+                            ? s.detailsAddUnavailable
+                            : s.gardenMockNotice,
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: widget.onPreviewAdd,
+                            icon: _icon('add', size: 23),
+                            label: Text(s.detailsAdd),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 52),
+                              padding: const EdgeInsets.all(12),
+                              textStyle: libraryText(context, 15, bold: true),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -399,9 +626,6 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -222,7 +222,7 @@ void main() {
       await flow.tap(tester, find.text(s.gardenSaveConditions));
       await flow.tap(tester, find.text(s.gardenReviewReminders));
       await flow.tap(tester, find.text(s.gardenSavePlant));
-      expect(store.entries.single.draft.stage.id, 'ACTIVE');
+      expect(store.entries.single.draft.stage?.id, 'ACTIVE');
       expect(store.entries.single.draft.conditions, {
         GrowingCondition.place: 'My balcony',
       });
