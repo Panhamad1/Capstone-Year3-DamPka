@@ -2,6 +2,7 @@ import { databaseRpc } from "../../supabase/functions/_shared/backend.ts";
 import { failure, HttpError, readJson } from "../../supabase/functions/_shared/http.ts";
 import { apiHandler } from "../../supabase/functions/dampka-api/handler.ts";
 import { createPlantLibraryBackend } from "../../supabase/functions/plant-library/connection.ts";
+import { resolveCataloguePhoto } from "../../supabase/functions/capstone/catalogue_photos.ts";
 import { authHandler } from "../../supabase/functions/telegram-auth/handler.ts";
 import { createStagingTelegramVerifier } from "../../supabase/tools/verify_staging_telegram.ts";
 import { stagingSettings } from "../shared/staging.ts";
@@ -43,7 +44,7 @@ function routes() {
     ["/plant-library", createPlantLibraryBackend(
       (name) => name === "APP_ALLOWED_ORIGINS" ? settings.allowedOrigins : get(name),
       undefined,
-      { staging: true, profiles: true },
+      { staging: true, profiles: true, resolvePhoto: resolveCataloguePhoto(fetch, settings.supabaseUrl) },
     )],
   ]);
 }

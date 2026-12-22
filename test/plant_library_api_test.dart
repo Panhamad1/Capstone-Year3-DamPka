@@ -37,6 +37,20 @@ MockClient mockClient(Future<http.Response> Function(http.Request) handler) {
 }
 
 void main() {
+  test('the orchid article links its photo and licence to distinct pages', () {
+    const article =
+        'https://journalcra.com/sites/default/files/issue-pdf/22031.pdf';
+    final photo = PlantLibraryImage.fromJson({
+      'photo_id': '24',
+      'url': 'https://example.org/photo.jpg',
+      'source_page_url': '$article#page=4',
+      'creator': 'Ho Thi Nga, Bui Thanh Hoa and Tran Van Minh',
+      'licence': 'CC BY (version unspecified)',
+    });
+    expect(photo.sourcePageUrl.fragment, 'page=4');
+    expect(photo.licenceUrl.toString(), '$article#page=1');
+  });
+
   test(
     'details request uses the exact ID and handles a missing plant',
     () async {

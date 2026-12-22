@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'data/services/session_service.dart';
 import 'l10n/app_localizations.dart';
+import 'platform/hosting_inset.dart';
 import 'platform/mini_app_link.dart';
 import 'platform/session_api.dart';
 import 'platform/telegram_service.dart';
@@ -40,6 +41,7 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  late final _hostingInset = hostingInset();
   late final SessionService _session =
       widget.session ??
       SessionService(
@@ -83,6 +85,16 @@ class _MyAppState extends State<MyApp> {
     locale: _locale,
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
+    builder: (context, child) => StreamBuilder<double>(
+      stream: _hostingInset,
+      builder: (context, snapshot) => ColoredBox(
+        color: Colors.white,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: snapshot.data ?? 0),
+          child: child,
+        ),
+      ),
+    ),
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E6B4F)),
       fontFamily: 'Inter',

@@ -80,8 +80,11 @@ export const catalogueDetailSelect = catalogueSelect.replace(
 export const catalogueProfileDetailSelect=catalogueDetailSelect+`,
   (SELECT profile_content FROM public.plant_catalogue_profiles f JOIN paged p USING(plant_id)) AS profile
 `;
+// Hosted galleries exclude the synthetic fixtures before counting and paging.
 const withPhotoCaption = (statement: string) =>
-  statement.replace("ph.source_page_url", "ph.source_page_url, ph.visible_subject");
+  statement
+    .replace("WHERE is_published = true", "WHERE plant_id NOT IN ('A','B','C','D') AND is_published = true")
+    .replace("ph.source_page_url", "ph.source_page_url, ph.visible_subject");
 export const catalogueProductionSelect = withPhotoCaption(catalogueSelect);
 export const catalogueProductionDetailSelect = withPhotoCaption(catalogueProfileDetailSelect) + `,
   coalesce((

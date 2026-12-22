@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "stagingBanner": "DamPkaStaging · Test environment",
   "libraryCurrentSelection": "Current selection",
   "libraryTagline": "Your little green corner",
   "libraryDiscover": "Discover plants",

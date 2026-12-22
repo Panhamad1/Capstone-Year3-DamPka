@@ -56,7 +56,7 @@ export function createPlantLibraryBackend(
   } = {},
 ) {
   const fullCatalogue = staging || production;
-  const productionPhotos = production && profiles;
+  const productionPhotos = profiles && (production || (staging && resolvePhoto !== undefined));
   const listStatement = productionPhotos ? catalogueProductionSelect : catalogueSelect;
   let pending: Promise<ReturnType<Driver>> | undefined;
   const read = createPlantLibraryReader(async (statement, parameters) => {

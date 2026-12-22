@@ -10,6 +10,9 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get stagingBanner => 'DamPkaStaging · Test environment';
+
+  @override
   String get libraryCurrentSelection => 'Current selection';
 
   @override

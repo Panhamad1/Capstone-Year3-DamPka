@@ -58,18 +58,18 @@ class _CapstoneHomeState extends State<CapstoneHome> {
   Widget build(BuildContext context) => Column(
     children: [
       if (widget.staging)
-        const Material(
-          color: Color(0xFFFFE9AC),
+        Material(
+          color: const Color(0xFFFFE9AC),
           child: SafeArea(
             bottom: false,
             child: SizedBox(
               width: double.infinity,
               child: Padding(
-                padding: EdgeInsets.all(6),
+                padding: const EdgeInsets.all(6),
                 child: Text(
-                  'Private staging • no deployment',
+                  AppLocalizations.of(context).stagingBanner,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: 12),
                 ),
               ),
             ),

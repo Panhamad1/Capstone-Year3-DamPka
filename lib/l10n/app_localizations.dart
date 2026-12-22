@@ -98,6 +98,12 @@ abstract class AppLocalizations {
     Locale('km'),
   ];
 
+  /// No description provided for @stagingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'DamPkaStaging · Test environment'**
+  String get stagingBanner;
+
   /// No description provided for @libraryCurrentSelection.
   ///
   /// In en, this message translates to:

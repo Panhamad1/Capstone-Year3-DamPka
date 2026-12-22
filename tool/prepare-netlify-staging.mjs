@@ -50,6 +50,8 @@ for (const directory of ["_shared", "dampka-api", "plant-library", "telegram-aut
   }
 }
 const verifier = "supabase/tools/verify_staging_telegram.ts";
+const photoResolver = "supabase/functions/capstone/catalogue_photos.ts";
+await cp(new URL(photoResolver, repo), new URL(photoResolver, destination));
 await mkdir(new URL("supabase/tools/", destination), { recursive: true });
 await cp(new URL(verifier, repo), new URL(verifier, destination));
 

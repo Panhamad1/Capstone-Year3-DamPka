@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { PGlite } from '../../build/catalogue-sql-test/node_modules/@electric-sql/pglite/dist/index.js';
+import { catalogueProductionSelect } from '../functions/plant-library/reader.ts';
 
 test('staging care and stage drafts expose only eligible catalogue detail columns and rows', async (t) => {
   const db = new PGlite();
@@ -27,7 +28,10 @@ test('staging care and stage drafts expose only eligible catalogue detail column
   await assert.rejects(db.exec(drafts.get('catalogue_details_staging_fixture')), { code: '23505' });
   await db.exec('ROLLBACK');
 
+  await db.exec(await readFile(new URL('../drafts/catalogue_photos_staging.sql', import.meta.url), 'utf8'));
   await db.exec('SET ROLE dampka_catalogue_reader');
+  const gallery = await db.query(catalogueProductionSelect, ['', null, null, 20, 0]);
+  assert.equal(gallery.rows[0].total_matches, '0', 'test fixtures must stay out of hosted pages');
   const { rows: [rls] } = await db.query(`SELECT
     row_security_active('public.plant_care_templates') AS care,
     row_security_active('public.plant_growth_stage_care') AS mapping,

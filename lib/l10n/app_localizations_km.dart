@@ -10,6 +10,9 @@ class AppLocalizationsKm extends AppLocalizations {
   AppLocalizationsKm([String locale = 'km']) : super(locale);
 
   @override
+  String get stagingBanner => 'DamPkaStaging · កំណែសាកល្បង';
+
+  @override
   String get libraryCurrentSelection => 'ជម្រើសបច្ចុប្បន្ន';
 
   @override
