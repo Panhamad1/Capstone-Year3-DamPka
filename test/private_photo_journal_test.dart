@@ -163,6 +163,8 @@ void main() {
   testWidgets(
     'cancel, invalid replacement and reselect never upload stale bytes',
     (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 500));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       final valid = (bytes: png, mimeType: 'image/png');
       final picks = <PickedGardenPhoto?>[
         null,
@@ -205,6 +207,14 @@ void main() {
           find.textContaining('could not be opened'),
           picks.length == 1 ? findsOneWidget : findsNothing,
         );
+        if (enabled || picks.length == 1) {
+          final result = enabled
+              ? find.byType(PrivatePhotoPixels)
+              : find.textContaining('could not be opened');
+          final bounds = tester.getRect(result);
+          expect(bounds.top, greaterThanOrEqualTo(0));
+          expect(bounds.bottom, lessThan(tester.getRect(upload).top));
+        }
         expect(uploads, 0);
       }
       await tester.tap(upload);

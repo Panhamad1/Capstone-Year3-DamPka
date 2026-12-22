@@ -474,6 +474,7 @@ class PrivatePhotoUploadEditor extends StatefulWidget {
 
 class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
   final _caption = TextEditingController(), _taken = TextEditingController();
+  final _selectionResult = GlobalKey();
   PickedGardenPhoto? _picked;
   GardenPhotoUpload? _operation;
   bool _busy = false, _picking = false, _conflict = false, _pickFailed = false;
@@ -506,7 +507,16 @@ class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
         });
       }
     } finally {
-      if (mounted) setState(() => _picking = false);
+      if (mounted) {
+        setState(() => _picking = false);
+        // On a short Telegram window the preview can be below the fold.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final target = _selectionResult.currentContext;
+          if (mounted && target != null) {
+            unawaited(Scrollable.ensureVisible(target, alignment: 0.5));
+          }
+        });
+      }
     }
   }
 
@@ -597,12 +607,14 @@ class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
               if (_pickFailed)
                 Text(
                   s.photoPickError,
+                  key: _selectionResult,
                   style: libraryText(context, 14, color: Colors.red.shade800),
                 ),
             ],
           ),
           if (_picked != null)
             PrivatePhotoPixels(
+              key: _selectionResult,
               data: (
                 photo: GardenPhoto(
                   id: 'local',
