@@ -63,11 +63,12 @@ class _AuthenticationGateState extends State<AuthenticationGate>
     if (!mounted) return;
     setState(() {
       _foreground = state == AppLifecycleState.resumed;
-      if (state == AppLifecycleState.inactive &&
-          widget.isChoosingPhoto?.call() == true) {
-        _keepPhotoRoute = true;
-      } else if (!_foreground && state != AppLifecycleState.inactive) {
+      // A system picker can hide the webview, then return the file before
+      // focus comes back. Keep this route offstage through the whole trip.
+      if (state == AppLifecycleState.detached) {
         _keepPhotoRoute = false;
+      } else if (widget.isChoosingPhoto?.call() == true) {
+        _keepPhotoRoute = true;
       }
     });
     if (_foreground && _everVerified) {
@@ -232,7 +233,7 @@ class _AuthenticationGateState extends State<AuthenticationGate>
           : prompt;
     }
     if (!visible && !_keepPhotoRoute) return prompt;
-    // The system picker blurs Chrome. Hide the route until the session is verified again.
+    // Do not show a picker draft until the session has been verified again.
     return Stack(
       fit: StackFit.expand,
       children: [

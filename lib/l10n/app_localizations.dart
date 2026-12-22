@@ -3134,10 +3134,16 @@ abstract class AppLocalizations {
   /// **'Choose a garden photo'**
   String get photoChoose;
 
+  /// No description provided for @photoPickError.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be opened. Try a smaller JPEG or PNG, or a screenshot.'**
+  String get photoPickError;
+
   /// No description provided for @photoChooseHelp.
   ///
   /// In en, this message translates to:
-  /// **'Choose a JPEG or PNG up to 5 MB and 16 megapixels. You can add an optional caption and taken date.'**
+  /// **'Your device will open its photo picker. Choose a JPEG or PNG up to 5 MB and 16 megapixels. When you return, check the preview and tap Upload photo.'**
   String get photoChooseHelp;
 
   /// No description provided for @photoInputError.

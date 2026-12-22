@@ -1655,8 +1655,12 @@ class AppLocalizationsKm extends AppLocalizations {
   String get photoChoose => 'ជ្រើសរើសរូបថតរុក្ខជាតិក្នុងសួន';
 
   @override
+  String get photoPickError =>
+      'មិនអាចបើករូបថតនេះបានទេ។ សូមសាកល្បងរូប JPEG ឬ PNG ដែលតូចជាងនេះ ឬរូបថតអេក្រង់។';
+
+  @override
   String get photoChooseHelp =>
-      'ជ្រើសរើសរូប JPEG ឬ PNG ដែលមិនលើសពី ៥ MB និង ១៦ មេហ្គាភីកសែល។ អ្នកអាចបន្ថែមចំណងជើង និងថ្ងៃថតបាន។';
+      'ឧបករណ៍របស់អ្នកនឹងបើកផ្ទាំងជ្រើសរើសរូបថត។ ជ្រើសរើសរូប JPEG ឬ PNG ដែលមិនលើសពី ៥ MB និង ១៦ មេហ្គាភីកសែល។ ពេលត្រឡប់មកវិញ សូមពិនិត្យរូបថត ហើយចុច «បង្ហោះរូបថត»។';
 
   @override
   String get photoInputError =>

@@ -38,9 +38,16 @@ void main() {
   setUpAll(() async {
     png = await File('assets/capstone_ui/leaf.png').readAsBytes();
   });
-  for (final revoked in [false, true]) {
+  for (final (background, lateResult, revoked) in [
+    (false, false, false),
+    (false, false, true),
+    (true, false, false),
+    (true, true, false),
+    (true, false, true),
+  ]) {
     testWidgets(
-      'photo picker keeps its draft hidden through recheck (revoked: $revoked)',
+      'photo picker hides its draft through recheck '
+      '(background: $background, result after resume: $lateResult, revoked: $revoked)',
       (tester) async {
         final pending = Completer<http.Response>();
         final picked = Completer<PickedGardenPhoto?>();
@@ -88,13 +95,25 @@ void main() {
         await tester.tap(find.text('Add photo'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Choose a garden photo').last);
-        tester.binding.handleAppLifecycleStateChanged(
-          AppLifecycleState.inactive,
-        );
-        await tester.pump();
-        expect(find.text('Owner A'), findsNothing);
-        picked.complete((bytes: png, mimeType: 'image/png'));
-        await tester.pump();
+        Future<void> hiddenDuring(AppLifecycleState state) async {
+          tester.binding.handleAppLifecycleStateChanged(state);
+          await tester.pump();
+          expect(find.text('Owner A'), findsNothing);
+          expect(find.byType(PrivatePhotoPixels), findsNothing);
+          expect(saves, isEmpty);
+        }
+
+        await hiddenDuring(AppLifecycleState.inactive);
+        if (background) {
+          await hiddenDuring(AppLifecycleState.hidden);
+          await hiddenDuring(AppLifecycleState.paused);
+          await hiddenDuring(AppLifecycleState.hidden);
+        }
+        if (!lateResult) {
+          picked.complete((bytes: png, mimeType: 'image/png'));
+          await tester.pump();
+        }
+        if (background) await hiddenDuring(AppLifecycleState.inactive);
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.resumed,
         );
@@ -115,6 +134,10 @@ void main() {
                 ),
         );
         await tester.pumpAndSettle();
+        if (lateResult) {
+          picked.complete((bytes: png, mimeType: 'image/png'));
+          await tester.pumpAndSettle();
+        }
         if (revoked) {
           expect(
             find.byType(PrivatePhotoJournalView, skipOffstage: false),
@@ -123,14 +146,72 @@ void main() {
           expect(saves, isEmpty);
         } else {
           expect(find.text('Owner A'), findsOneWidget);
+          expect(find.byType(PrivatePhotoPixels), findsOneWidget);
+          expect(saves, isEmpty);
           await tester.ensureVisible(find.text('Upload photo'));
           await tester.tap(find.text('Upload photo'));
           await tester.pumpAndSettle();
           expect(saves, hasLength(1));
+          expect(
+            base64Decode(saves.single.toRequest()['bytes'] as String),
+            png,
+          );
         }
       },
     );
   }
+  testWidgets(
+    'cancel, invalid replacement and reselect never upload stale bytes',
+    (tester) async {
+      final valid = (bytes: png, mimeType: 'image/png');
+      final picks = <PickedGardenPhoto?>[
+        null,
+        valid,
+        (bytes: Uint8List(2), mimeType: 'image/png'),
+        valid,
+      ];
+      var uploads = 0;
+      await tester.pumpWidget(
+        app(
+          PrivatePhotoUploadEditor(
+            entryId: entry,
+            name: 'Test entry',
+            pick: () async => picks.removeAt(0),
+            save: (_) async => uploads++,
+            onSaved: () {},
+            onBack: () {},
+            onAccessError: () => fail('Unexpected access error'),
+          ),
+        ),
+      );
+      final choose = find.widgetWithText(
+        OutlinedButton,
+        'Choose a garden photo',
+      );
+      final upload = find.widgetWithText(OutlinedButton, 'Upload photo');
+      for (final enabled in [false, true, false, true]) {
+        await tester.ensureVisible(choose);
+        await tester.tap(choose);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<OutlinedButton>(upload).onPressed != null,
+          enabled,
+        );
+        expect(
+          find.byType(PrivatePhotoPixels),
+          enabled ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.textContaining('could not be opened'),
+          picks.length == 1 ? findsOneWidget : findsNothing,
+        );
+        expect(uploads, 0);
+      }
+      await tester.tap(upload);
+      await tester.pumpAndSettle();
+      expect(uploads, 1);
+    },
+  );
   test('image validation bounds dimensions and size; upload freezes bytes, caption and retry ID', () {
     validateGardenPhotoBytes(png, 'image/png');
     final edited = Uint8List.fromList(png);

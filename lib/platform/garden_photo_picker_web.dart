@@ -6,13 +6,18 @@ import 'garden_photo_picker.dart';
 @JS('document.createElement')
 external _Input _createElement(String tag);
 
+@JS('document.body.appendChild')
+external void _attach(_Input input);
+
 extension type _Input._(JSObject _) implements JSObject {
   external set type(String value);
   external set accept(String value);
+  external set hidden(bool value);
   external set onchange(JSFunction callback);
   external set oncancel(JSFunction callback);
   external JSArray<_File>? get files;
   external void click();
+  external void remove();
 }
 
 extension type _File._(JSObject _) implements JSObject {
@@ -21,9 +26,10 @@ extension type _File._(JSObject _) implements JSObject {
   external JSPromise<JSArrayBuffer> arrayBuffer();
 }
 
-Future<PickedGardenPhoto?> pickGardenPhoto() {
+Future<PickedGardenPhoto?> pickGardenPhoto() async {
   final input = _createElement('input')
     ..type = 'file'
+    ..hidden = true
     ..accept = 'image/jpeg,image/png';
   final result = Completer<PickedGardenPhoto?>();
   input.oncancel =
@@ -58,6 +64,14 @@ Future<PickedGardenPhoto?> pickGardenPhoto() {
       },
     );
   }).toJS;
-  input.click();
-  return result.future;
+  // Keep a real input in the webview while the system photo sheet is open.
+  // Click synchronously in the tap handler so we retain user activation.
+  _attach(input);
+  try {
+    input.click();
+    // A dismissed system picker may return neither change nor cancel.
+    return await result.future.timeout(const Duration(minutes: 3));
+  } finally {
+    input.remove();
+  }
 }

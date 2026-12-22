@@ -74,9 +74,11 @@ class _PrivatePhotoJournalViewState extends State<PrivatePhotoJournalView>
   });
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) => setState(() {
+    // Picker callbacks can arrive while hidden, before the final inactive
+    // and resumed notifications. Keep only the in-progress picker draft.
     if (_adding &&
-        ((state == AppLifecycleState.inactive && _choosingPhoto) ||
-            (state == AppLifecycleState.resumed && _locked))) {
+        state != AppLifecycleState.detached &&
+        (_choosingPhoto || _locked)) {
       _locked = state != AppLifecycleState.resumed;
       return;
     }
@@ -474,7 +476,7 @@ class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
   final _caption = TextEditingController(), _taken = TextEditingController();
   PickedGardenPhoto? _picked;
   GardenPhotoUpload? _operation;
-  bool _busy = false, _picking = false, _conflict = false;
+  bool _busy = false, _picking = false, _conflict = false, _pickFailed = false;
   String? _error;
   @override
   void dispose() {
@@ -486,6 +488,7 @@ class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
   Future<void> _pick() async {
     setState(() {
       _picking = true;
+      _pickFailed = false;
       _error = null;
     });
     try {
@@ -496,7 +499,11 @@ class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = AppLocalizations.of(context).photoChooseHelp);
+        // Never leave a previous picture ready to upload after a bad selection.
+        setState(() {
+          _picked = null;
+          _pickFailed = true;
+        });
       }
     } finally {
       if (mounted) setState(() => _picking = false);
@@ -504,7 +511,7 @@ class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
   }
 
   Future<void> _save() async {
-    if (_picked == null || _busy || _conflict) return;
+    if (_picked == null || _picking || _busy || _conflict) return;
     final date = _taken.text.trim().isEmpty
         ? null
         : DateTime.tryParse(_taken.text.trim());
@@ -569,7 +576,9 @@ class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
         bottomAction: TrackerAction(
           _operation == null ? s.photoUpload : s.libraryRetry,
           primary: true,
-          onPressed: _picked == null || _busy || _conflict ? null : _save,
+          onPressed: _picked == null || _picking || _busy || _conflict
+              ? null
+              : _save,
         ),
         children: [
           TrackerPanel(
@@ -585,6 +594,11 @@ class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
                 s.photoChoose,
                 onPressed: editable && !_picking ? _pick : null,
               ),
+              if (_pickFailed)
+                Text(
+                  s.photoPickError,
+                  style: libraryText(context, 14, color: Colors.red.shade800),
+                ),
             ],
           ),
           if (_picked != null)

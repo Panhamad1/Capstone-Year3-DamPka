@@ -1670,8 +1670,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoChoose => 'Choose a garden photo';
 
   @override
+  String get photoPickError =>
+      'The photo could not be opened. Try a smaller JPEG or PNG, or a screenshot.';
+
+  @override
   String get photoChooseHelp =>
-      'Choose a JPEG or PNG up to 5 MB and 16 megapixels. You can add an optional caption and taken date.';
+      'Your device will open its photo picker. Choose a JPEG or PNG up to 5 MB and 16 megapixels. When you return, check the preview and tap Upload photo.';
 
   @override
   String get photoInputError =>
