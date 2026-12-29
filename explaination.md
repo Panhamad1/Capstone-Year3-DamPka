@@ -1,18 +1,46 @@
 # DamPka | ដាំផ្កា • Capstone I handoff
 
-**30 December 2026** — [Current audit and acceptance forms](docs/audit/current/README.md). The new photo coverage, offline Library fallback, upload limits and disabled cleanup workflow are local work. The published demo and older checks below remain separate.
+**30 December 2026 · Live and ready for a guided online demo.** Open [DamPka in Telegram](https://t.me/dampka_bot/DamPka). Use the [public Library](https://panhamad1.github.io/Capstone-Year3-DamPka/) as a backup for browsing. Private features require a verified Telegram session. [Pull the source from master](#pull-and-run-locally).
 
-**Ready for a guided Capstone I demo with internet access.** Open [DamPka inside Telegram](https://t.me/dampka_bot/DamPka) for the full experience. The owner confirmed that a private photo uploaded on iPhone synced to the laptop. Use a non-personal photo when presenting.
+**The point to demonstrate** — Two pots can share a plant name. Each has its own care plan, history and photo journal. Changing one pot leaves the other pot and the shared Library unchanged.
 
-**For teammates**, pull `feature/capstone-i-handoff` using [the setup steps](#pull-and-run-locally). The separate `gh-pages` branch serves the [public web build](https://panhamad1.github.io/Capstone-Year3-DamPka/). The Netlify editions are older. The January Netlify retry is paused.
+## Live release and evidence
+
+| Component | Verified result |
+| --- | --- |
+| Source | [Master 6cd8c48](https://github.com/Panhamad1/Capstone-Year3-DamPka/commit/6cd8c4814ef6f6dbe1d32716298c77622ab565aa) is the application source used for this release. [Master CI](https://github.com/Panhamad1/Capstone-Year3-DamPka/actions/runs/52586216866) passed after [PR 14](https://github.com/Panhamad1/Capstone-Year3-DamPka/pull/14) and [PR 15](https://github.com/Panhamad1/Capstone-Year3-DamPka/pull/15). Later documentation commits do not change the deployed app. |
+| Web app | [GitHub Pages deployment](https://github.com/Panhamad1/Capstone-Year3-DamPka/actions/runs/52621557767) published `gh-pages` commit `81f70c5`. Chrome received the release JavaScript with SHA-256 prefix `d5f4de3110ce`. The named Mini App uses GitHub Pages. Netlify hosts older builds. |
+| Backend | Supabase reported `capstone` version 5 active. The additive migration upgraded the existing journal in place. The protected journal functions deny direct execution by anonymous and authenticated client roles. The bucket remains private. |
+| Quality checks | Flutter analysis was clean. Local results were 367 Flutter tests, 93 backend tests, five Chrome adapter tests and one Deno runtime test. Both Edge entry points type-checked. A clean checkout built successfully. Staging and production-candidate packages passed their checks. |
+| Library | Live Chrome loaded 20 then 10 plants automatically. All 30 main and 42 dedicated stage files matched the release hashes and catalogue assignments. The five [phone checklist](#phone-checklist) examples displayed their labelled references in Chrome. |
+| Offline and reconnect | In live Chrome, disconnecting after opening Pothos allowed the profile to reopen read-only. Retry after reconnecting restored the online profile and Add action. Local tests also checked search and filtering after a complete load. A fresh launch needs internet. Cached images may be unavailable. There are no offline private writes or background sync. |
+| Privacy and sync | Two independent production API sessions for one synthetic account saw the same garden and identical uploaded bytes. Repeating the upload reused its photo ID. A second account received 404, a signed-out read received 401 and the public object URL was denied. The test garden had 12 copied tasks. |
+| Deletion and retention | After deletion, the second session immediately received 404. Its list was empty and usage returned to zero. A cleanup batch removed four disposable files while a retained test photo was still readable. The [workflow run](https://github.com/Panhamad1/Capstone-Year3-DamPka/actions/runs/52621651523) cleared the remaining queue. No test accounts or pending uploads remained. The existing private photo retained its storage version, size and garden association. Its contents were not opened. |
+
+### What the photo limits mean
+
+- Up to **10 photos per entry**, **50 per account** and **25 MiB per account**. Pending and ready photos count. Deleting a photo frees its allowance immediately.
+- Up to **five new upload reservations per rolling minute** and **20 per rolling 24 hours**. Production rejected the sixth upload with HTTP 429. Tests of the other limits used temporary database reservations in a transaction that was rolled back.
+- The picker leaves small images unchanged and compresses larger ones locally toward 500,000 bytes. The server accepts JPEG or PNG up to 5 MiB and 16 megapixels. There is no plant-only classifier. Use non-personal photos you have permission to share.
+- The [cleanup workflow](.github/workflows/photo-cleanup.yml) is enabled for minutes 17 and 47 each hour. A run handles up to 20 eligible paths. Failed jobs stay queued for retry. Immediate loss of access and later physical deletion are separate. The verified run was triggered manually. Scheduled execution can be delayed, so avoid promising a deletion deadline. See the [operating notes](supabase/production/photo-limits.md).
+
+### Figures to use in the defense
+
+| Topic | What to say |
+| --- | --- |
+| Plant photographs | **72 files** cover **107 stage views**. Of those views, 42 use dedicated photos, 10 reuse a reviewed main photo showing flowers or fruit and 55 explicitly show a general plant reference. The [inventory](docs/audit/current/stage-photos.csv) lists every view. The original five examples are a subset of the 55. |
+| Khmer | The interface has 533 matching English and Khmer message keys. All 30 plants have Khmer names. Detailed care content stays in English where reviewed translations are unavailable. Automated checks cannot establish wording quality. |
+| Test claims | The older 17-slide deck and its 20/20 result describe an earlier local run. Use the release counts above separately. A passing build measures software behavior. Formal user acceptance still needs participant evidence. |
+| Devices | The owner confirmed iPhone-to-laptop sync on the earlier build. The new release passed independent API-session tests. A fresh physical iPhone and laptop comparison remains open. |
+| Scope | Capstone I delivers a Flutter web Mini App with in-app reminders. AI scanning belongs to Capstone II. Standalone phone apps and push notifications are outside this release. |
 
 ## Demo in five minutes
 
-1. **Library** — Scroll through the 30 approved plants. Search for Blue Daze (PLANT-026), try a filter and open a photo credit. Five stages use labelled general plant photos while exact images await review.
+1. **Library** — Scroll through the 30 approved plants. Search for Blue Daze (PLANT-026), try a filter and open a photo credit. Compare Hoya Flower / fruit with Young to explain the pending-stage label.
 2. **My Garden** — Open a saved plant and show its personal care plan. Each entry receives its own tasks, so edits leave other entries and the catalogue unchanged.
 3. **Care and reminders** — Show the separate observation and watering history, then the next check in Reminders. Reminders refresh in the app. There are no push notifications.
 4. **Private photos** — Open the same garden entry on both devices with the same Telegram account. Reopen **Private photos** to fetch the saved image. Choosing an image previews it. Tapping **Upload photo** saves it.
-5. **Info** — Switch between English and Khmer. Plant descriptions fall back to English when reviewed Khmer text is missing. The tutorial button opens DamPka Official. The walkthrough still needs posting.
+5. **Info** — Switch between English and Khmer. Plant descriptions fall back to English when reviewed Khmer text is missing. The tutorial button opens DamPka Official. Verify the walkthrough is posted before presenting it.
 
 Use the [earlier audit results](#audit-results) for test evidence and [the sign-off list](#what-remains-before-the-team-signs-off) for outstanding reviews. Offline use is limited. Standalone phone apps and the AI scanner are outside Capstone I.
 
@@ -32,25 +60,17 @@ Start with one action, such as opening a saved photo, and follow it from the scr
 
 BotFather confirmed the Web App URL for **DamPka** under `@dampka_bot` is `https://panhamad1.github.io/Capstone-Year3-DamPka/`. Close the previous window and reopen [the named Mini App](https://t.me/dampka_bot/DamPka). Opening GitHub Pages directly shows the public Library and requires Telegram for private actions.
 
-| Check | Result | Evidence |
-| --- | --- | --- |
-| GitHub Pages | Pass | [Deployment 9d40abf](https://github.com/Panhamad1/Capstone-Year3-DamPka/actions/runs/52505477913) published the static production package from 399a81d on the separate gh-pages branch. HTTPS is enforced. The served JavaScript hash starts with `1a5d7c0e0eb6`. |
-| Public catalogue and sign-in boundary | Pass | [Chrome](docs/audit/2026-12-29/main-chrome-bottom.png) and [WebKit](docs/audit/2026-12-29/main-wk-bottom.png) scrolled to the last of 30 production plants. My Garden returned signed-out visitors to sign-in. The live API denied unsigned garden and photo reads with 401. |
-| Production API | Pass | The deployed Supabase capstone function keeps the previous production code with only the two-site origin change. Library, sign-in, garden and photo preflights accepted the exact GitHub Pages and Netlify origins and rejected a different GitHub owner. All 86 backend tests passed. The GitHub origin covers the owner's entire github.io domain. Keep it restricted to trusted projects. |
-| Named Telegram app on desktop | Pass | Telegram Desktop on 29 December. The updated direct link opened the Library with plant photos and no Netlify badge. My Garden showed the existing saved entry and stayed on My Garden after switching away and back. No garden records were changed. |
-| iPhone upload and laptop photo sync | Pass (owner-confirmed) | The owner reported uploading a private photo on iPhone and later confirmed cross-device sync. The earlier desktop check showed an empty journal. The final image was not independently observed on the laptop. |
-
 To reproduce the static package, use the production-candidate build, keep its Flutter assets and font licences, set the HTML base path to `/Capstone-Year3-DamPka/` and include an empty `.nojekyll` file. Publish only that static directory on gh-pages. No repository sources or server credentials belong in it.
 
 ## Earlier testing and demonstration notes
 
 The results below keep their original testing environments. Use an isolated test account for destructive checks.
 
-[Open DamPkaStaging in Telegram](https://t.me/dampka_bot/DamPkaStaging?startapp=dampka_stage) · [Public staging Library](https://dampka-staging.netlify.app/) · [Live Mini App](https://t.me/dampka_bot/DamPka) · [Handoff branch](https://github.com/Panhamad1/Capstone-Year3-DamPka/tree/feature/capstone-i-handoff)
+[Open DamPkaStaging in Telegram](https://t.me/dampka_bot/DamPkaStaging?startapp=dampka_stage) · [Earlier staging Library](https://dampka-staging.netlify.app/) · [Live Mini App](https://t.me/dampka_bot/DamPka) · [Handoff branch](https://github.com/Panhamad1/Capstone-Year3-DamPka/tree/feature/capstone-i-handoff)
 
 Use staging for test writes. The browser link alone gives access to the public Library. Private features on staging require a verified Telegram session and staging access.
 
-## Changes to try on the handoff branch
+## Navigation and app switching
 
 The branch includes a continuous Library and fixes for losing your place in the Library or private journal after an app switch. The GitHub Pages build includes these changes. The Netlify sites still have the older navigation. On the updated build, scroll from the first card to the last plant, Chili Pepper. Open it, switch away and come back. After a successful session check, **Back** should return to the same row. Repeat from **Info**. A brief spinner is normal while access is checked.
 
@@ -66,14 +86,16 @@ Position is held in memory. Closing the Mini App or having the phone unload the 
 4. Open **Private photos → Add photo → Choose a garden photo**. Select a small test JPEG or PNG (up to 5 MB and 16 megapixels). The system picker opens outside the form. Return to the preview, scroll if necessary, and tap **Upload photo**. Selecting a picture alone does not upload it. Reopen the journal and confirm the saved image before removing your test data.
 5. Try **Info → Language preferences → ខ្មែរ**. Return to English the same way. The tutorial button opens **DamPka Official**. This walkthrough is a draft the group owner can review before posting.
 
-## Revision and environments
+## Earlier revisions and environments
 
-- Latest tested application commit [`399a81d`](https://github.com/Panhamad1/Capstone-Year3-DamPka/commit/399a81de0ee99079c53743d05db0a061876bc15e). The [last handoff commit](https://github.com/Panhamad1/Capstone-Year3-DamPka/commits/feature/capstone-i-handoff/explaination.md) adds this report and screenshots. After pulling, run `git log -1 --format=%H -- explaination.md` to print the report revision.
+- Earlier tested application commit [`399a81d`](https://github.com/Panhamad1/Capstone-Year3-DamPka/commit/399a81de0ee99079c53743d05db0a061876bc15e). The [last handoff commit](https://github.com/Panhamad1/Capstone-Year3-DamPka/commits/feature/capstone-i-handoff/explaination.md) adds this report and screenshots. After pulling, run `git log -1 --format=%H -- explaination.md` to print the report revision.
 - Netlify staging deploy `6b2ac2f0d1955a1c0604350d` serves the photo-picker fix at `baa53b6`. Staging `main.dart.js` has SHA-256 prefix `107341dd1af5`. The live bundle retained prefix `60a6df7d38c0`. Production was read-only during that earlier audit. No changes to BotFather, production settings, `master` or `develop`.
 - The old staging Library included synthetic examples, lacked the approved gallery and had the old identity for PLANT-026. The staging database now has the reviewed Blue Daze correction and a separate public gallery. The hosted Library excludes fixtures before counting and paging. The private journal bucket stays private.
 - The handoff adds a localized staging banner, clears the bottom navigation above the Netlify badge and links the orchid article's licence statement. The older Netlify deployment predates these changes.
 
 ## Audit results
+
+This table preserves earlier test runs. For the current deployment, use [Live release and evidence](#live-release-and-evidence).
 
 **Pass** means the stated environment was tested. **Fail** describes an observed shortfall. **Blocked** identifies missing access or evidence. Chrome dimensions describe browser viewports. The private browser tests used synthetic sessions with the hosted staging API. The Telegram Desktop launch used a real signed-in account.
 
@@ -99,13 +121,13 @@ Position is held in memory. Closing the Mini App or having the phone unload the 
 | Journal after app switches | Pass | Local release in Chrome and WebKit with isolated sessions on the staging database. A chosen preview survived a switch and required an explicit upload. Reopening a saved photo required a new server read. After a second owner session deleted it, the first session got 404 and returned to an empty journal. Both runs removed their test accounts and files. Flutter tests covered caption retention and a revoked session discarding the entire editor. |
 | iPhone photo picker | Pass | Owner-reported after the picker fix. This confirms the reported interaction. There was no matching staging upload receipt to independently confirm persistence. |
 | Short-screen preview | Pass | On 29 December, the local release bundle from `9cea395` used the hosted staging API. [Chrome](docs/audit/2026-12-29/chrome-preview.png) and [WebKit](docs/audit/2026-12-29/webkit-preview.png) at 390 × 635 showed the selected photo and Upload photo button above the badge. Upload, reopen, isolation, delete and test cleanup passed again. |
-| Deletion and cleanup | Pass | Staging. A repeated delete was safe. Owner read immediately returned 404 and listing was empty. The object initially remained private behind a delayed queue entry. The existing staging job cleared the entry and the object became unavailable in Storage. Later test runs removed only their own files. Final queue and disposable account counts were zero. Production cleanup remains unverified and unchanged. |
+| Deletion and cleanup | Pass | Staging. A repeated delete was safe. Owner read immediately returned 404 and listing was empty. The object initially remained private behind a delayed queue entry. The existing staging job cleared the entry and the object became unavailable in Storage. Later test runs removed only their own files. Final queue and disposable account counts were zero. Production cleanup was verified in the subsequent 30 December release. |
 | Tutorial button | Pass | Telegram Desktop. Tapping the Khmer tutorial button opened DamPka Official. No message was sent. |
 | Tutorial content | Fail | The only visible group item was its creation notice. The owner needs to publish a reviewed walkthrough for the destination to teach users. |
 | English and Khmer | Pass | All 525 interface keys have Khmer text. Tested Info, navigation, the tutorial, scrolling and switching back in Telegram Desktop. Chrome at 320 × 568 rendered [Khmer Info](docs/audit/2026-12-23/km-info.png) and the [sync dialog](docs/audit/2026-12-23/km-status.png). Missing reviewed plant translations fall back to English. |
 | Staging badge clearance | Pass | Telegram Desktop and Chrome. At 320 × 568 the Info button ended at y=473 and the badge frame began at y=504. At 390 × 780 the two edges were 685 and 716. Info was tappable. |
 | Search and Add placement | Pass | Staging Chrome. At 320 × 344, scrolling brought the [full Search button](docs/audit/2026-12-23/short-search.png) above the badge. A tap returned Pothos. At 320 × 568, [Add to My Garden](docs/audit/2026-12-23/small-add.png) ended 18 px above the badge and a signed-out tap opened the Telegram sign-in screen. |
-| Old Netlify live badge clearance | Fail | [Live Chrome](docs/audit/2026-12-23/dampka-layout.png), 390 × 780, and the 21 December iPhone video. Overlap appeared on Reminders and Info at 0:05, Add to My Garden at 0:29 and Search with the keyboard open at 0:47. The video cannot establish tap behavior. The fix is deployed on staging only. |
+| Old Netlify live badge clearance | Fail | [Live Chrome](docs/audit/2026-12-23/dampka-layout.png), 390 × 780, and the 21 December iPhone video. Overlap appeared on Reminders and Info at 0:05, Add to My Garden at 0:29 and Search with the keyboard open at 0:47. The video cannot establish tap behavior. The current GitHub Pages app has no Netlify badge. |
 | iPhone language switch | Pass | The owner confirmed on iPhone that selecting ខ្មែរ changed the interface to Khmer. |
 | iPhone layout and Khmer review | Blocked | The staged badge fix still needs a physical keyboard-open and keyboard-closed check. Fluent review of the phrasing is pending. No new plant translations or rights were inferred. |
 | Interrupted save and retry | Pass | Hosted staging. Discarded the successful save response body and retried the same operation ID. The reopened history had exactly one observation. Repeating the upload also produced one photo. |
@@ -118,14 +140,25 @@ Position is held in memory. Closing the Mini App or having the phone unload the 
 
 ## What remains before the team signs off
 
-- **Phone owner** — Finish the device checks below and review the Khmer wording. Use a test picture with no personal information.
-- **Tutorial owner** — Review the walkthrough above and post it in DamPka Official. The audit did not send anything to the group.
-- **Release lead** — The named Telegram app now uses GitHub Pages. The previous Netlify release retry has been paused. Recheck the publisher link separately.
-- **Repository owner** — Verify the required Flutter checks for each PR into `develop` and `master`. Teammate approval is optional.
+1. **Rehearse on the devices you will present with.** Reopen the named Mini App in Telegram, confirm the saved garden and photo on both devices, then test the keyboard, scrolling, app switching and Khmer labels. Hide notifications and private content. Keep a short redacted screen recording available if venue Wi-Fi fails.
+2. **Use the final 36-slide deck.** Slide 3 correctly maps all nine sections. Slide 17 matches the live Mint profile with nine care items and four stages. Prepare a real contribution, a file you changed and a test result for the panel. Apply the updates below or say them aloud.
+3. **Collect evidence.** Use a copy of the [acceptance sheet](docs/audit/current/acceptance.csv) per tester and record device, release, observed outcome, decision and redacted evidence. Ask a fluent reader to check the [Khmer wording](docs/audit/current/khmer-review.csv). Keep personal evidence out of Git.
+4. **Check Info → Tutorial.** The last inspection found only the group creation notice. Confirm that a walkthrough is available before demonstrating it. The group owner can use the practice steps above as a draft.
+5. **Disclose remaining coverage gaps.** The 55 general references still need independently reviewed stage images. The PLANT-029 Young publisher returned HTTP 403 again on 30 December. See the archived figure in the earlier audit. Keep the original credit and avoid relying on that external page during the demo.
+
+### Release corrections for the final deck
+
+| Slides | Presenter wording |
+| --- | --- |
+| 18 | Earlier owner feedback confirmed device sync. For this release we tested independent sessions with the same account and verified that a different account could not read the image. |
+| 19 and 30 | The release passed 367 Flutter tests, 93 backend tests, five Chrome adapter tests and one Deno runtime test. The nickname test still passes at the 100-code-point boundary. Use the release run instead of adding older counts. |
+| 20 | A new launch requires internet. During a connection loss, a previously opened public profile can still be read in the same session. Reconnect and retry to save. |
+| 22 and 23 | Photo cleanup is enabled twice an hour. A manual workflow run removed the queued test file and preserved the active file. Monitor the scheduled runs. Of 107 stage views, 55 still need exact photos. The original five were examples. |
+| 29 and 36 | The live app was built from master `6cd8c48`, checked by [run 52586216866](https://github.com/Panhamad1/Capstone-Year3-DamPka/actions/runs/52586216866) and published as `gh-pages` commit `81f70c5`. |
 
 ## Phone checklist
 
-The owner confirmed live photo sync. Remaining iPhone checks cover Khmer wording, the tutorial, scrolling, returning from another app and tab placement with the keyboard open and closed.
+The owner confirmed photo sync on the previous release. Remaining iPhone checks cover Khmer wording, the tutorial, scrolling, returning from another app and tab placement with the keyboard open and closed.
 
 For each entry below, open the stage in Telegram. Look for **General plant photo** and the notice that a photo for that growth stage is pending. Check the creator, open the licence and **Original photo**, and return to the app. These are general references while the five exact stage images await review and reuse approval.
 
@@ -144,7 +177,7 @@ Keep the original source records and their restrictions. PLANT-012 Young has a n
 Use Flutter **3.47.6** and Chrome. For a first checkout, run
 
 ```sh
-git clone --branch feature/capstone-i-handoff https://github.com/Panhamad1/Capstone-Year3-DamPka.git
+git clone --branch master https://github.com/Panhamad1/Capstone-Year3-DamPka.git
 cd Capstone-Year3-DamPka
 ```
 
@@ -152,7 +185,7 @@ For an existing checkout, save your local work first and run
 
 ```sh
 git fetch origin
-git switch feature/capstone-i-handoff
+git switch master
 git pull --ff-only
 git log -1 --format=%H -- explaination.md
 ```
@@ -164,4 +197,4 @@ flutter pub get --enforce-lockfile
 flutter run -d chrome -t tool/library_preview.dart
 ```
 
-Pick **Reply: design examples** for temporary examples. For changes, branch from the handoff with `git switch -c feature/your-task`. Run `flutter analyze` and `flutter test` before sharing. Never include bot tokens, service keys, database credentials or Telegram launch data in Git, screenshots or chat.
+Pick **Reply: design examples** for temporary examples. For changes, branch from develop with `git switch -c feature/your-task origin/develop`. Run `flutter analyze` and `flutter test` before sharing. Never include bot tokens, service keys, database credentials or Telegram launch data in Git, screenshots or chat.

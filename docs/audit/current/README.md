@@ -1,4 +1,6 @@
-# DamPka Capstone I audit · 30 December 2026
+# DamPka Capstone I pre-release audit · 30 December 2026
+
+**Release update** — The [live report](../../../explaination.md#live-release-and-evidence) supersedes the rollout status below. This audit records the earlier baseline and local validation.
 
 **Ready for a guided online demo. Formal acceptance remains open.** Use the [Telegram Mini App](https://t.me/dampka_bot/DamPka). Keep internet access available. The new changes below were checked locally on Windows against the handoff working tree based on `a68f88e`. No deployment, GitHub write, production data change or cleanup invocation was made.
 
