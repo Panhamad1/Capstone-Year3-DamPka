@@ -30,7 +30,7 @@
 | --- | --- |
 | Plant photographs | **72 files** cover **107 stage views**. Of those views, 42 use dedicated photos, 10 reuse a reviewed main photo showing flowers or fruit and 55 explicitly show a general plant reference. The [inventory](docs/audit/current/stage-photos.csv) lists every view. The original five examples are a subset of the 55. |
 | Khmer | The interface has 533 matching English and Khmer message keys. All 30 plants have Khmer names. Detailed care content stays in English where reviewed translations are unavailable. Automated checks cannot establish wording quality. |
-| Test claims | The slide showing 20/20 describes an earlier local run. Use the release counts above separately. A passing build measures software behavior. Formal user acceptance still needs participant evidence. |
+| Test claims | The older 17-slide deck and its 20/20 result describe an earlier local run. Use the release counts above separately. A passing build measures software behavior. Formal user acceptance still needs participant evidence. |
 | Devices | The owner confirmed iPhone-to-laptop sync on the earlier build. The new release passed independent API-session tests. A fresh physical iPhone and laptop comparison remains open. |
 | Scope | Capstone I delivers a Flutter web Mini App with in-app reminders. AI scanning belongs to Capstone II. Standalone phone apps and push notifications are outside this release. |
 
@@ -40,7 +40,7 @@
 2. **My Garden** — Open a saved plant and show its personal care plan. Each entry receives its own tasks, so edits leave other entries and the catalogue unchanged.
 3. **Care and reminders** — Show the separate observation and watering history, then the next check in Reminders. Reminders refresh in the app. There are no push notifications.
 4. **Private photos** — Open the same garden entry on both devices with the same Telegram account. Reopen **Private photos** to fetch the saved image. Choosing an image previews it. Tapping **Upload photo** saves it.
-5. **Info** — Switch between English and Khmer. Plant descriptions fall back to English when reviewed Khmer text is missing. The tutorial button opens DamPka Official. The walkthrough still needs posting.
+5. **Info** — Switch between English and Khmer. Plant descriptions fall back to English when reviewed Khmer text is missing. The tutorial button opens DamPka Official. Verify the walkthrough is posted before presenting it.
 
 Use the [earlier audit results](#audit-results) for test evidence and [the sign-off list](#what-remains-before-the-team-signs-off) for outstanding reviews. Offline use is limited. Standalone phone apps and the AI scanner are outside Capstone I.
 
@@ -141,10 +141,20 @@ This table preserves earlier test runs. For the current deployment, use [Live re
 ## What remains before the team signs off
 
 1. **Rehearse on the devices you will present with.** Reopen the named Mini App in Telegram, confirm the saved garden and photo on both devices, then test the keyboard, scrolling, app switching and Khmer labels. Hide notifications and private content. Keep a short redacted screen recording available if venue Wi-Fi fails.
-2. **Correct older slides or say the corrections aloud.** Slide 1 describes the scanner as future work. Slides 4–5 should use the release counts and GitHub Pages hosting above. Slide 7 should show the live Mint profile. For slides 12–17 distinguish automated results, earlier owner feedback and open acceptance work. Prepare one real contribution, file and test result for panel question 27.
+2. **Use the final 36-slide deck.** Slide 3 correctly maps all nine sections. Slide 17 matches the live Mint profile with nine care items and four stages. Prepare a real contribution, a file you changed and a test result for the panel. Apply the updates below or say them aloud.
 3. **Collect evidence.** Use a copy of the [acceptance sheet](docs/audit/current/acceptance.csv) per tester and record device, release, observed outcome, decision and redacted evidence. Ask a fluent reader to check the [Khmer wording](docs/audit/current/khmer-review.csv). Keep personal evidence out of Git.
 4. **Check Info → Tutorial.** The last inspection found only the group creation notice. Confirm that a walkthrough is available before demonstrating it. The group owner can use the practice steps above as a draft.
 5. **Disclose remaining coverage gaps.** The 55 general references still need independently reviewed stage images. The PLANT-029 Young publisher returned HTTP 403 again on 30 December. See the archived figure in the earlier audit. Keep the original credit and avoid relying on that external page during the demo.
+
+### Release corrections for the final deck
+
+| Slides | Presenter wording |
+| --- | --- |
+| 18 | Earlier owner feedback confirmed device sync. For this release we tested independent sessions with the same account and verified that a different account could not read the image. |
+| 19 and 30 | The release passed 367 Flutter tests, 93 backend tests, five Chrome adapter tests and one Deno runtime test. The nickname test still passes at the 100-code-point boundary. Use the release run instead of adding older counts. |
+| 20 | A new launch requires internet. During a connection loss, a previously opened public profile can still be read in the same session. Reconnect and retry to save. |
+| 22 and 23 | Photo cleanup is enabled twice an hour. A manual workflow run removed the queued test file and preserved the active file. Monitor the scheduled runs. Of 107 stage views, 55 still need exact photos. The original five were examples. |
+| 29 and 36 | The live app was built from master `6cd8c48`, checked by [run 52586216866](https://github.com/Panhamad1/Capstone-Year3-DamPka/actions/runs/52586216866) and published as `gh-pages` commit `81f70c5`. |
 
 ## Phone checklist
 
