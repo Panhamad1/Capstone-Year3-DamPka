@@ -556,7 +556,7 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                         _text(s.detailsCreator, bold: true),
                         _text(s.detailsApprovedPhotos),
                         const Divider(color: libraryBorder),
-                        _text(s.detailsIllustrations),
+                        if (!widget.catalogueOnly) _text(s.detailsIllustrations),
                         LibraryButton(
                           s.detailsCreditsTitle,
                           onPressed: () => Navigator.of(context).push<void>(

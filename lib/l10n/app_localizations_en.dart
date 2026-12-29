@@ -1712,7 +1712,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailsPrototypeHelp =>
-      'Review the source limitations below. Reminder dates prompt you to check the plant’s condition. Record watering separately. Catalogue photos appear after approval.';
+      'Review the source limitations below. Reminder dates prompt you to check the plant’s condition. Record watering separately.';
 
   @override
   String get detailsLikelyCause => 'Possible cause';

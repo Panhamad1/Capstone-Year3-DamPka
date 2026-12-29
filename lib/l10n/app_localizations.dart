@@ -3209,7 +3209,7 @@ abstract class AppLocalizations {
   /// No description provided for @detailsPrototypeHelp.
   ///
   /// In en, this message translates to:
-  /// **'Review the source limitations below. Reminder dates prompt you to check the plant’s condition. Record watering separately. Catalogue photos appear after approval.'**
+  /// **'Review the source limitations below. Reminder dates prompt you to check the plant’s condition. Record watering separately.'**
   String get detailsPrototypeHelp;
 
   /// No description provided for @detailsLikelyCause.

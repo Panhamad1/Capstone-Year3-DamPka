@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_plant_companion/data/models/plant_details_preview_data.dart';
+import 'package:smart_plant_companion/data/models/plant_profile.dart';
 import 'package:smart_plant_companion/data/models/plant_summary.dart';
 import 'package:smart_plant_companion/l10n/app_localizations.dart';
 import 'package:smart_plant_companion/screens/library/plant_details_screen.dart';
@@ -74,6 +75,39 @@ void main() {
     expect(find.text('Growth stage gallery'), findsNothing);
     expect(find.byType(FilledButton), findsNothing);
   });
+
+  testWidgets(
+    'catalogue credits do not claim the photos are mock illustrations',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: PlantDetailsScreen(
+            catalogueOnly: true,
+            data: PlantDetailsPreviewData(
+              plant: PlantSummary.fromJson(libraryMockPlants.first),
+              applicableStages: const [PlantGrowthStage.young],
+              profile: PlantProfile(
+                fields: {},
+                sources: [],
+                problems: [],
+                stages: {},
+              ),
+            ),
+          ),
+        ),
+      );
+      final s = AppLocalizations.of(
+        tester.element(find.byType(PlantDetailsScreen)),
+      );
+      expect(find.text(s.detailsApprovedPhotos), findsOneWidget);
+      expect(find.text(s.detailsIllustrations), findsNothing);
+      expect(
+        find.textContaining('Catalogue photos appear after approval.'),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('catalogue details show returned care and growth stages', (
     tester,
