@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../data/services/session_service.dart';
 import '../../l10n/app_localizations.dart';
-import '../../platform/garden_photo_picker.dart';
 import '../../platform/plant_library_api.dart';
 import '../../platform/telegram_service.dart';
 import '../auth/authentication_gate.dart';
@@ -31,7 +30,6 @@ class CapstoneHome extends StatefulWidget {
 
 class _CapstoneHomeState extends State<CapstoneHome> {
   bool _public = false;
-  bool _choosingPhoto = false;
   String? _selected;
   Future<void> _openTelegram() async {
     final opened = await widget.openTelegram?.call() ?? false;
@@ -39,15 +37,6 @@ class _CapstoneHomeState extends State<CapstoneHome> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).telegramLinkFailed)),
     );
-  }
-
-  Future<PickedGardenPhoto?> _pickPhoto() async {
-    _choosingPhoto = true;
-    try {
-      return await pickGardenPhoto();
-    } finally {
-      _choosingPhoto = false;
-    }
   }
 
   void _signIn(String? id) => setState(() {
@@ -83,7 +72,6 @@ class _CapstoneHomeState extends State<CapstoneHome> {
               child: AuthenticationGate(
                 session: widget.session,
                 telegram: widget.telegram,
-                isChoosingPhoto: () => _choosingPhoto,
                 staging: widget.staging,
                 onOpenTelegram: _openTelegram,
                 onBrowseLibrary: () => setState(() => _public = true),
@@ -91,7 +79,6 @@ class _CapstoneHomeState extends State<CapstoneHome> {
                   catalogue: widget.catalogue,
                   session: widget.session,
                   privateEnabled: true,
-                  pickPhoto: _pickPhoto,
                   onSignIn: _signIn,
                   onLogout: logout,
                   onLanguage: widget.onLanguage,

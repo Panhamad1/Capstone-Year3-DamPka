@@ -179,8 +179,7 @@ class _CapstoneShellState extends State<CapstoneShell> {
               _request(PlantLibrarySearch(query: state.search.query)),
           onPlantSelected: (plant) => unawaited(_details(plant.plantId)),
           onTabSelected: _tab,
-          onNextPage: () => unawaited(_library.nextPage()),
-          onPreviousPage: () => unawaited(_library.previousPage()),
+          onRetry: () => unawaited(_library.retry()),
         );
       }
       return Scaffold(
@@ -365,6 +364,7 @@ class _CapstoneShellState extends State<CapstoneShell> {
           },
           onSync: () => showDialog<void>(
             context: infoContext,
+            useRootNavigator: false,
             builder: (c) => AlertDialog(
               title: Text(AppLocalizations.of(c).infoSync),
               content: Text(AppLocalizations.of(c).infoSyncHelp),
@@ -378,6 +378,7 @@ class _CapstoneShellState extends State<CapstoneShell> {
           ),
           onLanguage: () => showDialog<void>(
             context: infoContext,
+            useRootNavigator: false,
             builder: (c) => SimpleDialog(
               title: Text(AppLocalizations.of(c).infoLanguage),
               children: [

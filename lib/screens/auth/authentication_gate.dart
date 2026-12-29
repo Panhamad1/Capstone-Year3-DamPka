@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../data/models/app_session.dart';
 import '../../data/models/session_exception.dart';
 import '../../data/services/session_service.dart';
+import '../../l10n/app_localizations.dart';
 import '../../platform/telegram_service.dart';
 import 'authentication_screen.dart';
 import 'session_logout_screen.dart';
@@ -19,7 +20,6 @@ class AuthenticationGate extends StatefulWidget {
     required this.onOpenTelegram,
     required this.onBrowseLibrary,
     required this.authenticatedBuilder,
-    this.isChoosingPhoto,
     this.staging = false,
   });
 
@@ -27,7 +27,6 @@ class AuthenticationGate extends StatefulWidget {
   final TelegramService telegram;
   final VoidCallback onOpenTelegram;
   final VoidCallback onBrowseLibrary;
-  final bool Function()? isChoosingPhoto;
   final bool staging;
   final Widget Function(BuildContext, SessionInfo, void Function(bool))
   authenticatedBuilder;
@@ -43,8 +42,8 @@ class _AuthenticationGateState extends State<AuthenticationGate>
   Timer? _expiry;
   bool _requestInFlight = false;
   bool _everVerified = false;
+  bool _verifyAgain = false;
   bool _foreground = true;
-  bool _keepPhotoRoute = false;
   SessionLogoutState? _logoutState;
   bool _signedOut = false;
 
@@ -63,16 +62,13 @@ class _AuthenticationGateState extends State<AuthenticationGate>
     if (!mounted) return;
     setState(() {
       _foreground = state == AppLifecycleState.resumed;
-      // A system picker can hide the webview, then return the file before
-      // focus comes back. Keep this route offstage through the whole trip.
-      if (state == AppLifecycleState.detached) {
-        _keepPhotoRoute = false;
-      } else if (widget.isChoosingPhoto?.call() == true) {
-        _keepPhotoRoute = true;
-      }
     });
     if (_foreground && _everVerified) {
-      unawaited(_signIn(verifyOnly: true));
+      if (_requestInFlight) {
+        _verifyAgain = true;
+      } else {
+        unawaited(_signIn(verifyOnly: true));
+      }
     }
   }
 
@@ -88,7 +84,12 @@ class _AuthenticationGateState extends State<AuthenticationGate>
     try {
       if (!verifyOnly) widget.telegram.ready();
       if (verifyOnly || widget.session.sessionInfo != null) {
-        await widget.session.verifySession();
+        // If Telegram was hidden and reopened during a slow check, do not
+        // reveal the app on a response that predates the latest return.
+        do {
+          _verifyAgain = false;
+          await widget.session.verifySession();
+        } while (mounted && _foreground && _verifyAgain);
       } else {
         final launch = widget.telegram.initData;
         if (launch.isEmpty) {
@@ -121,10 +122,7 @@ class _AuthenticationGateState extends State<AuthenticationGate>
         });
       });
       _everVerified = true;
-      setState(() {
-        _keepPhotoRoute = false;
-        _verifying = false;
-      });
+      setState(() => _verifying = false);
     } on SessionException catch (error) {
       if (!mounted) return;
       setState(() {
@@ -226,25 +224,34 @@ class _AuthenticationGateState extends State<AuthenticationGate>
       onOpenTelegram: widget.onOpenTelegram,
       onBrowseLibrary: widget.onBrowseLibrary,
     );
-    if (info == null || _errorState != null || _signedOut) return prompt;
-    if (widget.isChoosingPhoto == null) {
-      return visible
-          ? widget.authenticatedBuilder(context, info, _confirmLogout)
-          : prompt;
+    if (info == null || _errorState != null || _signedOut || !_everVerified) {
+      return prompt;
     }
-    if (!visible && !_keepPhotoRoute) return prompt;
-    // Do not show a picker draft until the session has been verified again.
+    // Telegram can lose focus for a picker, keyboard, or external link. Keep
+    // the navigator mounted but inaccessible until the same user is verified.
     return Stack(
       fit: StackFit.expand,
       children: [
         Offstage(
+          key: ValueKey(info.userId),
           offstage: !visible,
           child: ExcludeFocus(
             excluding: !visible,
-            child: widget.authenticatedBuilder(context, info, _confirmLogout),
+            child: TickerMode(
+              enabled: visible,
+              child: widget.authenticatedBuilder(context, info, _confirmLogout),
+            ),
           ),
         ),
-        if (!visible) prompt,
+        if (!visible)
+          Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(
+                semanticsLabel: AppLocalizations.of(context)
+                    .authLoadingSubtitle,
+              ),
+            ),
+          ),
       ],
     );
   }

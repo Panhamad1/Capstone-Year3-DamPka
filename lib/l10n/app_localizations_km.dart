@@ -1605,12 +1605,6 @@ class AppLocalizationsKm extends AppLocalizations {
       'មិនទាន់មានការបញ្ជាក់ពីការចាកចេញពីគណនីទេ។ សាកល្បងម្តងទៀត ឬបិទកម្មវិធី។ ការចូលប្រើទិន្នន័យឯកជននៅតែត្រូវការសម័យចូលប្រើដែលមានសុពលភាព។';
 
   @override
-  String get libraryNextPage => 'រុក្ខជាតិទំព័របន្ទាប់';
-
-  @override
-  String get libraryPreviousPage => 'រុក្ខជាតិទំព័រមុន';
-
-  @override
   String get gardenEntryName => 'ឈ្មោះរុក្ខជាតិក្នុងសួន (មិនបាច់បំពេញក៏បាន)';
 
   @override

@@ -87,6 +87,7 @@ class _PrivateCarePlanEditorState extends State<PrivateCarePlanEditor> {
     final s = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
+      useRootNavigator: false,
       builder: (c) => AlertDialog(
         title: Text(s.trackerDeleteTask),
         content: Text(s.trackerPrivateRemoveHelp),

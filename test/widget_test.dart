@@ -150,7 +150,8 @@ void main() {
       await tester.pump();
       expect(checks, 1);
       expect(requestedAction, {'action': 'session.status'});
-      expect(find.text('Connecting securely'), findsNWidgets(2));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('Connecting securely'), findsNothing);
       status.complete(http.Response('{"error":"invalid_session"}', 401));
       await tester.pumpAndSettle();
       expect(find.text('Your session has ended'), findsNWidgets(2));

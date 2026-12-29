@@ -205,6 +205,7 @@ class _GardenSetupFlowState extends State<GardenSetupFlow> {
     // Picker range is a preview UI bound, not a claimed database constraint.
     final selected = await showDatePicker(
       context: context,
+      useRootNavigator: false,
       initialDate: _date,
       firstDate: DateTime(1900),
       lastDate: DateTime(2100, 12, 31),

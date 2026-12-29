@@ -51,7 +51,6 @@ void main() {
       (tester) async {
         final pending = Completer<http.Response>();
         final picked = Completer<PickedGardenPhoto?>();
-        var choosing = false;
         final saves = <GardenPhotoUpload>[];
         final session = SessionService(
           api: SessionApi(
@@ -71,7 +70,6 @@ void main() {
               telegram: FakeTelegram('synthetic launch'),
               onOpenTelegram: () {},
               onBrowseLibrary: () {},
-              isChoosingPhoto: () => choosing,
               authenticatedBuilder: (_, _, _) => PrivatePhotoJournalView(
                 entryId: entry,
                 name: 'Owner A',
@@ -79,14 +77,7 @@ void main() {
                 image: (_) async => throw StateError('No saved photo'),
                 upload: (operation) async => saves.add(operation),
                 remove: (_, _) async {},
-                pick: () async {
-                  choosing = true;
-                  try {
-                    return await picked.future;
-                  } finally {
-                    choosing = false;
-                  }
-                },
+                pick: () => picked.future,
               ),
             ),
           ),

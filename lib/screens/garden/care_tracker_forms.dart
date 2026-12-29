@@ -24,6 +24,7 @@ Future<DateTime?> trackerPickDate(
   }
   final date = await showDatePicker(
     context: context,
+    useRootNavigator: false,
     initialDate: gardenDay(initial),
     firstDate: data.draft.startDate,
     lastDate: gardenDay(service.now),
@@ -32,6 +33,7 @@ Future<DateTime?> trackerPickDate(
   if (!time) return date;
   final selected = await showTimePicker(
     context: context,
+    useRootNavigator: false,
     initialTime: TimeOfDay.fromDateTime(initial),
   );
   return selected == null

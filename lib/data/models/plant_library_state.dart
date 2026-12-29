@@ -1,5 +1,6 @@
 import 'plant_library_exception.dart';
 import 'plant_library_page.dart';
+import 'plant_summary.dart';
 
 enum PlantLibraryStatus {
   idle,
@@ -32,10 +33,15 @@ class PlantLibraryState {
     required this.search,
     this.page,
     this.error,
+    this._plants,
   });
 
   final PlantLibraryStatus status;
   final PlantLibrarySearch search;
+
+  /// The most recent API page supplies the continuation offset.
   final PlantLibraryPage? page;
+  final List<PlantSummary>? _plants;
+  List<PlantSummary> get plants => _plants ?? page?.plants ?? const [];
   final PlantLibraryException? error;
 }

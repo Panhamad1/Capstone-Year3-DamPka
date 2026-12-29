@@ -491,8 +491,6 @@
   "infoCloudHelp": "Only confirmed cloud changes can be recovered. A failed or unconfirmed save needs checking before you leave the editor.",
   "infoSyncHelp": "The app confirms saved changes when the server responds. If a change is unconfirmed, you can retry it safely. Offline access and background synchronization are unavailable.",
   "infoLogoutUnconfirmed": "Sign-out was not confirmed. Retry, or close the app. Private requests still require a valid session.",
-  "libraryNextPage": "Next plants",
-  "libraryPreviousPage": "Previous plants",
   "gardenEntryName": "Garden entry name (optional)",
   "trackerPrivateDeleteHelp": "Permanently remove only this garden entry, its personal tasks, notes and care history. The catalogue and other entries are kept. Back cancels.",
   "trackerSettingsDateHelp": "Use YYYY-MM-DD for the start date. It cannot move past a saved care record. Changes to conditions never choose new reminder intervals for you.",

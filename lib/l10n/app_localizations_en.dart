@@ -1620,12 +1620,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign-out was not confirmed. Retry, or close the app. Private requests still require a valid session.';
 
   @override
-  String get libraryNextPage => 'Next plants';
-
-  @override
-  String get libraryPreviousPage => 'Previous plants';
-
-  @override
   String get gardenEntryName => 'Garden entry name (optional)';
 
   @override

@@ -5,7 +5,7 @@ import '../models/plant_library_exception.dart';
 import '../models/plant_library_state.dart';
 
 /// Public catalogue loading logic, with no dependency on Flutter or Telegram.
-/// Searches start at page one; page controls keep the active filters.
+/// Deliver the first page immediately, then append the rest of this search.
 class PlantLibraryService {
   PlantLibraryService({required this._api});
 
@@ -18,7 +18,6 @@ class PlantLibraryService {
   );
   int _generation = 0;
   bool _disposed = false;
-  int _offset = 0;
 
   PlantLibraryState get state => _state;
 
@@ -44,65 +43,84 @@ class PlantLibraryService {
   Future<void> retry() {
     _ensureOpen();
     if (_state.status == PlantLibraryStatus.idle) return Future.value();
-    return _load(_state.search, offset: _offset);
-  }
-
-  Future<void> nextPage() {
-    final offset = _state.page?.nextOffset;
-    return offset == null
-        ? Future.value()
-        : _load(_state.search, offset: offset);
-  }
-
-  Future<void> previousPage() {
-    final page = _state.page;
-    if (page == null || page.offset == 0) return Future.value();
-    final offset = page.offset - page.limit;
-    return _load(_state.search, offset: offset < 0 ? 0 : offset);
+    if (_state.page?.nextOffset != null) {
+      if (_state.error == null) return Future.value();
+      if (_state.error!.code != 'invalid_response') {
+        return _load(_state.search, partial: _state);
+      }
+    }
+    return _load(_state.search);
   }
 
   /// Recheck the current search, starting from its first page again.
-  Future<void> refresh() => _reload();
-
-  Future<void> _reload() {
+  Future<void> refresh() {
     _ensureOpen();
     if (_state.status == PlantLibraryStatus.idle) return Future.value();
     return _load(_state.search);
   }
 
-  Future<void> _load(PlantLibrarySearch search, {int offset = 0}) async {
+  Future<void> _load(
+    PlantLibrarySearch search, {
+    PlantLibraryState? partial,
+  }) async {
     _ensureOpen();
     final generation = ++_generation;
-    _offset = offset;
+    var last = partial?.page;
+    var plants = partial?.plants;
     _publish(
-      PlantLibraryState(status: PlantLibraryStatus.loading, search: search),
+      PlantLibraryState(
+        status: last == null
+            ? PlantLibraryStatus.loading
+            : PlantLibraryStatus.results,
+        search: search,
+        page: last,
+        plants: plants,
+      ),
     );
     try {
-      final page = await _api.listPlants(
-        query: search.query,
-        category: search.category,
-        difficulty: search.difficulty,
-        limit: search.limit,
-        offset: offset,
-      );
-      if (_disposed || generation != _generation) return;
-      _publish(
-        PlantLibraryState(
-          status: page.isCatalogueEmpty
-              ? PlantLibraryStatus.emptyCatalogue
-              : page.hasNoMatches
-              ? PlantLibraryStatus.noMatches
-              : PlantLibraryStatus.results,
-          search: search,
-          page: page,
-        ),
-      );
+      do {
+        final page = await _api.listPlants(
+          query: search.query,
+          category: search.category,
+          difficulty: search.difficulty,
+          limit: search.limit,
+          offset: last?.nextOffset ?? 0,
+        );
+        if (_disposed || generation != _generation) return;
+        // A changing catalogue must not silently duplicate or skip a plant.
+        if (last != null &&
+            (last.totalMatches != page.totalMatches ||
+                last.plants.last.plantId.compareTo(page.plants.first.plantId) >=
+                    0)) {
+          throw const PlantLibraryException('invalid_response');
+        }
+        plants = plants == null
+            ? page.plants
+            : List.unmodifiable([...plants, ...page.plants]);
+        last = page;
+        _publish(
+          PlantLibraryState(
+            status: page.isCatalogueEmpty
+                ? PlantLibraryStatus.emptyCatalogue
+                : page.hasNoMatches
+                ? PlantLibraryStatus.noMatches
+                : PlantLibraryStatus.results,
+            search: search,
+            page: page,
+            plants: plants,
+          ),
+        );
+      } while (last.nextOffset != null);
     } on PlantLibraryException catch (error) {
       if (_disposed || generation != _generation) return;
       _publish(
         PlantLibraryState(
-          status: PlantLibraryStatus.error,
+          status: last == null
+              ? PlantLibraryStatus.error
+              : PlantLibraryStatus.results,
           search: search,
+          page: last,
+          plants: plants,
           error: error,
         ),
       );

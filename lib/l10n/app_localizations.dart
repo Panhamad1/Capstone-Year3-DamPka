@@ -3044,18 +3044,6 @@ abstract class AppLocalizations {
   /// **'Sign-out was not confirmed. Retry, or close the app. Private requests still require a valid session.'**
   String get infoLogoutUnconfirmed;
 
-  /// No description provided for @libraryNextPage.
-  ///
-  /// In en, this message translates to:
-  /// **'Next plants'**
-  String get libraryNextPage;
-
-  /// No description provided for @libraryPreviousPage.
-  ///
-  /// In en, this message translates to:
-  /// **'Previous plants'**
-  String get libraryPreviousPage;
-
   /// No description provided for @gardenEntryName.
   ///
   /// In en, this message translates to:
