@@ -6,6 +6,12 @@
 
 This release is a Flutter web Mini App. The AI scanner and standalone iOS and Android apps are outside Capstone I. Use staging for every write. The browser link alone gives access to the public Library. Private features require a verified Telegram session and staging access.
 
+## Changes to try on the handoff branch
+
+The branch includes a continuous Library and a fix for losing your place after an app switch. The hosted builds still have the older navigation. On the updated build, scroll from the first card to the last plant, Chili Pepper. Open it, switch away and come back. After a successful session check, **Back** should return to the same row. Repeat from **Info**. A brief spinner is normal while access is checked.
+
+Position is held in memory. Closing the Mini App or having the phone unload the web page can still start a fresh session. A failed check, expiry or sign-out removes the private screen. Save private edits before switching away since individual editors can clear unsaved fields when they lock.
+
 ## What the team can show
 
 1. Open the staging link **inside Telegram**. Confirm the yellow **DamPkaStaging** banner. Select **Library**, search for Pothos, open it and choose **Add to My Garden**. Give the entry a nickname and save it.
@@ -16,7 +22,7 @@ This release is a Flutter web Mini App. The AI scanner and standalone iOS and An
 
 ## Revision and environments
 
-- Final application commit [`9cea3956c34167ff757ad8637d2694a7cc0eca1e`](https://github.com/Panhamad1/Capstone-Year3-DamPka/commit/9cea3956c34167ff757ad8637d2694a7cc0eca1e). The [last handoff commit](https://github.com/Panhamad1/Capstone-Year3-DamPka/commits/feature/capstone-i-handoff/explaination.md) adds this report and screenshots. After pulling, run `git log -1 --format=%H -- explaination.md` to print the report revision.
+- Latest tested application commit [`e3bfc15`](https://github.com/Panhamad1/Capstone-Year3-DamPka/commit/e3bfc1582018c91be369a2f26a6b82b7f9e3569f). The [last handoff commit](https://github.com/Panhamad1/Capstone-Year3-DamPka/commits/feature/capstone-i-handoff/explaination.md) adds this report and screenshots. After pulling, run `git log -1 --format=%H -- explaination.md` to print the report revision.
 - Netlify staging deploy `6b2ac2f0d1955a1c0604350d` serves the photo-picker fix at `baa53b6`. Staging `main.dart.js` has SHA-256 prefix `107341dd1af5`. The live bundle retained prefix `60a6df7d38c0`. Production was read-only. No changes to BotFather, production settings, `master` or `develop`.
 - The old staging Library included synthetic examples, lacked the approved gallery and had the old identity for PLANT-026. The staging database now has the reviewed Blue Daze correction and a separate public gallery. The hosted Library excludes fixtures before counting and paging. The private journal bucket stays private.
 - The handoff adds a localized staging banner, clears the bottom navigation above the Netlify badge and links the orchid article's licence statement. The live deployment predates these changes.
@@ -32,6 +38,9 @@ This release is a Flutter web Mini App. The AI scanner and standalone iOS and An
 | Same account after reopening | Pass | Separate Chrome contexts and fresh staging sessions. The owner saw two entries and recovered the photo. The second test account saw an empty garden. |
 | Same account on two physical devices | Blocked | The owner reported the phone flow worked. Staging had no saved phone photo to compare on the laptop. The earlier desktop editor contained an unsaved selection, which was left untouched. |
 | Approved Library | Pass | Staging and live public APIs. 20 + 10 unique profiles, no further page, 30 distinct IDs. Pothos and Blue Daze each returned one result. Indoor (on table) returned 5, Easy 17, both 3, a missing name 0. PLANT-026 is Blue Daze (*Evolvulus glomeratus*). |
+| Continuous Library | Pass | Local release JavaScript (`fba3d947d9d9`) with the hosted staging catalogue. At 390 × 780, [Chrome](docs/audit/2026-12-29/chrome-scroll-last.png) and [WebKit](docs/audit/2026-12-29/webkit-scroll-retry.png) reached all 30 cards with no page buttons. [Narrow Chrome](docs/audit/2026-12-29/chrome-small-scroll-last.png) at 320 × 568 also reached all 30 in a single column above the tabs and badge. Simulating a 503 on the second request in WebKit kept the first 20 cards. Retry fetched the final ten. Flutter tests also cover filters, late results and duplicate prevention. |
+| Return from another app | Pass | Local Chrome and WebKit with simulated Telegram sign-in and visibility changes. The last row, [Chili Pepper details](docs/audit/2026-12-29/chrome-scroll-details.png) and Info survived three returns with one launch and no repeat list requests. Flutter tests covered hidden dialogs, rapid switches and revoked access. A catalogue regression test excludes the old design-preview notice about missing photos. |
+| Updated build inside Telegram on iPhone | Blocked | The new build needs staging credits. The browser checks above simulate app switches. The earlier phone picker result applies to the older hosted build. |
 | Images and attribution | Pass | Staging and live. Chrome decoded 30 main and 42 stage photos per site. All 72 file hashes, plant and stage associations, captions, creators, licences and source destinations matched the approved records. The five staging replacements also passed both URL button checks. |
 | External source access | Blocked | 82 of 83 distinct recorded source and licence URLs responded successfully after retries. The [PLANT-029 Young publisher link](https://www.mdpi.com/2223-7747/12/5/1155#fig_body_display_plants-12-01155-f004) returned HTTP 403 here. [Figure 4 in the archived paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC10005155/pdf/#page=7) provides a cross-check. The approved credit stays intact. |
 | Two iPhone displays | Pass | Live Telegram recording, 21 December. Hoya Young at 0:29 and Friendship Plant Young at 0:56 showed the general photo, pending notice, creator, licence and Original photo buttons. |
@@ -46,7 +55,7 @@ This release is a Flutter web Mini App. The AI scanner and standalone iOS and An
 | Deletion and cleanup | Pass | Staging. A repeated delete was safe. Owner read immediately returned 404 and listing was empty. The object initially remained private behind a delayed queue entry. The existing staging job cleared the entry and the object became unavailable in Storage. Later test runs removed only their own files. Final queue and disposable account counts were zero. Production cleanup remains unverified and unchanged. |
 | Tutorial button | Pass | Telegram Desktop. Tapping the Khmer tutorial button opened DamPka Official. No message was sent. |
 | Tutorial content | Fail | The only visible group item was its creation notice. The owner needs to publish a reviewed walkthrough for the destination to teach users. |
-| English and Khmer | Pass | All 527 interface keys have Khmer text. Tested Info, navigation, the tutorial, scrolling and switching back in Telegram Desktop. Chrome at 320 × 568 rendered [Khmer Info](docs/audit/2026-12-23/km-info.png) and the [sync dialog](docs/audit/2026-12-23/km-status.png). Missing reviewed plant translations fall back to English. |
+| English and Khmer | Pass | All 525 interface keys have Khmer text. Tested Info, navigation, the tutorial, scrolling and switching back in Telegram Desktop. Chrome at 320 × 568 rendered [Khmer Info](docs/audit/2026-12-23/km-info.png) and the [sync dialog](docs/audit/2026-12-23/km-status.png). Missing reviewed plant translations fall back to English. |
 | Staging badge clearance | Pass | Telegram Desktop and Chrome. At 320 × 568 the Info button ended at y=473 and the badge frame began at y=504. At 390 × 780 the two edges were 685 and 716. Info was tappable. |
 | Search and Add placement | Pass | Staging Chrome. At 320 × 344, scrolling brought the [full Search button](docs/audit/2026-12-23/short-search.png) above the badge. A tap returned Pothos. At 320 × 568, [Add to My Garden](docs/audit/2026-12-23/small-add.png) ended 18 px above the badge and a signed-out tap opened the Telegram sign-in screen. |
 | Live badge clearance | Fail | [Live Chrome](docs/audit/2026-12-23/dampka-layout.png), 390 × 780, and the 21 December iPhone video. Overlap appeared on Reminders and Info at 0:05, Add to My Garden at 0:29 and Search with the keyboard open at 0:47. The video cannot establish tap behavior. The fix is deployed on staging only. |
@@ -54,9 +63,9 @@ This release is a Flutter web Mini App. The AI scanner and standalone iOS and An
 | iPhone layout and Khmer review | Blocked | The staged badge fix still needs a physical keyboard-open and keyboard-closed check. Fluent review of the phrasing is pending. No new plant translations or rights were inferred. |
 | Interrupted save and retry | Pass | Hosted staging. Discarded the successful save response body and retried the same operation ID. The reopened history had exactly one observation. Repeating the upload also produced one photo. |
 | Offline behavior | Pass | Chrome, staging. Disconnected Pothos search showed [Retry](docs/audit/2026-12-23/offline.png). Reconnecting and retrying [restored the result](docs/audit/2026-12-23/reconnected.png). A fresh offline launch returned `ERR_INTERNET_DISCONNECTED`. Internet is required. There is no background sync. |
-| Local quality checks | Pass | Clean Windows checkout. Flutter analysis found no issues. 350 Flutter tests, 85 Node backend tests, four Chrome adapter tests and one Deno runtime test passed. Both Edge entry points type-checked. |
+| Local quality checks | Pass | Clean Windows checkout. Flutter analysis found no issues. 355 Flutter tests, 85 Node backend tests, four Chrome adapter tests and one Deno runtime test passed. Both Edge entry points type-checked. |
 | Release packages | Pass | Clean checkout. Staging and production-candidate release builds and their Netlify package checks passed. The production package was built locally only. |
-| Publish automatic preview scrolling | Blocked | Netlify returned HTTP 403 for exhausted credits on 23 and 29 December. Only the automatic scroll follow-up from `9cea395` remains unpublished. The account lists 2 January 2027 at 15:00 Cambodia time as its next usage period. Recheck available credits before staging deployment. |
+| Publish handoff changes to staging | Blocked | Netlify returned HTTP 403 for exhausted credits on 23 and 29 December. The preview scrolling follow-up, continuous Library, return-to-app fix and photo wording update remain unpublished. The account lists 2 January 2027 at 15:00 Cambodia time as its next usage period. Recheck available credits before staging deployment. |
 | GitHub CI | Pass | GitHub reported successful Flutter checks for the current heads of [PRs #6–#11](https://github.com/Panhamad1/Capstone-Year3-DamPka/pulls). These checks apply to those PRs only. |
 | Handoff CI and approval | Blocked | No handoff PR or branch CI run. [Flutter CI](.github/workflows) runs on pushes and PRs targeting `develop` or `master`. `develop` requires Flutter checks and one approving teammate. No approving reviews were present on #6–#11. #11 remains a draft. |
 
@@ -64,7 +73,7 @@ This release is a Flutter web Mini App. The AI scanner and standalone iOS and An
 
 - **Phone owner** — Finish the device checks below and review the Khmer wording. Use a test picture with no personal information.
 - **Tutorial owner** — Review the walkthrough above and post it in DamPka Official. The audit did not send anything to the group.
-- **Release lead** — When staging credits are available, publish the preview scrolling change to staging and repeat the keyboard and badge check. Keep live unchanged until approved. Recheck the publisher link separately.
+- **Release lead** — When staging credits are available, publish the handoff build to staging. Repeat the Library, app-switch, photo preview, keyboard and badge checks on iPhone. Keep live unchanged until approved. Recheck the publisher link separately.
 - **Reviewer** — Review the handoff against the agreed base. A future PR into `develop` needs its own Flutter checks and one approval. Other green PRs cannot satisfy those requirements.
 
 ## Phone checklist
