@@ -4,11 +4,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:smart_plant_companion/data/models/app_session.dart';
+import 'package:smart_plant_companion/data/models/garden_setup_draft.dart';
+import 'package:smart_plant_companion/data/models/plant_details_preview_data.dart';
+import 'package:smart_plant_companion/data/models/plant_summary.dart';
+import 'package:smart_plant_companion/data/services/garden_setup_service.dart';
 import 'package:smart_plant_companion/data/models/session_exception.dart';
 import 'package:smart_plant_companion/platform/session_api.dart';
 
+import '../tool/library_mock_catalogue.dart';
+
 const userId = '12345678-1234-1234-1234-123456789abc';
 final token = List.filled(43, 'a').join();
+
+class _SessionGardenStore implements GardenSetupStore {
+  const _SessionGardenStore(this.api);
+  final SessionApi api;
+
+  @override
+  Future<GardenSetupReceipt> save(GardenSetupOperation operation) =>
+      api.createGarden(token, operation);
+}
 
 Map<String, dynamic> authResponse() => {
   'success': true,
@@ -21,6 +36,65 @@ TypeMatcher<SessionException> errorCode(String code) => isA<SessionException>()
     .having((error) => error.code, 'safe error code', code);
 
 void main() {
+  test(
+    'private save sends a stable UUID and permits a plant without a stage',
+    () async {
+      final requests = <Map<String, dynamic>>[];
+      final api = SessionApi(
+        functionsBaseUrl: Uri.parse('http://127.0.0.1:7357/'),
+        client: MockClient((request) async {
+          expect(request.url.path, '/dampka-api');
+          expect(request.headers['authorization'], 'Bearer $token');
+          expect(request.headers['apikey'], isNull);
+          requests.add(jsonDecode(request.body) as Map<String, dynamic>);
+          return requests.length == 1
+              ? http.Response('{"error":"database_unavailable"}', 503)
+              : http.Response('{"garden_entry_id":"$userId"}', 200);
+        }),
+      );
+      addTearDown(api.close);
+      final service = GardenSetupService(_SessionGardenStore(api));
+      final draft = GardenSetupDraft(
+        details: PlantDetailsPreviewData(
+          plant: PlantSummary.fromJson({
+            ...libraryMockPlants.first,
+            'plant_id': 'D',
+          }),
+          applicableStages: const [],
+        ),
+        nickname: '',
+        startDate: DateTime(2026, 12, 16),
+        stage: null,
+        conditions: const {GrowingCondition.place: 'Balcony'},
+        checkIntervalDays: null,
+      );
+      final operation = service.prepare(draft);
+      expect(
+        operation.id,
+        matches(
+          r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+        ),
+      );
+      await expectLater(
+        service.save(operation),
+        throwsA(errorCode('database_unavailable')),
+      );
+      expect((await service.save(operation)).entryId, userId);
+      expect(
+        requests,
+        List.filled(2, {
+          'action': 'gardens.create',
+          'operation_id': operation.id,
+          'plant_id': 'D',
+          'start_date': '2026-12-16',
+          'nickname': '',
+          'stage_id': null,
+          'check_days': null,
+          'conditions': {'growing_place': 'Balcony'},
+        }),
+      );
+    },
+  );
   test(
     'session model rejects malformed identity, token and timezone-less expiry',
     () {
@@ -200,6 +274,8 @@ void main() {
                 'garden_entry_id': 'synthetic-entry',
                 'plant_id': 'PLANT-001',
                 'nickname': 'Desk',
+                'start_date': '2026-12-16',
+                'status': 'stopped',
               },
             ],
           }),
@@ -211,6 +287,8 @@ void main() {
     final entries = await api.listGardens(token);
     expect(entries.single.nickname, 'Desk');
     expect(entries.single.plantId, 'PLANT-001');
+    expect(entries.single.startDate, DateTime(2026, 12, 16));
+    expect(entries.single.active, isFalse);
   });
 
   test('logout-all requires an acknowledged server result', () async {

@@ -37,6 +37,53 @@ SessionService serviceFor(
 }
 
 void main() {
+  test('restored credentials require server verification and cannot survive logout in flight', () async {
+    final pending = Completer<http.Response>();
+    var calls = 0;
+    final service = serviceFor((request) async {
+      calls++;
+      expect(jsonDecode(request.body), {'action': 'session.status'});
+      expect(request.headers['authorization'], 'Bearer $token');
+      return pending.future;
+    });
+    addTearDown(service.dispose);
+    await expectLater(
+      service.restoreSession('claimed-user-id'),
+      throwsA(code('invalid_session')),
+    );
+    expect(calls, 0);
+    final work = service.restoreSession(token);
+    expect(service.sessionInfo, isNull);
+    await service.logout();
+    pending.complete(
+      http.Response(
+        jsonEncode({'user_id': userId, 'expires_at': '2026-12-06T00:00:00Z'}),
+        200,
+      ),
+    );
+    await expectLater(work, throwsA(code('invalid_session')));
+    expect(service.sessionInfo, isNull);
+  });
+  test('restored verified identity uses the same expiry and private-request guards', () async {
+    var calls = 0;
+    var now = fixedNow;
+    final service = serviceFor((request) async {
+      calls++;
+      return http.Response(
+        jsonEncode({'user_id': userId, 'expires_at': '2026-12-06T00:00:00Z'}),
+        200,
+      );
+    }, now: () => now);
+    addTearDown(service.dispose);
+    await service.restoreSession(token);
+    expect(service.sessionInfo!.userId, userId);
+    now = DateTime.utc(2026, 12, 6);
+    await expectLater(
+      service.gardenDashboard(),
+      throwsA(code('invalid_session')),
+    );
+    expect(calls, 1);
+  });
   test('native Telegram adapter safely reports an unavailable launch', () {
     final telegram = createTelegramService();
     expect(telegram.initData, isEmpty);

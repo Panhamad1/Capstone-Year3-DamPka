@@ -1,0 +1,19 @@
+[build]
+  publish = "web"
+
+[build.environment]
+  NODE_VERSION = "24.12.0"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  external_node_modules = ["postgres"]
+
+[functions."photo-cleanup"]
+  schedule = "*/10 * * * *"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    X-Robots-Tag = "noindex, nofollow"

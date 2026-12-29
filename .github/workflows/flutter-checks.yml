@@ -1,0 +1,98 @@
+name: Flutter CI
+
+on:
+  pull_request:
+    branches: [develop, master]
+  push:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Flutter checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.12.0'
+
+      - name: Install the pinned Flutter SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch 3.47.6 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = '5fc346839b5d0eef006ed8404392afb4dfae428d'
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Verify generated localization
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter gen-l10n
+          git diff --exit-code -- lib/l10n
+
+      - name: Analyze Dart code
+        run: flutter analyze --no-pub
+
+      - name: Run Flutter tests
+        run: flutter test --no-pub
+
+      - name: Run backend and local PostgreSQL tests
+        run: |
+          npm install --prefix build/catalogue-sql-test --no-save --package-lock=false @electric-sql/pglite@0.3.15
+          node --experimental-strip-types --test 'supabase/tests/*.test.mjs'
+
+      - name: Check Library Edge runtime
+        run: |
+          npx --yes deno@2.6.0 check --frozen --config supabase/functions/plant-library/deno.json supabase/functions/plant-library/index.ts
+          npx --yes deno@2.6.0 test --frozen --config supabase/functions/plant-library/deno.json --allow-net=127.0.0.1 supabase/tests/plant_library_runtime_test.ts
+
+      - name: Run Chrome adapter tests
+        run: dart test --platform chrome test/telegram_service_web_test.dart --reporter expanded
+
+      - name: Build the mock preview
+        run: flutter build web --release --no-pub -t tool/library_preview.dart
+
+      - name: Build the normal application
+        run: flutter build web --release --no-pub
+
+      - name: Build and check the Capstone staging package
+        run: |
+          flutter build web --release --no-pub --dart-define=CAPSTONE_STAGING=true --dart-define=CAPSTONE_STAGING_TELEGRAM_LINK=true --output=build/capstone-staging-web
+          node tool/prepare-netlify-staging.mjs
+          npm ci --prefix build/netlify-staging
+          node --experimental-strip-types --test tool/check-netlify-staging.mjs
+
+      - name: Build and check the isolated production candidate
+        run: |
+          node tool/prepare-production-migration.mjs
+          flutter build web --release --no-pub --dart-define=CAPSTONE_PRODUCTION_CANDIDATE=true --output=build/capstone-production-web
+          node tool/prepare-netlify-staging.mjs --production-candidate
+          node --experimental-strip-types --test tool/check-netlify-production.mjs
+          npx --yes deno@2.6.0 check --frozen --config supabase/functions/plant-library/deno.json supabase/functions/capstone/index.ts
+
+      - name: Verify checks leave source unchanged
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
