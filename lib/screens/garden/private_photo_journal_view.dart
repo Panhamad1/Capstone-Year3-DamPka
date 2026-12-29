@@ -318,7 +318,32 @@ class _PrivatePhotoJournalViewState extends State<PrivatePhotoJournalView>
                             TrackerPanel(
                               title: widget.name,
                               description: s.photoPrivateEntry,
-                              children: const [],
+                              children: [
+                                if (page.usage case final usage?) ...[
+                                  Text(
+                                    s.photoUsage(
+                                      usage.entryCount,
+                                      usage.accountCount,
+                                      (usage.bytes / 1048576).toStringAsFixed(
+                                        2,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  LinearProgressIndicator(
+                                    value: (usage.bytes / PhotoUsage.maxBytes)
+                                        .clamp(0.0, 1.0),
+                                  ),
+                                  if (usage.full)
+                                    Text(
+                                      usage.entryCount >= 10
+                                          ? s.photoEntryFull
+                                          : usage.accountCount >= 50
+                                          ? s.photoAccountFull
+                                          : s.photoStorageFull,
+                                    ),
+                                ],
+                              ],
                             ),
                             const SizedBox(height: 16),
                             if (page.photos.isEmpty)
@@ -330,7 +355,9 @@ class _PrivatePhotoJournalViewState extends State<PrivatePhotoJournalView>
                             TrackerAction(
                               s.photoAdd,
                               primary: true,
-                              onPressed: () => setState(() => _adding = true),
+                              onPressed: page.usage?.full == true
+                                  ? null
+                                  : () => setState(() => _adding = true),
                             ),
                             const SizedBox(height: 16),
                           ],
@@ -488,6 +515,7 @@ class PrivatePhotoUploadEditor extends StatefulWidget {
 class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
   final _caption = TextEditingController(), _taken = TextEditingController();
   final _selectionResult = GlobalKey();
+  final _errorLocation = GlobalKey();
   PickedGardenPhoto? _picked;
   GardenPhotoUpload? _operation;
   bool _busy = false, _picking = false, _conflict = false, _pickFailed = false;
@@ -569,6 +597,30 @@ class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
         widget.onAccessError();
         return;
       }
+      final s = AppLocalizations.of(context);
+      final limitMessage = switch (e.code) {
+        'photo_entry_full' => s.photoEntryFull,
+        'photo_account_full' => s.photoAccountFull,
+        'photo_storage_full' => s.photoStorageFull,
+        'photo_day_limit' => s.photoDayLimit,
+        'photo_minute_limit' => s.photoMinuteLimit,
+        _ => null,
+      };
+      if (limitMessage != null) {
+        // A refused reservation has no saved operation. Keep the draft editable.
+        setState(() {
+          _busy = false;
+          _operation = null;
+          _error = limitMessage;
+        });
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final target = _errorLocation.currentContext;
+          if (mounted && target != null) {
+            unawaited(Scrollable.ensureVisible(target, alignment: 0.5));
+          }
+        });
+        return;
+      }
       setState(() {
         _busy = false;
         _conflict = e.statusCode == 409 || e.statusCode == 400;
@@ -617,6 +669,8 @@ class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
                 s.photoChoose,
                 onPressed: editable && !_picking ? _pick : null,
               ),
+              const SizedBox(height: 8),
+              Text(s.photoUploadPolicy),
               if (_pickFailed)
                 Text(
                   s.photoPickError,
@@ -651,9 +705,13 @@ class _PrivatePhotoUploadEditorState extends State<PrivatePhotoUploadEditor> {
             decoration: gardenInput(context, s.photoTakenDate),
           ),
           if (_error != null)
-            Text(
-              _error!,
-              style: libraryText(context, 14, color: Colors.red.shade800),
+            Semantics(
+              key: _errorLocation,
+              liveRegion: true,
+              child: Text(
+                _error!,
+                style: libraryText(context, 14, color: Colors.red.shade800),
+              ),
             ),
           if (_conflict) TrackerAction(s.back, onPressed: widget.onBack),
         ],

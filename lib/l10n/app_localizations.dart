@@ -3032,10 +3032,16 @@ abstract class AppLocalizations {
   /// **'Only confirmed cloud changes can be recovered. A failed or unconfirmed save needs checking before you leave the editor.'**
   String get infoCloudHelp;
 
+  /// No description provided for @libraryCached.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost. Showing previously loaded Library data. Photos may be unavailable. Reconnect to refresh or save.'**
+  String get libraryCached;
+
   /// No description provided for @infoSyncHelp.
   ///
   /// In en, this message translates to:
-  /// **'The app confirms saved changes when the server responds. If a change is unconfirmed, you can retry it safely. Offline access and background synchronization are unavailable.'**
+  /// **'The server confirms saved changes. Retry unconfirmed changes safely. During a connection loss, this session can show previously loaded Library information. Private features require a connection. There is no background sync.'**
   String get infoSyncHelp;
 
   /// No description provided for @infoLogoutUnconfirmed.
@@ -3145,6 +3151,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload photo'**
   String get photoUpload;
+
+  /// No description provided for @photoUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'This plant: {entry}/10 photos · Account: {total}/50\nStorage: {used} of 25 MiB, including pending uploads'**
+  String photoUsage(int entry, int total, String used);
+
+  /// No description provided for @photoUploadPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Private journal. Upload only images you have permission to use. Larger images are compressed to about 500 KB or less.'**
+  String get photoUploadPolicy;
+
+  /// No description provided for @photoEntryFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This plant has reached 10 photos. Remove a photo from this plant or wait for pending uploads to clear.'**
+  String get photoEntryFull;
+
+  /// No description provided for @photoAccountFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has reached 50 photos. Remove a photo or wait for pending uploads to clear.'**
+  String get photoAccountFull;
+
+  /// No description provided for @photoStorageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough space in your 25 MiB allowance. Try a smaller photo or free up space.'**
+  String get photoStorageFull;
+
+  /// No description provided for @photoDayLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can start 20 uploads in 24 hours. Try again later.'**
+  String get photoDayLimit;
+
+  /// No description provided for @photoMinuteLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can start 5 uploads per minute. Wait a minute and try again.'**
+  String get photoMinuteLimit;
 
   /// No description provided for @photoCaption.
   ///

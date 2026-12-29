@@ -48,6 +48,8 @@ function checked(result:unknown):Record<string,any>{
   if(code==='invalid_session')throw new HttpError(401,code);
   if(code==='not_found')throw new HttpError(404,code);
   if(code==='operation_conflict')throw new HttpError(409,code);
+  if(code==='photo_entry_full'||code==='photo_account_full'||code==='photo_storage_full')throw new HttpError(422,code);
+  if(code==='photo_minute_limit'||code==='photo_day_limit')throw new HttpError(429,code);
   if(code==='invalid_request')throw new HttpError(400,code);
   if(code)throw new HttpError(503,'operation_failed');
   return r;
@@ -112,7 +114,8 @@ export function stagingPhotoHandler(config:Settings,rpc:Rpc,request=fetch,target
       if(!Number.isInteger(offset)||(offset as number)<0||(offset as number)>9999999)throw new HttpError(400,'invalid_request');
       const r=await call('list',{p_payload:{offset}});
       if(!Array.isArray(r.photos)||r.photos.length>50)throw new HttpError(503,'operation_failed');
-      return response({photos:r.photos.map(publicPhoto),next_offset:r.next_offset},200,headers);
+      const usage=r.usage && {entry_count:r.usage.entry_count,account_count:r.usage.account_count,bytes:r.usage.bytes};
+      return response({photos:r.photos.map(publicPhoto),next_offset:r.next_offset,usage},200,headers);
     }
     if(action==='upload'){
       if(typeof body.bytes!=='string'||body.bytes.length>Math.ceil(maxPhotoBytes/3)*4||

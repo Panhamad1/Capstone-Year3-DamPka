@@ -54,6 +54,47 @@ class PlantDetailsPreviewData {
   final Map<PlantGrowthStage, List<PlantLibraryImage>> stagePhotos;
   final PlantProfile? profile;
 
+  // Reviewed existing photos with visible blooms or fruit. A replacement
+  // image must be reviewed independently, even for the same species.
+  List<PlantLibraryImage> referencesFor(PlantGrowthStage? stage) {
+    if (stage == null || !applicableStages.contains(stage)) return const [];
+    final specific = stagePhotos[stage];
+    if (specific != null && specific.isNotEmpty) return specific;
+    if (stage != PlantGrowthStage.flowerHarvest) return const [];
+    const floweringOrFruiting = {
+      'PLANT-006': 'main-8f72e55fbd82aca4.jpg',
+      'PLANT-011': 'main-a0d014e6d7727f7c.jpg',
+      'PLANT-013': 'main-1ffead04cb345d14.jpg',
+      'PLANT-019': 'main-a878d46fc41e50d6.jpg',
+      'PLANT-021': 'main-1881177e155152a3.jpg',
+      'PLANT-022': 'main-8ac4867610ef21db.jpg',
+      'PLANT-024': 'main-25864d57a0105ce0.jpg',
+      'PLANT-025': 'main-fc233d2f15d4970c.jpg',
+      'PLANT-027': 'main-705b81b07f665911.jpg',
+      'PLANT-028': 'main-bce243b540690617.jpg',
+    };
+    final name = floweringOrFruiting[plant.plantId];
+    final image = plant.image;
+    if (name != null &&
+        image != null &&
+        image.url.path.endsWith(
+          '/dampka-catalogue-images/${plant.plantId}/$name',
+        )) {
+      return [image];
+    }
+    return const [];
+  }
+
+  // An unmatched image must carry the pending-stage notice.
+  PlantLibraryImage? generalReferenceFor(PlantGrowthStage? stage) {
+    if (stage == null ||
+        !applicableStages.contains(stage) ||
+        referencesFor(stage).isNotEmpty) {
+      return null;
+    }
+    return plant.image;
+  }
+
   factory PlantDetailsPreviewData.fromCatalogue(
     PlantSummary plant,
     Map<String, dynamic> data,

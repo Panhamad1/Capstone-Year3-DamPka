@@ -2,6 +2,9 @@ import 'dart:async';
 
 import '../../platform/plant_library_api.dart';
 import '../models/plant_library_exception.dart';
+import '../models/plant_details_preview_data.dart';
+import '../models/plant_summary.dart';
+import '../models/plant_library_page.dart';
 import '../models/plant_library_state.dart';
 
 /// Public catalogue loading logic, with no dependency on Flutter or Telegram.
@@ -16,6 +19,32 @@ class PlantLibraryService {
     status: PlantLibraryStatus.idle,
     search: PlantLibrarySearch(),
   );
+  // Public information only. Never persist garden data or Telegram credentials.
+  List<PlantSummary> _catalogue = const [];
+  final _profiles = <String, PlantDetailsPreviewData>{};
+  bool _offline(PlantLibraryException e) =>
+      e.code == 'network_error' || e.code == 'network_timeout';
+
+  Future<({PlantDetailsPreviewData? data, bool cached})> details(
+    String id,
+  ) async {
+    try {
+      final data = await _api.getPlantDetails(id);
+      _profiles.remove(id);
+      if (!_disposed && data != null) {
+        if (_profiles.length >= 30) _profiles.remove(_profiles.keys.first);
+        _profiles[id] = data;
+      }
+      return (data: data, cached: false);
+    } on PlantLibraryException catch (e) {
+      if (_offline(e) && _profiles.containsKey(id)) {
+        return (data: _profiles[id], cached: true);
+      }
+      _profiles.remove(id);
+      rethrow;
+    }
+  }
+
   int _generation = 0;
   bool _disposed = false;
 
@@ -111,8 +140,47 @@ class PlantLibraryService {
           ),
         );
       } while (last.nextOffset != null);
+      if (search.query.isEmpty &&
+          search.category == null &&
+          search.difficulty == null) {
+        _catalogue = plants;
+        _profiles.removeWhere(
+          (id, _) => !_catalogue.any((p) => p.plantId == id),
+        );
+      }
     } on PlantLibraryException catch (error) {
       if (_disposed || generation != _generation) return;
+      if (last == null && _offline(error) && _catalogue.isNotEmpty) {
+        final q = search.query.toLowerCase();
+        final matches = _catalogue
+            .where(
+              (p) =>
+                  (search.category == null || p.category == search.category) &&
+                  (search.difficulty == null ||
+                      p.difficulty == search.difficulty) &&
+                  [
+                    p.commonName,
+                    p.scientificName,
+                    p.khmerName,
+                    p.acceptedNameOrAlias,
+                  ].whereType<String>().any(
+                    (name) => name.toLowerCase().contains(q),
+                  ),
+            )
+            .toList();
+        _publish(
+          PlantLibraryState(
+            status: matches.isEmpty
+                ? PlantLibraryStatus.noMatches
+                : PlantLibraryStatus.results,
+            search: search,
+            page: PlantLibraryPage.cached(matches),
+            cached: true,
+            error: error,
+          ),
+        );
+        return;
+      }
       _publish(
         PlantLibraryState(
           status: last == null
@@ -139,6 +207,8 @@ class PlantLibraryService {
   /// Ignore all late responses. This does not cancel in-flight HTTP requests.
   void dispose() {
     if (_disposed) return;
+    _catalogue = const [];
+    _profiles.clear();
     _disposed = true;
     _generation++;
     unawaited(_changes.close());

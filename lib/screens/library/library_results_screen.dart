@@ -59,6 +59,12 @@ class LibraryResultsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
     final page = state.page!;
+    final cachedNotice = [
+      if (state.cached) ...[
+        Text(s.libraryCached),
+        if (onRetry != null) LibraryButton(s.libraryRetry, onPressed: onRetry!),
+      ],
+    ];
     if (mode != LibraryResultsMode.library && !page.hasNoMatches) {
       return LibraryFormPage(
         title: mode == LibraryResultsMode.search
@@ -66,6 +72,7 @@ class LibraryResultsScreen extends StatelessWidget {
             : s.libraryMatchingPlants,
         onBack: onBack,
         children: [
+          ...cachedNotice,
           if (mode == LibraryResultsMode.filtered) ...[
             LibrarySelectionCard(
               label: s.libraryDifficulty,
@@ -107,6 +114,7 @@ class LibraryResultsScreen extends StatelessWidget {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ...cachedNotice,
         if (mode != LibraryResultsMode.library) ...[
           LibraryButton(s.back, onPressed: onBack),
           const SizedBox(height: 16),
