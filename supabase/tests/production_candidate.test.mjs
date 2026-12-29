@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "../../build/catalogue-sql-test/node_modules/@electric-sql/pglite/dist/index.js";
-import { productionMigration } from "../../tool/prepare-production-migration.mjs";
+import { productionMigration, photoLimitUpgrade } from "../../tool/prepare-production-migration.mjs";
 import { sha256 } from "../functions/_shared/crypto.ts";
 import { productionPhotoStorage } from "../functions/dampka-api/staging_photos.ts";
 import { createPlantLibraryBackend } from "../functions/plant-library/connection.ts";
@@ -166,6 +166,20 @@ test("production SQL preserves sessions and legacy photos, excludes fixtures and
   const get = (token) => photos(send({ action: "get", garden_entry_id, photo_id: photo.photo_id }, token));
   assert.equal((await get(other)).status, 404);
   assert.equal((await get()).status, 401);
+  // Rehearse the additive upgrade on a populated journal. Sign in from
+  // a separate session and retrieve the exact saved bytes without re-upload.
+  await db.exec("RESET ROLE");
+  await db.exec(await photoLimitUpgrade());
+  await db.exec("SET ROLE service_role");
+  const laptop = "l".repeat(43);
+  await db.query("SELECT public.issue_telegram_session($1,'Synthetic',$2,$3,floor(extract(epoch FROM clock_timestamp()))::bigint)",
+    [90001, "8".repeat(64), await sha256(laptop)]);
+  const list = await photos(send({ action: "list", garden_entry_id, offset: 0 }, laptop));
+  const journal = await list.json();
+  assert.equal(journal.photos[0].photo_id, photo.photo_id);
+  assert.deepEqual(journal.usage,{entry_count:1,account_count:1,bytes:Buffer.from(bytes,"base64").length});
+  assert.equal((await (await get(laptop)).json()).bytes, bytes);
+  assert.equal((await get(other)).status,404);
   assert.equal((await (await get(owner)).json()).bytes, bytes);
 });
 

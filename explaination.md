@@ -1,5 +1,7 @@
 # DamPka | ដាំផ្កា • Capstone I handoff
 
+**30 December 2026** — [Current audit and acceptance forms](docs/audit/current/README.md). The new photo coverage, offline Library fallback, upload limits and disabled cleanup workflow are local work. The published demo and older checks below remain separate.
+
 **Ready for a guided Capstone I demo with internet access.** Open [DamPka inside Telegram](https://t.me/dampka_bot/DamPka) for the full experience. The owner confirmed that a private photo uploaded on iPhone synced to the laptop. Use a non-personal photo when presenting.
 
 **For teammates**, pull `feature/capstone-i-handoff` using [the setup steps](#pull-and-run-locally). The separate `gh-pages` branch serves the [public web build](https://panhamad1.github.io/Capstone-Year3-DamPka/). The Netlify editions are older. The January Netlify retry is paused.

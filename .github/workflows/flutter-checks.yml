@@ -67,7 +67,7 @@ jobs:
           npx --yes deno@2.6.0 test --frozen --config supabase/functions/plant-library/deno.json --allow-net=127.0.0.1 supabase/tests/plant_library_runtime_test.ts
 
       - name: Run Chrome adapter tests
-        run: dart test --platform chrome test/telegram_service_web_test.dart --reporter expanded
+        run: dart test --platform chrome test/telegram_service_web_test.dart test/garden_photo_picker_web_test.dart --reporter expanded
 
       - name: Build the mock preview
         run: flutter build web --release --no-pub -t tool/library_preview.dart

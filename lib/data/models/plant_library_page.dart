@@ -23,6 +23,17 @@ class PlantLibraryPage {
   /// An offset beyond the final page is not a search with no matches.
   bool get hasNoMatches => catalogueAvailable && totalMatches == 0;
 
+  // A session snapshot is complete, so there is no server offset to fetch.
+  factory PlantLibraryPage.cached(List<PlantSummary> matches) =>
+      PlantLibraryPage._(
+        plants: matches,
+        catalogueAvailable: true,
+        totalMatches: matches.length,
+        offset: 0,
+        limit: matches.isEmpty ? 1 : matches.length,
+        nextOffset: null,
+      );
+
   factory PlantLibraryPage.fromJson(Map<String, dynamic> json) {
     final data = json['data'];
     if (json['success'] != true || data is! Map<String, dynamic>) {

@@ -201,7 +201,7 @@ class _CapstoneShellState extends State<CapstoneShell> {
     },
   );
   Future<void> _details(String id) {
-    var load = widget.catalogue.getPlantDetails(id);
+    var load = _library.details(id);
     final nav = _navigator.currentState!;
     return nav.push<void>(
       MaterialPageRoute(
@@ -214,7 +214,7 @@ class _CapstoneShellState extends State<CapstoneShell> {
                   body: Center(child: CircularProgressIndicator()),
                 );
               }
-              final data = snapshot.data;
+              final data = snapshot.data?.data;
               if (snapshot.hasError || data == null) {
                 return Scaffold(
                   appBar: AppBar(
@@ -227,9 +227,8 @@ class _CapstoneShellState extends State<CapstoneShell> {
                         Text(AppLocalizations.of(context).libraryErrorTitle),
                         if (snapshot.hasError)
                           TextButton(
-                            onPressed: () => setRoute(
-                              () => load = widget.catalogue.getPlantDetails(id),
-                            ),
+                            onPressed: () =>
+                                setRoute(() => load = _library.details(id)),
                             child: Text(
                               AppLocalizations.of(context).libraryRetry,
                             ),
@@ -242,6 +241,9 @@ class _CapstoneShellState extends State<CapstoneShell> {
               return PlantDetailsScreen(
                 data: data,
                 catalogueOnly: true,
+                onReconnect: snapshot.data!.cached
+                    ? () => setRoute(() => load = _library.details(id))
+                    : null,
                 onPreviewAdd: () {
                   if (!widget.privateEnabled) {
                     widget.onSignIn(id);
