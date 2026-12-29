@@ -112,14 +112,14 @@ Position is held in memory. Closing the Mini App or having the phone unload the 
 | Release packages | Pass | Clean checkout. Staging and production-candidate release builds and their Netlify package checks passed. The production package was subsequently published to GitHub Pages. |
 | Publish handoff changes to staging | Blocked | Netlify returned HTTP 403 for exhausted credits on 23 and 29 December. These changes are on GitHub Pages. The previous Netlify builds are unchanged. The account lists 2 January 2027 at 15:00 Cambodia time as its next usage period. Recheck available credits before staging deployment. |
 | GitHub CI | Pass | GitHub reported successful Flutter checks for the current heads of [PRs #6–#11](https://github.com/Panhamad1/Capstone-Year3-DamPka/pulls). These checks apply to those PRs only. |
-| Handoff CI and approval | Blocked | No handoff PR or branch CI run. [Flutter CI](.github/workflows) runs on pushes and PRs targeting `develop` or `master`. `develop` requires Flutter checks and one approving teammate. No approving reviews were present on #6–#11. #11 remains a draft. |
+| Earlier handoff CI | Blocked | The initial handoff had no PR run. PRs #6–#11 were subsequently closed without merging. Check [GitHub Actions](https://github.com/Panhamad1/Capstone-Year3-DamPka/actions) for current integration results. |
 
 ## What remains before the team signs off
 
 - **Phone owner** — Finish the device checks below and review the Khmer wording. Use a test picture with no personal information.
 - **Tutorial owner** — Review the walkthrough above and post it in DamPka Official. The audit did not send anything to the group.
 - **Release lead** — The named Telegram app now uses GitHub Pages. The previous Netlify release retry has been paused. Recheck the publisher link separately.
-- **Reviewer** — Review the handoff against the agreed base. A future PR into `develop` needs its own Flutter checks and one approval. Other green PRs cannot satisfy those requirements.
+- **Repository owner** — Verify the required Flutter checks for each PR into `develop` and `master`. Teammate approval is optional.
 
 ## Phone checklist
 
