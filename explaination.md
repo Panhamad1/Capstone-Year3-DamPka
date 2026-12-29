@@ -1,17 +1,18 @@
 # DamPka | ដាំផ្កា • Capstone I handoff
 
-**Main release on 29 December 2026** — [DamPka on GitHub Pages](https://panhamad1.github.io/Capstone-Year3-DamPka/) serves the production Mini App. The Library works in Chrome and WebKit. Telegram routing and the physical iPhone sign-in still need confirmation by the bot owner. The Netlify editions are older. The previously planned January retry is paused.
+**Main release on 29 December 2026** — [DamPka on GitHub Pages](https://panhamad1.github.io/Capstone-Year3-DamPka/) serves the production Mini App. The Library works in Chrome and WebKit. BotFather confirmed the named DamPka URL. Telegram Desktop opened the production Library and the signed-in garden. Physical iPhone confirmation on this host is pending. The Netlify editions are older. The previously planned January retry is paused.
 
 ## Main app launch
 
-The owner can set the Web App URL of **DamPka** under `@dampka_bot` in BotFather to `https://panhamad1.github.io/Capstone-Year3-DamPka/` including the final slash. Close the previous window and reopen [the named app](https://t.me/dampka_bot/DamPka). If a separate main profile button or menu button still points to Netlify, check that button's URL too. Opening GitHub Pages directly shows the public Library and requires Telegram for private actions.
+BotFather confirmed the Web App URL for **DamPka** under `@dampka_bot` is `https://panhamad1.github.io/Capstone-Year3-DamPka/`. Close the previous window and reopen [the named Mini App](https://t.me/dampka_bot/DamPka). Opening GitHub Pages directly shows the public Library and requires Telegram for private actions.
 
 | Check | Result | Evidence |
 | --- | --- | --- |
 | GitHub Pages | Pass | [Deployment 9d40abf](https://github.com/Panhamad1/Capstone-Year3-DamPka/actions/runs/52505477913) published the static production package from 399a81d on the separate gh-pages branch. HTTPS is enforced. The served JavaScript hash starts with `1a5d7c0e0eb6`. |
 | Public catalogue and sign-in boundary | Pass | [Chrome](docs/audit/2026-12-29/main-chrome-bottom.png) and [WebKit](docs/audit/2026-12-29/main-wk-bottom.png) scrolled to the last of 30 production plants. My Garden returned signed-out visitors to sign-in. The live API denied unsigned garden and photo reads with 401. |
 | Production API | Pass | The deployed Supabase capstone function keeps the previous production code with only the two-site origin change. Library, sign-in, garden and photo preflights accepted the exact GitHub Pages and Netlify origins and rejected a different GitHub owner. All 86 backend tests passed. The GitHub origin covers the owner's entire github.io domain. Keep it restricted to trusted projects. |
-| Named Telegram app on iPhone | Blocked | The owner controls BotFather. Confirm the link, signed-in My Garden and private photo flow after switching URLs. Neither desktop engine is an iPhone test. |
+| Named Telegram app on desktop | Pass | Telegram Desktop on 29 December. The updated direct link opened the Library with plant photos and no Netlify badge. My Garden showed the existing saved entry and stayed on My Garden after switching away and back. No garden records were changed. |
+| Named Telegram app on iPhone | Blocked | The new host still needs a physical iPhone check for sign-in and uploading a private photo. |
 
 To reproduce the static package, use the production-candidate build, keep its Flutter assets and font licences, set the HTML base path to `/Capstone-Year3-DamPka/` and include an empty `.nojekyll` file. Publish only that static directory on gh-pages. No repository sources or server credentials belong in it.
 
@@ -93,7 +94,7 @@ Position is held in memory. Closing the Mini App or having the phone unload the 
 
 - **Phone owner** — Finish the device checks below and review the Khmer wording. Use a test picture with no personal information.
 - **Tutorial owner** — Review the walkthrough above and post it in DamPka Official. The audit did not send anything to the group.
-- **Release lead** — Confirm the named Telegram app uses the GitHub Pages URL. The previous Netlify release retry has been paused. Recheck the publisher link separately.
+- **Release lead** — The named Telegram app now uses GitHub Pages. The previous Netlify release retry has been paused. Recheck the publisher link separately.
 - **Reviewer** — Review the handoff against the agreed base. A future PR into `develop` needs its own Flutter checks and one approval. Other green PRs cannot satisfy those requirements.
 
 ## Phone checklist
