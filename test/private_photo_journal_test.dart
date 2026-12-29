@@ -151,6 +151,157 @@ void main() {
       },
     );
   }
+  for (final revoked in [false, true]) {
+    testWidgets(
+      'a chosen photo and caption require reauthorization on app switch (revoked: $revoked)',
+      (tester) async {
+        final pending = Completer<http.Response>();
+        final session = SessionService(
+          api: SessionApi(
+            client: MockClient((request) async {
+              if (request.url.path.endsWith('/telegram-auth'))
+                return accepted();
+              return pending.future;
+            }),
+          ),
+        );
+        addTearDown(session.dispose);
+        final saves = <GardenPhotoUpload>[];
+        await tester.pumpWidget(
+          app(
+            AuthenticationGate(
+              session: session,
+              telegram: FakeTelegram('synthetic launch'),
+              onOpenTelegram: () {},
+              onBrowseLibrary: () {},
+              authenticatedBuilder: (_, _, _) => PrivatePhotoJournalView(
+                entryId: entry,
+                name: 'Owner A',
+                load: (_) async => GardenPhotoPage([], null),
+                image: (_) async => throw StateError('No saved photo'),
+                pick: () async => (bytes: png, mimeType: 'image/png'),
+                upload: (operation) async => saves.add(operation),
+                remove: (_, _) async {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Add photo'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Choose a garden photo').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Caption (optional)'),
+          'New leaf',
+        );
+        await tester.pumpAndSettle();
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+          await tester.pump();
+          expect(find.text('New leaf'), findsNothing);
+          expect(find.byType(PrivatePhotoPixels), findsNothing);
+        }
+        pending.complete(
+          revoked
+              ? http.Response('{"error":"invalid_session"}', 401)
+              : http.Response(
+                  jsonEncode({
+                    'user_id': '12345678-1234-1234-1234-123456789abc',
+                    'expires_at': DateTime.now()
+                        .toUtc()
+                        .add(const Duration(hours: 1))
+                        .toIso8601String(),
+                  }),
+                  200,
+                ),
+        );
+        await tester.pumpAndSettle();
+        expect(saves, isEmpty);
+        if (revoked) {
+          expect(
+            find.byType(PrivatePhotoUploadEditor, skipOffstage: false),
+            findsNothing,
+          );
+          expect(
+            find.byType(PrivatePhotoPixels, skipOffstage: false),
+            findsNothing,
+          );
+          expect(find.text('New leaf', skipOffstage: false), findsNothing);
+        } else {
+          expect(find.text('New leaf'), findsOneWidget);
+          expect(find.byType(PrivatePhotoPixels), findsOneWidget);
+          await tester.ensureVisible(find.text('Upload photo'));
+          await tester.tap(find.text('Upload photo'));
+          await tester.pumpAndSettle();
+          expect(saves.single.toRequest()['caption'], 'New leaf');
+        }
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+  }
+
+  testWidgets(
+    'a saved photo reopens from the server and stays gone if deleted elsewhere',
+    (tester) async {
+      final photo = GardenPhoto.fromJson(photoJson(caption: 'Private photo'));
+      var deleted = false;
+      var reads = 0;
+      await tester.pumpWidget(
+        app(
+          PrivatePhotoJournalView(
+            entryId: entry,
+            name: 'Owner A',
+            load: (_) async => GardenPhotoPage(deleted ? [] : [photo], null),
+            image: (id) async {
+              reads++;
+              if (deleted)
+                throw const SessionException('not_found', statusCode: 404);
+              return (photo: photo, bytes: png);
+            },
+            pick: () async => null,
+            upload: (_) async {},
+            remove: (_, _) async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Open photo'));
+      await tester.tap(find.text('Open photo'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete photo?'), findsOneWidget);
+      Future<void> switchApps() async {
+        final previousReads = reads;
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        await tester.pump();
+        expect(find.text('Private photo'), findsNothing);
+        expect(find.byType(PrivatePhotoPixels), findsNothing);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        expect(reads, previousReads + 1);
+      }
+
+      await switchApps();
+      expect(find.text('Delete photo?'), findsOneWidget);
+      expect(find.byType(PrivatePhotoPixels), findsOneWidget);
+      deleted = true;
+      await switchApps();
+      expect(find.byType(PrivatePhotoPixels), findsNothing);
+      expect(find.text('Private photo'), findsNothing);
+      expect(find.text('No photos yet'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets(
     'cancel, invalid replacement and reselect never upload stale bytes',
     (tester) async {

@@ -7,6 +7,7 @@ import '../../data/models/session_exception.dart';
 import '../../data/services/operation_id.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/garden_photo_picker.dart';
+import '../auth/authentication_gate.dart';
 import '../library/garden_setup_flow.dart';
 import '../library/library_widgets.dart';
 import 'care_tracker_widgets.dart';
@@ -74,27 +75,35 @@ class _PrivatePhotoJournalViewState extends State<PrivatePhotoJournalView>
   });
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) => setState(() {
-    // Picker callbacks can arrive while hidden, before the final inactive
-    // and resumed notifications. Keep only the in-progress picker draft.
+    // Only the authenticated Mini App can retain an editor after picking.
+    // The gate hides it until the same account is verified and disposes it
+    // on rejection. Standalone previews still discard completed drafts.
     if (_adding &&
         state != AppLifecycleState.detached &&
-        (_choosingPhoto || _locked)) {
+        (_choosingPhoto ||
+            _locked ||
+            context.findAncestorWidgetOfExactType<AuthenticationGate>() !=
+                null)) {
       _locked = state != AppLifecycleState.resumed;
       return;
     }
     _locked = state != AppLifecycleState.resumed;
     _adding = false;
+    // Drop saved pixels on every interruption. Keep only the photo ID so
+    // returning requires a fresh, owner-authorized read, even on the same tab.
     _image = null;
-    _selected = null;
+    if (_busy || _accessDenied || state == AppLifecycleState.detached) {
+      _selected = null;
+      _offset = 0;
+    }
     _deleting = false;
     _deleteOperation = null;
     _error = null;
-    _offset = 0;
     _accessDenied = false;
     _deleteConflict = false;
-    _load = _locked
+    _load = _locked || _selected != null
         ? Completer<GardenPhotoPage>().future
-        : Future.sync(() => widget.load(0));
+        : Future.sync(() => widget.load(_offset));
   });
   Future<PickedGardenPhoto?> _pickPhoto() async {
     _choosingPhoto = true;
@@ -107,10 +116,16 @@ class _PrivatePhotoJournalViewState extends State<PrivatePhotoJournalView>
 
   Future<GardenPhotoImage> _loadPhoto(String id) async {
     try {
-      return await widget.image(id);
+      return await Future.sync(() => widget.image(id));
     } on SessionException catch (e) {
       if (mounted && [401, 403].contains(e.statusCode)) {
         setState(() => _accessDenied = true);
+      } else if (mounted &&
+          !_locked &&
+          _selected == id &&
+          e.statusCode == 404) {
+        // Another device may have deleted the selected photo while away.
+        _reload();
       }
       rethrow;
     }
@@ -199,7 +214,7 @@ class _PrivatePhotoJournalViewState extends State<PrivatePhotoJournalView>
       appBar: AppBar(title: Text(s.trackerPhotos)),
       body: _selected != null
           ? FutureBuilder<GardenPhotoImage>(
-              future: _image,
+              future: _image ??= _loadPhoto(_selected!),
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const Center(child: CircularProgressIndicator());
@@ -356,9 +371,7 @@ class _PrivatePhotoJournalViewState extends State<PrivatePhotoJournalView>
                               s.photoOpen,
                               onPressed: () => setState(() {
                                 _selected = photo.id;
-                                _image = Future.sync(
-                                  () => _loadPhoto(photo.id),
-                                );
+                                _image = null;
                               }),
                             ),
                           ],
