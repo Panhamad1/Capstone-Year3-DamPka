@@ -1,6 +1,6 @@
 # Private journal limits
 
-These changes are local until the database, function and web app are released. No plant recognition or content classification is used. Only upload photos you have permission to use.
+The additive production migration, capstone API v5 and web release went live on 30 December 2026. See the [release checks](../../explaination.md#live-release-and-evidence). No plant recognition or content classification is used. Only upload photos you have permission to use.
 
 ## What counts
 
@@ -20,6 +20,6 @@ The usage display is based on a fresh journal list. Reopen or pull to refresh af
 
 ## Cleanup and verification
 
-The existing protected cleanup handler processes up to 20 queued paths per run. It excludes ready and pending rows, expires unfinished reservations older than 24 hours and waits for the queue delay before removing files. Physical storage can temporarily exceed the logical allowance. Failed jobs remain queued. A scheduler must call the handler for this work to advance. No production schedule was changed or verified.
+The existing protected cleanup handler processes up to 20 queued paths per run. It excludes ready and pending rows, expires unfinished reservations older than 24 hours and waits for the queue delay before removing files. Physical storage can temporarily exceed the logical allowance. Failed jobs remain queued. A scheduler must call the handler for this work to advance. The [production workflow](../../.github/workflows/photo-cleanup.yml) is enabled on master twice per hour. A [manual run](https://github.com/Panhamad1/Capstone-Year3-DamPka/actions/runs/52621651523) succeeded and the queue was independently verified empty. Monitor scheduled runs and backlog separately. Set DAMPKA_CLEANUP_ENABLED to false to pause the caller.
 
 Test locally with `flutter test test/private_photo_journal_test.dart`, `dart test --platform chrome test/garden_photo_picker_web_test.dart` and `node --experimental-strip-types --test supabase/tests/garden_photos_staging.test.mjs supabase/tests/production_candidate.test.mjs` after installing the repository test dependencies. The database tests use isolated synthetic data and simulated file storage.
