@@ -115,6 +115,7 @@ void main() {
       '${raw['plant_id']} opens correct details and returns to library',
       (tester) async {
         await flow.openExamples(tester);
+        await flow.scrollToCard(tester, raw['common_name']!);
         await flow.tap(tester, find.text(raw['common_name']!));
         final screen = tester.widget<PlantDetailsScreen>(
           find.byType(PlantDetailsScreen),

@@ -134,6 +134,7 @@ void main() {
     'Library opens add flow, cancel returns to selected plant; confirmed save opens mock garden',
     (tester) async {
       await flow.openExamples(tester);
+      await flow.scrollToCard(tester, 'Mint');
       await flow.tap(tester, find.text('Mint'));
       await flow.tap(tester, find.text('Add to My Garden'));
       expect(find.byType(GardenSetupFlow), findsOneWidget);
