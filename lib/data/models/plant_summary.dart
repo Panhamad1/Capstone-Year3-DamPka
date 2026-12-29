@@ -91,6 +91,11 @@ class PlantLibraryImage {
             'https://journalcra.com/sites/default/files/issue-pdf/22031.pdf#page=4') {
       return sourcePageUrl.replace(fragment: 'page=1');
     }
+    // The author dedicated the Okra photo on its Commons file page.
+    if (licence == 'Public domain' &&
+        sourcePageUrl.host == 'commons.wikimedia.org') {
+      return sourcePageUrl.replace(fragment: 'Licensing');
+    }
     if (licence == 'CC0') {
       return Uri.https('creativecommons.org', '/publicdomain/zero/1.0/');
     }

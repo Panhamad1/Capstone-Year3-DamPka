@@ -54,6 +54,11 @@ class SessionApi {
     'server_error',
     'invalid_photo',
     'photo_unavailable',
+    'photo_entry_full',
+    'photo_account_full',
+    'photo_storage_full',
+    'photo_day_limit',
+    'photo_minute_limit',
   };
 
   Future<AppSession> signIn(String initData) async {

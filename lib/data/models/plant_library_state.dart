@@ -34,8 +34,10 @@ class PlantLibraryState {
     this.page,
     this.error,
     this._plants,
+    this.cached = false,
   });
 
+  final bool cached;
   final PlantLibraryStatus status;
   final PlantLibrarySearch search;
 

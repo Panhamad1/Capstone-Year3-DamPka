@@ -107,11 +107,32 @@ class GardenPhoto {
   }
 }
 
+class PhotoUsage {
+  const PhotoUsage(this.entryCount, this.accountCount, this.bytes);
+  final int entryCount, accountCount, bytes;
+  static const maxBytes = 25 * 1024 * 1024;
+  bool get full => entryCount >= 10 || accountCount >= 50 || bytes >= maxBytes;
+  factory PhotoUsage.fromJson(Object? input) {
+    if (input
+        case {
+          'entry_count': int entry,
+          'account_count': int total,
+          'bytes': int size,
+        }
+        when entry >= 0 && total >= entry && size >= 0) {
+      return PhotoUsage(entry, total, size);
+    }
+    throw const FormatException('Invalid journal usage');
+  }
+}
+
 class GardenPhotoPage {
-  GardenPhotoPage(List<GardenPhoto> photos, this.nextOffset)
+  GardenPhotoPage(List<GardenPhoto> photos, this.nextOffset, {this.usage})
     : photos = List.unmodifiable(photos);
   final List<GardenPhoto> photos;
   final int? nextOffset;
+  // Older deployments return a journal without account usage.
+  final PhotoUsage? usage;
   factory GardenPhotoPage.fromJson(Map<String, dynamic> json) {
     final photos = json['photos'], next = json['next_offset'];
     if (photos is! List ||
@@ -124,7 +145,11 @@ class GardenPhotoPage {
     if (parsed.map((p) => p.id).toSet().length != parsed.length) {
       throw const FormatException('Duplicate photo');
     }
-    return GardenPhotoPage(parsed, next as int?);
+    return GardenPhotoPage(
+      parsed,
+      next as int?,
+      usage: json['usage'] == null ? null : PhotoUsage.fromJson(json['usage']),
+    );
   }
 }
 

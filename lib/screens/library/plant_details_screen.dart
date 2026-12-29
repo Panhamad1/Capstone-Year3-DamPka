@@ -12,12 +12,14 @@ class PlantDetailsScreen extends StatefulWidget {
     super.key,
     required this.data,
     this.onPreviewAdd,
+    this.onReconnect,
     this.catalogueOnly = false,
   });
   final PlantDetailsPreviewData data;
   final bool catalogueOnly;
 
-  /// Supplied only by the local preview; not an authorization decision.
+  /// A previously viewed public profile stays read-only until refreshed.
+  final VoidCallback? onReconnect;
   final VoidCallback? onPreviewAdd;
 
   @override
@@ -102,20 +104,8 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
     String fact(String key, String fallback) => profile?.text(key) ?? fallback;
     final stages = widget.data.applicableStages;
     final selected = _stage ?? (stages.isEmpty ? null : stages.first);
-    final stagePhotos = widget.data.stagePhotos[selected] ?? const [];
-    const generalReferenceStages = {
-      'PLANT-013': PlantGrowthStage.young,
-      'PLANT-015': PlantGrowthStage.young,
-      'PLANT-020': PlantGrowthStage.young,
-      'PLANT-024': PlantGrowthStage.active,
-      'PLANT-027': PlantGrowthStage.young,
-    };
-    final generalPhoto =
-        stagePhotos.isEmpty &&
-            generalReferenceStages[plant.plantId] == selected &&
-            selected != null
-        ? plant.image
-        : null;
+    final stagePhotos = widget.data.referencesFor(selected);
+    final generalPhoto = widget.data.generalReferenceFor(selected);
     String stageLabel(PlantGrowthStage stage) => switch (stage) {
       PlantGrowthStage.young => s.detailsYoung,
       PlantGrowthStage.active => s.detailsGrowing,
@@ -167,6 +157,13 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    if (widget.onReconnect != null) ...[
+                      Text(s.libraryCached),
+                      TextButton(
+                        onPressed: widget.onReconnect,
+                        child: Text(s.libraryRetry),
+                      ),
+                    ],
                     if (!widget.catalogueOnly || profile != null)
                       LibraryCard(
                         title: profile == null
@@ -556,7 +553,8 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
                         _text(s.detailsCreator, bold: true),
                         _text(s.detailsApprovedPhotos),
                         const Divider(color: libraryBorder),
-                        if (!widget.catalogueOnly) _text(s.detailsIllustrations),
+                        if (!widget.catalogueOnly)
+                          _text(s.detailsIllustrations),
                         LibraryButton(
                           s.detailsCreditsTitle,
                           onPressed: () => Navigator.of(context).push<void>(
@@ -583,7 +581,9 @@ class _PlantDetailsScreenState extends State<PlantDetailsScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: widget.catalogueOnly && widget.onPreviewAdd == null
+      bottomNavigationBar:
+          widget.onReconnect != null ||
+              (widget.catalogueOnly && widget.onPreviewAdd == null)
           ? null
           : ColoredBox(
               color: Colors.white,

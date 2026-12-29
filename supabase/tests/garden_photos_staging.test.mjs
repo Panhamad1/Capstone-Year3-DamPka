@@ -4,8 +4,9 @@ import {test} from 'node:test';
 import {PGlite} from '../../build/catalogue-sql-test/node_modules/@electric-sql/pglite/dist/index.js';
 import {stagingPhotoHandler,validatePhoto,cleanStagingPhotos} from '../functions/dampka-api/staging_photos.ts';
 import {sha256} from '../functions/_shared/crypto.ts';
+import {photoLimitUpgrade} from '../../tool/prepare-production-migration.mjs';
 
-test('private photo metadata: owner checks, stable uploads, deletion replay, revocation and durable entry cleanup',async t=>{
+async function fixture(t){
  const db=new PGlite();t.after(()=>db.close());
  await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS');
  for(const p of ['drafts/catalogue_staging_fixture.sql','drafts/catalogue_reader.sql','drafts/catalogue_details_staging.sql',
@@ -22,11 +23,90 @@ test('private photo metadata: owner checks, stable uploads, deletion replay, rev
  const payload={caption:'My private image',mime_type:'image/png',sha256:'c'.repeat(64),size:300,taken_at:null};
  const call=async(action,{token=hash,entry=a,photo=null,operation=null,data={}}={})=>(await db.query(
   'SELECT public.garden_photo_action($1,$2,$3,$4,$5,$6) r',[token,action,entry,photo,operation,JSON.stringify(data)])).rows[0].r;
+ return {db,hash,other,op,create,a,sibling,d,payload,call};
+}
+
+test('photo budget spans pots, counts pending bytes and allows read, retry and delete at capacity',async t=>{
+ const {db,op,call,payload,sibling,other,d}=await fixture(t);
+ const data={...payload,size:5242880};
+ const first=await call('prepare',{operation:op(1),data});
+ await call('finish',{photo:first.photo_id});
+ // Model an existing deployment without the new column or index.
+ await db.exec('RESET ROLE; ALTER TABLE private.garden_photo_requests DROP COLUMN upload_reserved_at');
+ const upgrade=await photoLimitUpgrade({staging:true});
+ await db.exec(upgrade);await db.exec(upgrade);
+ await db.exec('SET ROLE service_role');
+ for(let i=2;i<=5;i++)assert.equal((await call('prepare',{operation:op(i),data})).status,'pending');
+ assert.deepEqual((await call('list',{entry:sibling})).usage,{entry_count:0,account_count:5,bytes:26214400});
+ assert.equal((await call('prepare',{entry:sibling,operation:op(6),data:payload})).error,'photo_storage_full');
+ assert.equal((await call('prepare',{operation:op(1),data})).photo_id,first.photo_id);
+ assert.equal((await call('get',{photo:first.photo_id})).status,'ready');
+ assert.equal((await call('prepare',{token:other,entry:d,operation:op(1),data})).status,'pending');
+ assert.equal((await call('delete',{photo:first.photo_id,operation:op(50)})).status,'deleted');
+ assert.equal((await call('prepare',{entry:sibling,operation:op(6),data:payload})).status,'pending');
+});
+
+test('rolling upload limits survive deletion and retries, independently of total and entry caps',async t=>{
+ const {db,hash,op,call,create,payload,a,sibling}=await fixture(t);
+ const reserve=(n,entry=a)=>call('prepare',{operation:op(n),data:payload,entry});
+ const advance=async interval=>{
+   await db.exec('RESET ROLE');
+   await db.query('UPDATE private.garden_photo_requests SET upload_reserved_at=upload_reserved_at-$1::interval',[interval]);
+   await db.exec('SET ROLE service_role');
+ };
+ const first=await reserve(1);
+ for(let n=2;n<=5;n++)assert.equal((await reserve(n)).status,'pending');
+ assert.equal((await reserve(5)).status,'pending');
+ assert.equal((await reserve(6,sibling)).error,'photo_minute_limit');
+ await call('finish',{photo:first.photo_id});
+ await call('delete',{operation:op(90),photo:first.photo_id});
+ assert.equal((await reserve(6)).error,'photo_minute_limit');
+ await advance('61 seconds');
+ for(let n=6;n<=10;n++)assert.equal((await reserve(n)).status,'pending');
+ await advance('61 seconds');
+ assert.equal((await reserve(11)).status,'pending');
+ assert.equal((await reserve(12)).error,'photo_entry_full');
+ for(let n=12;n<=20;n++){
+   if(n===16)await advance('61 seconds');
+   assert.equal((await reserve(n,sibling)).status,'pending');
+ }
+ assert.equal((await reserve(21,sibling)).error,'photo_day_limit');
+ await advance('25 hours');
+ assert.equal((await reserve(21,sibling)).status,'pending');
+ for(let i=0;i<3;i++){
+   const pot=await create(hash,30+i);
+   for(let n=0;n<10;n++){
+     if(n%5===0)await advance('25 hours');
+     assert.equal((await reserve(30+i*10+n,pot)).status,'pending');
+   }
+ }
+ const empty=await create(hash,60);
+ assert.equal((await reserve(60,empty)).error,'photo_account_full');
+ assert.deepEqual((await call('list',{entry:empty})).usage,{entry_count:0,account_count:50,bytes:15000});
+});
+
+test('journal cleanup expires abandoned reservations but never selects a ready file',async t=>{
+ const {db,call,payload,op}=await fixture(t);
+ const stale=await call('prepare',{operation:op(1),data:payload});
+ const keep=await call('prepare',{operation:op(2),data:payload});
+ await call('finish',{photo:keep.photo_id});
+ await db.exec("RESET ROLE; UPDATE public.garden_photos SET created_at=now()-interval '2 days'");
+ await db.query("INSERT INTO private.garden_photo_cleanup(object_path,not_before) VALUES($1,now()-interval '1 minute')",[keep.object_path]);
+ await db.exec('SET ROLE service_role');
+ const jobs=async()=>(await db.query('SELECT public.garden_photo_cleanup_jobs() jobs')).rows[0].jobs;
+ assert.deepEqual(await jobs(),[]);
+ await db.exec("UPDATE private.garden_photo_cleanup SET not_before=now()-interval '1 minute'");
+ assert.deepEqual(await jobs(),[stale.object_path]);
+ assert.equal((await call('list')).usage.account_count,1);
+});
+
+test('private photo metadata: owner checks, stable uploads, deletion replay, revocation and durable entry cleanup',async t=>{
+ const {db,hash,other,op,a,sibling,d,payload,call}=await fixture(t);
  assert.deepEqual(await call('prepare',{token:other,operation:op(10),data:payload}),{error:'not_found'});
  assert.deepEqual(await call('prepare',{operation:op(10),data:{...payload,object_path:'outside'}}),{error:'invalid_request'});
  const first=await call('prepare',{operation:op(10),data:payload});assert.equal(first.status,'pending');
  assert.match(first.object_path,new RegExp(`^[0-9a-f-]{36}/${a}/${first.photo_id}\\.png$`));
- assert.deepEqual(await call('list'),{photos:[],next_offset:null});
+ assert.deepEqual(await call('list'),{photos:[],next_offset:null,usage:{entry_count:1,account_count:1,bytes:300}});
  assert.deepEqual(await call('prepare',{operation:op(10),data:payload}),first);
  assert.deepEqual(await call('prepare',{operation:op(10),data:{...payload,caption:'Changed retry'}}),{error:'operation_conflict'});
  assert.deepEqual(await call('get',{photo:first.photo_id}),{error:'not_found'});
@@ -118,4 +198,14 @@ test('photo upload sends only checked bytes to private staging Storage and a los
   assert.equal(data.photo.photo_id,photo);assert.equal(data.photo.object_path,undefined);
  }
  assert.equal(writes,1);
+});
+
+test('upload refusals expose a safe reason and never write to Storage',async()=>{
+ const bytes=await readFile(new URL('../../assets/capstone_ui/leaf.png',import.meta.url),'base64');
+ for(const error of ['photo_account_full','photo_entry_full','photo_storage_full','photo_minute_limit','photo_day_limit']){
+  const handler=stagingPhotoHandler(config,async()=>({error}),async()=>assert.fail('Storage write on refusal'));
+  const reply=await handler(req({action:'upload',garden_entry_id:entry,operation_id:photo,mime_type:'image/png',caption:'',taken_at:null,bytes}));
+  assert.equal(reply.status,error.endsWith('_limit')?429:422);
+  assert.deepEqual(await reply.json(),{error});
+ }
 });

@@ -1612,8 +1612,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only confirmed cloud changes can be recovered. A failed or unconfirmed save needs checking before you leave the editor.';
 
   @override
+  String get libraryCached =>
+      'Connection lost. Showing previously loaded Library data. Photos may be unavailable. Reconnect to refresh or save.';
+
+  @override
   String get infoSyncHelp =>
-      'The app confirms saved changes when the server responds. If a change is unconfirmed, you can retry it safely. Offline access and background synchronization are unavailable.';
+      'The server confirms saved changes. Retry unconfirmed changes safely. During a connection loss, this session can show previously loaded Library information. Private features require a connection. There is no background sync.';
 
   @override
   String get infoLogoutUnconfirmed =>
@@ -1677,6 +1681,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoUpload => 'Upload photo';
+
+  @override
+  String photoUsage(int entry, int total, String used) {
+    return 'This plant: $entry/10 photos · Account: $total/50\nStorage: $used of 25 MiB, including pending uploads';
+  }
+
+  @override
+  String get photoUploadPolicy =>
+      'Private journal. Upload only images you have permission to use. Larger images are compressed to about 500 KB or less.';
+
+  @override
+  String get photoEntryFull =>
+      'This plant has reached 10 photos. Remove a photo from this plant or wait for pending uploads to clear.';
+
+  @override
+  String get photoAccountFull =>
+      'Your account has reached 50 photos. Remove a photo or wait for pending uploads to clear.';
+
+  @override
+  String get photoStorageFull =>
+      'Not enough space in your 25 MiB allowance. Try a smaller photo or free up space.';
+
+  @override
+  String get photoDayLimit =>
+      'You can start 20 uploads in 24 hours. Try again later.';
+
+  @override
+  String get photoMinuteLimit =>
+      'You can start 5 uploads per minute. Wait a minute and try again.';
 
   @override
   String get photoCaption => 'Caption (optional)';

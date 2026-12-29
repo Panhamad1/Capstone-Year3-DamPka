@@ -38,6 +38,90 @@ void main() {
   setUpAll(() async {
     png = await File('assets/capstone_ui/leaf.png').readAsBytes();
   });
+  testWidgets('over-limit accounts can view older photos but cannot add more', (
+    tester,
+  ) async {
+    final photo = GardenPhoto.fromJson(photoJson());
+    final page = GardenPhotoPage.fromJson({
+      'photos': [photoJson()],
+      'next_offset': null,
+      'usage': {
+        'entry_count': 11,
+        'account_count': 55,
+        'bytes': 26 * 1024 * 1024,
+      },
+    });
+    await tester.pumpWidget(
+      app(
+        PrivatePhotoJournalView(
+          entryId: entry,
+          name: 'Test pot',
+          load: (_) async => page,
+          image: (_) async => (photo: photo, bytes: png),
+          upload: (_) async => fail('should not upload'),
+          remove: (_, _) async {},
+          pick: () async => null,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('11/10 photos'), findsOneWidget);
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value,
+      1,
+    );
+    expect(
+      tester
+          .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, 'Add photo'),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.scrollUntilVisible(find.text('Open photo'), 160);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open photo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete photo?'), findsOneWidget);
+  });
+
+  testWidgets('rate refusal leaves a visible reason and an editable preview', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        PrivatePhotoUploadEditor(
+          entryId: entry,
+          name: 'Test pot',
+          pick: () async => (bytes: png, mimeType: 'image/png'),
+          save: (_) async => throw const SessionException(
+            'photo_minute_limit',
+            statusCode: 429,
+          ),
+          onSaved: () => fail('quota refusal'),
+          onBack: () {},
+          onAccessError: () => fail('still signed in'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose a garden photo').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Upload photo'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('5 uploads per minute').hitTestable(),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).enabled,
+      isTrue,
+    );
+    expect(find.byType(PrivatePhotoPixels), findsOneWidget);
+  });
+
   for (final (background, lateResult, revoked) in [
     (false, false, false),
     (false, false, true),

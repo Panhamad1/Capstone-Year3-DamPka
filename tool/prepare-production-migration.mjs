@@ -50,10 +50,34 @@ export async function productionMigration() {
   return `-- Review against the production baseline before execution. No catalogue import or fixtures.\nBEGIN;\n\n${parts.join("\n\n")}\n\nCOMMIT;\n`;
 }
 
+// Existing sites need only this additive upgrade, never a replay of the baseline.
+export async function photoLimitUpgrade({ staging = false } = {}) {
+  const source = (await readFile(new URL("drafts/garden_photos_staging.sql", database), "utf8")).replaceAll("\r\n", "\n");
+  const functions = ["garden_photo_action", "garden_photo_cleanup_jobs"].map((name) => {
+    const start = source.indexOf("CREATE OR REPLACE FUNCTION public." + name + "(");
+    const end = source.indexOf("$$;", start);
+    if (start < 0 || end < 0) throw new Error("Missing photo function " + name);
+    return source.slice(start, end + 3);
+  }).join("\n");
+  const table = staging ? "public.garden_photos" : "public.garden_private_photos";
+  return `BEGIN;
+SET LOCAL lock_timeout = '5s';
+-- Fail before changing anything if the expected journal is absent.
+SELECT photo_id,byte_size FROM ${table} LIMIT 0;
+ALTER TABLE private.garden_photo_requests ADD COLUMN IF NOT EXISTS upload_reserved_at timestamptz;
+CREATE INDEX IF NOT EXISTS garden_upload_window_idx ON private.garden_photo_requests(user_id,upload_reserved_at)
+    WHERE upload_reserved_at IS NOT NULL;
+${functions.replaceAll("public.garden_photos", table)}
+COMMIT;
+`;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const output = new URL("../build/capstone-production-migration/", import.meta.url);
   await mkdir(output, { recursive: true });
   await writeFile(new URL("capstone.sql", output), await productionMigration());
+  await writeFile(new URL("photo-limits.sql", output), await photoLimitUpgrade());
+  await writeFile(new URL("photo-limits-staging.sql", output), await photoLimitUpgrade({ staging: true }));
   await writeFile(new URL("private-bucket.json", output), await readFile(new URL("production/private-bucket.json", database)));
   console.log("Prepared production migration and Storage configuration locally.");
 }

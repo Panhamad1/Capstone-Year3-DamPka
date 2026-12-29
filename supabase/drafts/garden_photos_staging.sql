@@ -27,8 +27,11 @@ CREATE TABLE private.garden_photo_requests (
     operation_id uuid NOT NULL,
     request_hash bytea NOT NULL,
     photo_id uuid NOT NULL,
+    upload_reserved_at timestamptz,
     PRIMARY KEY(user_id,operation_id)
 );
+CREATE INDEX garden_upload_window_idx ON private.garden_photo_requests(user_id,upload_reserved_at)
+    WHERE upload_reserved_at IS NOT NULL;
 -- Keep cleanup jobs after entry/account removal and across gateway restarts.
 CREATE TABLE private.garden_photo_cleanup (
     object_path text PRIMARY KEY,
@@ -56,12 +59,14 @@ REVOKE ALL ON FUNCTION private.queue_deleted_garden_photo() FROM PUBLIC;
 CREATE TRIGGER garden_photo_cleanup AFTER UPDATE OR DELETE ON public.garden_photos
     FOR EACH ROW EXECUTE FUNCTION private.queue_deleted_garden_photo();
 
-CREATE FUNCTION public.garden_photo_action(p_token_hash text,p_action text,p_garden_entry_id uuid,
+CREATE OR REPLACE FUNCTION public.garden_photo_action(p_token_hash text,p_action text,p_garden_entry_id uuid,
     p_photo_id uuid DEFAULT NULL,p_operation_id uuid DEFAULT NULL,p_payload jsonb DEFAULT '{}')
 RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
 DECLARE v_session jsonb;v_user uuid;v_photo public.garden_photos%ROWTYPE;
     v_receipt private.garden_photo_requests%ROWTYPE;v_hash bytea;v_keys text[];v_taken timestamptz;
     v_id uuid;v_size integer;v_offset integer;v_count integer;v_photos jsonb;
+    v_entry_count bigint;v_account_count bigint;v_bytes bigint;
+    v_now timestamptz;v_minute bigint;v_day bigint;
 BEGIN
     v_session:=public.app_session_action(p_token_hash,'session.status',NULL);
     IF v_session->>'user_id' IS NULL THEN RETURN jsonb_build_object('error','invalid_session'); END IF;
@@ -70,6 +75,18 @@ BEGIN
         THEN RETURN jsonb_build_object('error','not_found'); END IF;
     IF p_action IS NULL OR p_action NOT IN ('list','prepare','finish','get','delete')
        OR jsonb_typeof(p_payload) IS DISTINCT FROM 'object' THEN RETURN jsonb_build_object('error','invalid_request'); END IF;
+    -- Serialize admissions across devices and entries before checking a receipt.
+    -- A pending reservation already consumes its full slot and byte budget.
+    IF p_action='prepare' THEN
+        PERFORM pg_catalog.pg_advisory_xact_lock(7281,pg_catalog.hashtext(v_user::text));
+    END IF;
+    IF p_action IN ('list','prepare') THEN
+        SELECT count(*) FILTER (WHERE p.garden_entry_id=p_garden_entry_id),
+               count(*),coalesce(sum(p.byte_size),0)
+          INTO v_entry_count,v_account_count,v_bytes
+          FROM public.garden_photos p JOIN public.garden_entries e USING(garden_entry_id)
+          WHERE e.user_id=v_user AND p.status IN ('pending','ready');
+    END IF;
     IF p_action='list' THEN
         IF p_payload <> '{}' AND ((SELECT count(*) FROM jsonb_object_keys(p_payload))<>1 OR
             jsonb_typeof(p_payload->'offset') IS DISTINCT FROM 'number' OR (p_payload->>'offset') !~ '^[0-9]{1,7}$') THEN
@@ -80,7 +97,8 @@ BEGIN
             'created_at',created_at,'mime_type',mime_type) ORDER BY created_at DESC,photo_id),'[]') INTO v_photos
           FROM(SELECT * FROM public.garden_photos WHERE garden_entry_id=p_garden_entry_id AND status='ready'
             ORDER BY created_at DESC,photo_id LIMIT 50 OFFSET v_offset) p;
-        RETURN jsonb_build_object('photos',v_photos,'next_offset',CASE WHEN v_offset+50<v_count THEN v_offset+50 ELSE NULL END);
+        RETURN jsonb_build_object('photos',v_photos,'next_offset',CASE WHEN v_offset+50<v_count THEN v_offset+50 ELSE NULL END,
+            'usage',jsonb_build_object('entry_count',v_entry_count,'account_count',v_account_count,'bytes',v_bytes));
     END IF;
     IF p_action IN ('prepare','delete') THEN
         IF p_operation_id IS NULL THEN RETURN jsonb_build_object('error','invalid_request'); END IF;
@@ -112,12 +130,22 @@ BEGIN
             IF NOT isfinite(v_taken) OR v_taken>clock_timestamp() OR v_taken<'0001-01-01Z'::timestamptz
                 THEN RETURN jsonb_build_object('error','invalid_request'); END IF;
         END IF;
+        IF v_entry_count>=10 THEN RETURN jsonb_build_object('error','photo_entry_full'); END IF;
+        IF v_account_count>=50 THEN RETURN jsonb_build_object('error','photo_account_full'); END IF;
+        IF v_bytes+v_size>26214400 THEN RETURN jsonb_build_object('error','photo_storage_full'); END IF;
+        -- Receipts survive entry deletion. Removing a photo cannot reset a rate limit.
+        v_now:=clock_timestamp();
+        SELECT count(*) FILTER (WHERE upload_reserved_at>v_now-interval '1 minute'),count(*)
+          INTO v_minute,v_day FROM private.garden_photo_requests
+          WHERE user_id=v_user AND upload_reserved_at>v_now-interval '24 hours';
+        IF v_day>=20 THEN RETURN jsonb_build_object('error','photo_day_limit'); END IF;
+        IF v_minute>=5 THEN RETURN jsonb_build_object('error','photo_minute_limit'); END IF;
         v_id:=gen_random_uuid();
         INSERT INTO public.garden_photos(photo_id,garden_entry_id,object_path,mime_type,byte_size,sha256,caption,taken_at)
           VALUES(v_id,p_garden_entry_id,v_user::text||'/'||p_garden_entry_id::text||'/'||v_id::text||
             CASE WHEN p_payload->>'mime_type'='image/png' THEN '.png' ELSE '.jpg' END,p_payload->>'mime_type',v_size,
             p_payload->>'sha256',p_payload->>'caption',v_taken) RETURNING * INTO v_photo;
-        INSERT INTO private.garden_photo_requests VALUES(v_user,p_operation_id,v_hash,v_id);
+        INSERT INTO private.garden_photo_requests VALUES(v_user,p_operation_id,v_hash,v_id,v_now);
         RETURN to_jsonb(v_photo);
     END IF;
     SELECT * INTO v_photo FROM public.garden_photos WHERE photo_id=p_photo_id AND garden_entry_id=p_garden_entry_id FOR UPDATE;
@@ -128,7 +156,7 @@ BEGIN
         IF NOT FOUND THEN SELECT * INTO v_photo FROM public.garden_photos WHERE photo_id=p_photo_id; END IF;
     ELSIF p_action='delete' THEN
         UPDATE public.garden_photos SET status='deleted',caption='',taken_at=NULL WHERE photo_id=p_photo_id RETURNING * INTO v_photo;
-        INSERT INTO private.garden_photo_requests VALUES(v_user,p_operation_id,v_hash,p_photo_id);
+        INSERT INTO private.garden_photo_requests VALUES(v_user,p_operation_id,v_hash,p_photo_id,NULL);
     ELSIF v_photo.status<>'ready' THEN RETURN jsonb_build_object('error','not_found'); END IF;
     RETURN to_jsonb(v_photo);
 END $$;
@@ -144,14 +172,16 @@ BEGIN
     IF FOUND THEN UPDATE public.garden_photos SET status='deleted',caption='',taken_at=NULL WHERE photo_id=p_photo_id AND status='pending'; END IF;
     INSERT INTO private.garden_photo_cleanup(object_path) VALUES(p_object_path) ON CONFLICT DO NOTHING;
 END $$;
-CREATE FUNCTION public.garden_photo_cleanup_jobs() RETURNS jsonb
+CREATE OR REPLACE FUNCTION public.garden_photo_cleanup_jobs() RETURNS jsonb
 LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
 DECLARE v_jobs jsonb;
 BEGIN
     UPDATE public.garden_photos SET status='deleted',caption='',taken_at=NULL
         WHERE status='pending' AND created_at<clock_timestamp()-interval '1 day';
-    SELECT coalesce(jsonb_agg(object_path),'[]') INTO v_jobs FROM(SELECT object_path FROM private.garden_photo_cleanup
-      WHERE not_before<=clock_timestamp() ORDER BY not_before,object_path LIMIT 20) j;
+    SELECT coalesce(jsonb_agg(object_path),'[]') INTO v_jobs FROM(SELECT q.object_path FROM private.garden_photo_cleanup q
+      WHERE q.not_before<=clock_timestamp() AND NOT EXISTS (
+          SELECT FROM public.garden_photos p WHERE p.object_path=q.object_path AND p.status<>'deleted'
+      ) ORDER BY q.not_before,q.object_path LIMIT 20) j;
     RETURN v_jobs;
 END
 $$;
