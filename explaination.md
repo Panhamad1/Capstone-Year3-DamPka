@@ -1,6 +1,23 @@
 # DamPka | ដាំផ្កា • Capstone I handoff
 
-**Demo verdict on 29 December 2026 (Cambodia)** — Ready for a guided online demo using the approved Telegram Desktop staging account. Keep the phone-to-laptop photo demo pending until one saved image appears on both devices. The tutorial link opens its destination, which still needs a walkthrough.
+**Main release on 29 December 2026** — [DamPka on GitHub Pages](https://panhamad1.github.io/Capstone-Year3-DamPka/) serves the production Mini App. The Library works in Chrome and WebKit. Telegram routing and the physical iPhone sign-in still need confirmation by the bot owner. The Netlify editions are older. The previously planned January retry is paused.
+
+## Main app launch
+
+The owner can set the Web App URL of **DamPka** under `@dampka_bot` in BotFather to `https://panhamad1.github.io/Capstone-Year3-DamPka/` including the final slash. Close the previous window and reopen [the named app](https://t.me/dampka_bot/DamPka). If a separate main profile button or menu button still points to Netlify, check that button's URL too. Opening GitHub Pages directly shows the public Library and requires Telegram for private actions.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| GitHub Pages | Pass | [Deployment 9d40abf](https://github.com/Panhamad1/Capstone-Year3-DamPka/actions/runs/52505477913) published the static production package from 399a81d on the separate gh-pages branch. HTTPS is enforced. The served JavaScript hash starts with `1a5d7c0e0eb6`. |
+| Public catalogue and sign-in boundary | Pass | [Chrome](docs/audit/2026-12-29/main-chrome-bottom.png) and [WebKit](docs/audit/2026-12-29/main-wk-bottom.png) scrolled to the last of 30 production plants. My Garden returned signed-out visitors to sign-in. The live API denied unsigned garden and photo reads with 401. |
+| Production API | Pass | The deployed Supabase capstone function keeps the previous production code with only the two-site origin change. Library, sign-in, garden and photo preflights accepted the exact GitHub Pages and Netlify origins and rejected a different GitHub owner. All 86 backend tests passed. The GitHub origin covers the owner's entire github.io domain. Keep it restricted to trusted projects. |
+| Named Telegram app on iPhone | Blocked | The owner controls BotFather. Confirm the link, signed-in My Garden and private photo flow after switching URLs. Neither desktop engine is an iPhone test. |
+
+To reproduce the static package, use the production-candidate build, keep its Flutter assets and font licences, set the HTML base path to `/Capstone-Year3-DamPka/` and include an empty `.nojekyll` file. Publish only that static directory on gh-pages. No repository sources or server credentials belong in it.
+
+## Earlier testing and demonstration notes
+
+The results below keep their original testing environments. Use an isolated test account for destructive checks.
 
 [Open DamPkaStaging in Telegram](https://t.me/dampka_bot/DamPkaStaging?startapp=dampka_stage) · [Public staging Library](https://dampka-staging.netlify.app/) · [Live Mini App](https://t.me/dampka_bot/DamPka) · [Handoff branch](https://github.com/Panhamad1/Capstone-Year3-DamPka/tree/feature/capstone-i-handoff)
 
@@ -8,7 +25,7 @@ This release is a Flutter web Mini App. The AI scanner and standalone iOS and An
 
 ## Changes to try on the handoff branch
 
-The branch includes a continuous Library and fixes for losing your place in the Library or private journal after an app switch. The hosted builds still have the older navigation. On the updated build, scroll from the first card to the last plant, Chili Pepper. Open it, switch away and come back. After a successful session check, **Back** should return to the same row. Repeat from **Info**. A brief spinner is normal while access is checked.
+The branch includes a continuous Library and fixes for losing your place in the Library or private journal after an app switch. The GitHub Pages build includes these changes. The Netlify sites still have the older navigation. On the updated build, scroll from the first card to the last plant, Chili Pepper. Open it, switch away and come back. After a successful session check, **Back** should return to the same row. Repeat from **Info**. A brief spinner is normal while access is checked.
 
 Choose a private photo, enter a caption, switch away and return. Check that the preview and caption reappear after verification without uploading automatically. Once you save and reopen the photo, switching away and back should fetch a fresh copy. If you deleted it from another session, you should return to the journal instead.
 
@@ -25,9 +42,9 @@ Position is held in memory. Closing the Mini App or having the phone unload the 
 ## Revision and environments
 
 - Latest tested application commit [`399a81d`](https://github.com/Panhamad1/Capstone-Year3-DamPka/commit/399a81de0ee99079c53743d05db0a061876bc15e). The [last handoff commit](https://github.com/Panhamad1/Capstone-Year3-DamPka/commits/feature/capstone-i-handoff/explaination.md) adds this report and screenshots. After pulling, run `git log -1 --format=%H -- explaination.md` to print the report revision.
-- Netlify staging deploy `6b2ac2f0d1955a1c0604350d` serves the photo-picker fix at `baa53b6`. Staging `main.dart.js` has SHA-256 prefix `107341dd1af5`. The live bundle retained prefix `60a6df7d38c0`. Production was read-only. No changes to BotFather, production settings, `master` or `develop`.
+- Netlify staging deploy `6b2ac2f0d1955a1c0604350d` serves the photo-picker fix at `baa53b6`. Staging `main.dart.js` has SHA-256 prefix `107341dd1af5`. The live bundle retained prefix `60a6df7d38c0`. Production was read-only during that earlier audit. No changes to BotFather, production settings, `master` or `develop`.
 - The old staging Library included synthetic examples, lacked the approved gallery and had the old identity for PLANT-026. The staging database now has the reviewed Blue Daze correction and a separate public gallery. The hosted Library excludes fixtures before counting and paging. The private journal bucket stays private.
-- The handoff adds a localized staging banner, clears the bottom navigation above the Netlify badge and links the orchid article's licence statement. The live deployment predates these changes.
+- The handoff adds a localized staging banner, clears the bottom navigation above the Netlify badge and links the orchid article's licence statement. The older Netlify deployment predates these changes.
 
 ## Audit results
 
@@ -61,14 +78,14 @@ Position is held in memory. Closing the Mini App or having the phone unload the 
 | English and Khmer | Pass | All 525 interface keys have Khmer text. Tested Info, navigation, the tutorial, scrolling and switching back in Telegram Desktop. Chrome at 320 × 568 rendered [Khmer Info](docs/audit/2026-12-23/km-info.png) and the [sync dialog](docs/audit/2026-12-23/km-status.png). Missing reviewed plant translations fall back to English. |
 | Staging badge clearance | Pass | Telegram Desktop and Chrome. At 320 × 568 the Info button ended at y=473 and the badge frame began at y=504. At 390 × 780 the two edges were 685 and 716. Info was tappable. |
 | Search and Add placement | Pass | Staging Chrome. At 320 × 344, scrolling brought the [full Search button](docs/audit/2026-12-23/short-search.png) above the badge. A tap returned Pothos. At 320 × 568, [Add to My Garden](docs/audit/2026-12-23/small-add.png) ended 18 px above the badge and a signed-out tap opened the Telegram sign-in screen. |
-| Live badge clearance | Fail | [Live Chrome](docs/audit/2026-12-23/dampka-layout.png), 390 × 780, and the 21 December iPhone video. Overlap appeared on Reminders and Info at 0:05, Add to My Garden at 0:29 and Search with the keyboard open at 0:47. The video cannot establish tap behavior. The fix is deployed on staging only. |
+| Old Netlify live badge clearance | Fail | [Live Chrome](docs/audit/2026-12-23/dampka-layout.png), 390 × 780, and the 21 December iPhone video. Overlap appeared on Reminders and Info at 0:05, Add to My Garden at 0:29 and Search with the keyboard open at 0:47. The video cannot establish tap behavior. The fix is deployed on staging only. |
 | iPhone language switch | Pass | The owner confirmed on iPhone that selecting ខ្មែរ changed the interface to Khmer. |
 | iPhone layout and Khmer review | Blocked | The staged badge fix still needs a physical keyboard-open and keyboard-closed check. Fluent review of the phrasing is pending. No new plant translations or rights were inferred. |
 | Interrupted save and retry | Pass | Hosted staging. Discarded the successful save response body and retried the same operation ID. The reopened history had exactly one observation. Repeating the upload also produced one photo. |
 | Offline behavior | Pass | Chrome, staging. Disconnected Pothos search showed [Retry](docs/audit/2026-12-23/offline.png). Reconnecting and retrying [restored the result](docs/audit/2026-12-23/reconnected.png). A fresh offline launch returned `ERR_INTERNET_DISCONNECTED`. Internet is required. There is no background sync. |
 | Local quality checks | Pass | Clean Windows checkout. Flutter analysis found no issues. 358 Flutter tests, 85 Node backend tests, four Chrome adapter tests and one Deno runtime test passed. Both Edge entry points type-checked. |
-| Release packages | Pass | Clean checkout. Staging and production-candidate release builds and their Netlify package checks passed. The latest production candidate (bundle prefix `1a5d7c0e0eb6`) was built locally only. |
-| Publish handoff changes to staging | Blocked | Netlify returned HTTP 403 for exhausted credits on 23 and 29 December. The preview scrolling follow-up, continuous Library, return-to-app fixes for navigation and private photos, and photo wording update remain unpublished. The account lists 2 January 2027 at 15:00 Cambodia time as its next usage period. Recheck available credits before staging deployment. |
+| Release packages | Pass | Clean checkout. Staging and production-candidate release builds and their Netlify package checks passed. The production package was subsequently published to GitHub Pages. |
+| Publish handoff changes to staging | Blocked | Netlify returned HTTP 403 for exhausted credits on 23 and 29 December. These changes are on GitHub Pages. The previous Netlify builds are unchanged. The account lists 2 January 2027 at 15:00 Cambodia time as its next usage period. Recheck available credits before staging deployment. |
 | GitHub CI | Pass | GitHub reported successful Flutter checks for the current heads of [PRs #6–#11](https://github.com/Panhamad1/Capstone-Year3-DamPka/pulls). These checks apply to those PRs only. |
 | Handoff CI and approval | Blocked | No handoff PR or branch CI run. [Flutter CI](.github/workflows) runs on pushes and PRs targeting `develop` or `master`. `develop` requires Flutter checks and one approving teammate. No approving reviews were present on #6–#11. #11 remains a draft. |
 
@@ -76,7 +93,7 @@ Position is held in memory. Closing the Mini App or having the phone unload the 
 
 - **Phone owner** — Finish the device checks below and review the Khmer wording. Use a test picture with no personal information.
 - **Tutorial owner** — Review the walkthrough above and post it in DamPka Official. The audit did not send anything to the group.
-- **Release lead** — The owner authorized a one-time retry on 2 January 2027 at 15:10 Cambodia time. The laptop needs to be online with Codex open. Publish the pinned build to staging first. Only publish live if the hosted checks pass. Stop on a blocked deployment or failed check. The physical iPhone review remains separate. Recheck the publisher link separately.
+- **Release lead** — Confirm the named Telegram app uses the GitHub Pages URL. The previous Netlify release retry has been paused. Recheck the publisher link separately.
 - **Reviewer** — Review the handoff against the agreed base. A future PR into `develop` needs its own Flutter checks and one approval. Other green PRs cannot satisfy those requirements.
 
 ## Phone checklist

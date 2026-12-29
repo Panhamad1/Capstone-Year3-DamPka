@@ -7,14 +7,14 @@ import { createPlantLibraryBackend } from "../plant-library/connection.ts";
 import { authHandler } from "../telegram-auth/handler.ts";
 import { resolveCataloguePhoto } from "./catalogue_photos.ts";
 
-const origin = "https://dampka.netlify.app";
+const allowedOrigins = "https://dampka.netlify.app,https://panhamad1.github.io";
 const tokenFormat = /^[A-Za-z0-9_-]{43}$/;
 
 export function createCapstoneHandler(
   get: (name: string) => string | undefined,
   dependencies = { rpcFor: databaseRpc, storageFetch: fetch },
   library = createPlantLibraryBackend(
-    (name) => name === "APP_ALLOWED_ORIGINS" ? origin : get(name),
+    (name) => name === "APP_ALLOWED_ORIGINS" ? allowedOrigins : get(name),
     undefined,
     { production: true, profiles: true, resolvePhoto: resolveCataloguePhoto() },
   ),
@@ -25,7 +25,7 @@ export function createCapstoneHandler(
         new URL(request.url).pathname,
       )?.[1];
       if (!route) throw new HttpError(404, "not_found");
-      const config = { ...settings(get), allowedOrigins: origin };
+      const config = { ...settings(get), allowedOrigins };
       if (config.supabaseUrl !== productionPhotoStorage.url || !config.serviceKey) {
         throw new HttpError(503, "server_configuration_error");
       }

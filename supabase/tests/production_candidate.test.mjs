@@ -11,6 +11,22 @@ import { createCapstoneHandler } from "../functions/capstone/handler.ts";
 import { publicCatalogueBucket, resolveCataloguePhoto } from "../functions/capstone/catalogue_photos.ts";
 
 const origin = "https://dampka.netlify.app";
+const pagesOrigin = "https://panhamad1.github.io";
+
+test("production API allows both app hosts and rejects unrelated origins", async () => {
+  const env = { SUPABASE_URL: productionPhotoStorage.url, SUPABASE_SERVICE_ROLE_KEY: "sb_secret_synthetic" };
+  const handle = createCapstoneHandler((name) => env[name]);
+  for (const route of ["plant-library", "telegram-auth", "dampka-api", "garden-photos"]) {
+    for (const host of [origin, pagesOrigin, "https://other.github.io", "https://dampka-staging.netlify.app"]) {
+      const allowed = host === origin || host === pagesOrigin;
+      const res = await handle(new Request(`${productionPhotoStorage.url}/functions/v1/capstone/${route}`, {
+        method: "OPTIONS", headers: { Origin: host, "Access-Control-Request-Headers": "authorization,content-type" },
+      }));
+      assert.equal(res.status, allowed ? 204 : 403, `${route} ${host}`);
+      assert.equal(res.headers.get("access-control-allow-origin"), allowed ? host : null);
+    }
+  }
+});
 const owner = "a".repeat(43);
 const other = "b".repeat(43);
 const operation = "a0000000-0000-4000-8000-000000000001";
