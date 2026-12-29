@@ -159,8 +159,9 @@ void main() {
         final session = SessionService(
           api: SessionApi(
             client: MockClient((request) async {
-              if (request.url.path.endsWith('/telegram-auth'))
+              if (request.url.path.endsWith('/telegram-auth')) {
                 return accepted();
+              }
               return pending.future;
             }),
           ),
@@ -260,8 +261,9 @@ void main() {
             load: (_) async => GardenPhotoPage(deleted ? [] : [photo], null),
             image: (id) async {
               reads++;
-              if (deleted)
+              if (deleted) {
                 throw const SessionException('not_found', statusCode: 404);
+              }
               return (photo: photo, bytes: png);
             },
             pick: () async => null,
