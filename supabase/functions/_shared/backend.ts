@@ -48,6 +48,7 @@ export function databaseRpc(config: Settings): Rpc {
       signal: AbortSignal.timeout(10000),
     });
     if (!result.ok) throw new HttpError(503, "database_unavailable");
+    if (result.status === 204) return null;
     return result.json();
   };
 }

@@ -73,6 +73,7 @@ class PlantLibraryImage {
     required this.creator,
     required this.licence,
     required this.sourcePageUrl,
+    this.caption,
   });
 
   /// PostgreSQL bigint remains a string to avoid precision loss on Flutter Web.
@@ -81,6 +82,28 @@ class PlantLibraryImage {
   final String creator;
   final String licence;
   final Uri sourcePageUrl;
+  final String? caption;
+
+  Uri? get licenceUrl {
+    // The reviewed orchid article prints its licence on the first page.
+    if (licence == 'CC BY (version unspecified)' &&
+        sourcePageUrl.toString() ==
+            'https://journalcra.com/sites/default/files/issue-pdf/22031.pdf#page=4') {
+      return sourcePageUrl.replace(fragment: 'page=1');
+    }
+    if (licence == 'CC0') {
+      return Uri.https('creativecommons.org', '/publicdomain/zero/1.0/');
+    }
+    final match = RegExp(
+      r'^CC (BY(?:-SA|-NC(?:-SA)?)?) ([234]\.\d)(?: (de|us))?$',
+    ).firstMatch(licence);
+    if (match == null) return null;
+    final jurisdiction = match[3] == null ? '' : '${match[3]}/';
+    return Uri.https(
+      'creativecommons.org',
+      '/licenses/${match[1]!.toLowerCase()}/${match[2]}/$jurisdiction',
+    );
+  }
 
   factory PlantLibraryImage.fromJson(Map<String, dynamic> json) {
     final photoId = _requiredText(json, 'photo_id');
@@ -96,6 +119,9 @@ class PlantLibraryImage {
       creator: _requiredText(json, 'creator'),
       licence: _requiredText(json, 'licence'),
       sourcePageUrl: _httpsUrl(json, 'source_page_url'),
+      caption: json.containsKey('caption')
+          ? _requiredText(json, 'caption')
+          : null,
     );
   }
 }

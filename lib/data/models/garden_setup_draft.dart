@@ -17,12 +17,12 @@ class GardenSetupDraft {
   final PlantDetailsPreviewData details;
   final String nickname;
   final DateTime startDate;
-  final PlantGrowthStage stage;
+  final PlantGrowthStage? stage;
   final Map<GrowingCondition, String> conditions;
   final int? checkIntervalDays;
 }
 
-/// A stable operation and immutable snapshot for a single mock creation.
+/// A stable operation and immutable snapshot for one garden creation.
 class GardenSetupOperation {
   const GardenSetupOperation(this.id, this.draft);
   final String id;

@@ -34,18 +34,18 @@ The Node tests use synthetic data, not a live database. Both builds write `build
 
 ## Open a pull request
 
-Push your feature branch and choose **base: develop** on GitHub. Explain the problem, changes, tests and manual reproduction steps. Add screenshots when they help review a layout change. Request a teammate with write access to review it; you cannot approve your own PR.
+Push your feature branch and choose **base: develop** on GitHub. Explain the problem, changes, tests and manual reproduction steps. Add screenshots when they help review a layout change. Teammate review is optional.
 
 The `Flutter CI` workflow runs the `Flutter checks` job for PRs into `develop` or `master`, and pushes to those branches. It installs the pinned SDK, checks generated localization, runs analysis/tests and compiles both entrypoints. It has read-only repository-content permissions and uses no project secrets or deployment steps. A failed step fails the required check.
 
-Configured branch protections are intended to require one approving review, dismiss stale approvals after changes, require approval of the latest push by someone else, resolve review conversations, pass `Flutter checks`, and keep the PR up to date with its base. Force pushes and deletion are disallowed, and administrators follow the rules too. Verify the repository settings if a rule appears missing; documentation alone does not enforce anything.
+Both `develop` and `master` require an up-to-date pull request and passing `Flutter checks`. The owner can merge without a teammate approval. Administrators follow the same checks.
 
-If the base moves, merge the latest base into your feature branch and push it again, resolving conflicts carefully. CI reruns and a new review may be required. Do not disable protection to bypass a failing check. Shared workflow edits must be reviewed just like code changes.
+If the base moves, merge the latest base into your feature branch and push it again, resolving conflicts carefully. CI runs again. Do not disable protection to bypass a failing check. Shared workflow edits must be reviewed just like code changes.
 
 ## Releases
 
-The lead coordinates releases. `master` is the production branch; merging/pushing to it triggers Netlify. Do not open a release PR into `master` without deployment approval: Netlify can also publish a PR preview before merge.
+The live Telegram Mini App uses GitHub Pages from `gh-pages`. The legacy Netlify site tracks `master` and may build previews for release PRs. For source-only updates, prevent automatic Netlify builds before opening a release PR and leave `gh-pages` unchanged.
 
-The workflow is initially introduced on `develop`. The existing `master` source remains unchanged until an approved release carries the workflow there. The required-check rule still applies to release PRs; a PR without the workflow/check will remain blocked. Start release PRs from the reviewed development history.
+Open release PRs from `develop` into `master` and wait for the required checks.
 
 The lead must explicitly confirm release readiness; an Actions green check is not release authorization or proof of live Supabase security. Offline support, publication eligibility, private-photo ownership and real two-user access require their own verification.

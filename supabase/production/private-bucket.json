@@ -1,0 +1,7 @@
+{
+  "id": "dampka-private-garden",
+  "name": "dampka-private-garden",
+  "public": false,
+  "file_size_limit": 5242880,
+  "allowed_mime_types": ["image/jpeg", "image/png"]
+}

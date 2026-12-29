@@ -229,7 +229,7 @@ void main() {
       await flow.tap(tester, find.text('Save conditions'));
       await finish(tester, 'Save plant settings');
       final data = service.read('entry-a');
-      expect(data.draft.stage.id, 'ACTIVE');
+      expect(data.draft.stage?.id, 'ACTIVE');
       expect(data.draft.checkIntervalDays, 3);
       expect(data.task('fertilizer'), isNull);
       await flow.closePreview(tester);

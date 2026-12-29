@@ -4,9 +4,11 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../data/models/plant_details_preview_data.dart';
 import '../data/models/plant_library_exception.dart';
 import '../data/models/plant_library_page.dart';
-import '../data/models/plant_summary.dart';
+import '../data/models/plant_summary.dart'
+    show plantLibraryCategories, plantLibraryDifficulties;
 
 /// Adapter for the approved public catalogue contract (not deployed yet).
 /// Publication/rights checks belong on the server, not in this HTTP client.
@@ -15,12 +17,18 @@ class PlantLibraryApi {
   PlantLibraryApi({
     required this._client,
     Uri? functionsBaseUrl,
+    bool allowLocalPreview = false,
     Duration timeout = const Duration(seconds: 15),
   }) : _baseUrl =
            functionsBaseUrl ??
            Uri.parse('https://kugffyrzcegwykinenjs.supabase.co/functions/v1/'),
        _timeout = timeout {
-    if (_baseUrl.scheme != 'https' ||
+    final localPreview =
+        allowLocalPreview &&
+        _baseUrl.scheme == 'http' &&
+        _baseUrl.host == '127.0.0.1' &&
+        (_baseUrl.port == 8000 || _baseUrl.port == 7357);
+    if ((_baseUrl.scheme != 'https' && !localPreview) ||
         _baseUrl.host.isEmpty ||
         _baseUrl.userInfo.isNotEmpty ||
         _baseUrl.hasQuery ||
@@ -55,20 +63,60 @@ class PlantLibraryApi {
       throw const PlantLibraryException('invalid_request');
     }
 
+    return _read({
+      'action': 'list',
+      'query': search,
+      'category': category,
+      'difficulty': difficulty,
+      'limit': limit,
+      'offset': offset,
+    }, (json) => _page(json, limit: limit, offset: offset));
+  }
+
+  Future<PlantDetailsPreviewData?> getPlantDetails(String plantId) async {
+    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$').hasMatch(plantId)) {
+      throw const PlantLibraryException('invalid_request');
+    }
+    try {
+      return await _read({'action': 'detail', 'plant_id': plantId}, (json) {
+        final page = _page(json, limit: 1, offset: 0);
+        if (page.totalMatches != 1 || page.plants.single.plantId != plantId) {
+          throw const FormatException('Unexpected catalogue plant');
+        }
+        return PlantDetailsPreviewData.fromCatalogue(
+          page.plants.single,
+          json['data'] as Map<String, dynamic>,
+        );
+      });
+    } on PlantLibraryException catch (error) {
+      if (error.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  PlantLibraryPage _page(
+    Map<String, dynamic> json, {
+    required int limit,
+    required int offset,
+  }) {
+    final page = PlantLibraryPage.fromJson(json);
+    if (page.limit != limit || page.offset != offset) {
+      throw const FormatException('Unexpected catalogue pagination');
+    }
+    return page;
+  }
+
+  Future<T> _read<T>(
+    Map<String, Object?> body,
+    T Function(Map<String, dynamic>) parse,
+  ) async {
     final request = http.Request('POST', _baseUrl.resolve('plant-library'))
       ..followRedirects = false
       ..headers.addAll({
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       })
-      ..body = jsonEncode({
-        'action': 'list',
-        'query': search,
-        'category': category,
-        'difficulty': difficulty,
-        'limit': limit,
-        'offset': offset,
-      });
+      ..body = jsonEncode(body);
 
     try {
       // One deadline covers both connection and response-body delivery.
@@ -85,11 +133,7 @@ class PlantLibraryApi {
       if (json is! Map<String, dynamic>) {
         throw const PlantLibraryException('invalid_response');
       }
-      final page = PlantLibraryPage.fromJson(json);
-      if (page.limit != limit || page.offset != offset) {
-        throw const PlantLibraryException('invalid_response');
-      }
-      return page;
+      return parse(json);
     } on TimeoutException {
       throw const PlantLibraryException('network_timeout');
     } on http.ClientException {

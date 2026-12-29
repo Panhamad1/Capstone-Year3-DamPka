@@ -2,28 +2,15 @@
 
 A plant-care application for Cambodian home gardeners, built with Flutter for Telegram Mini Apps as a university Capstone I project.
 
-[Website](https://dampka.netlify.app) · [Open in Telegram](https://t.me/dampka_bot/DamPka)
+[Website](https://panhamad1.github.io/Capstone-Year3-DamPka/) · [Open in Telegram](https://t.me/dampka_bot/DamPka)
 
 ## Project status
 
-DamPka is in development. The development branch includes a tested mock product flow while retaining the existing authentication entrypoint. It is not a production-ready release.
-
-| Area | Implemented | Remaining |
-| --- | --- | --- |
-| Authentication | Telegram launch verification, session checking, logout and logout-all | Further live expiry/device testing |
-| Library | Mock loading/error/empty states, search, five-category filters, details and credits placeholders | Real published catalogue/detail integration and pagination |
-| My Garden | Mock setup, personal intervals, garden states and independent entries | Owned backend persistence |
-| Care tracker | Mock plans, tasks, separate observation/watering records, notes, checklist/milestones, settings and stop/delete flows | Secure real writes and cross-device persistence |
-| Reminders | Existing task-date calculations support garden summaries | Dedicated tab remains unfinished on a separate work branch |
-| Info, private photos, offline synchronization | Planned | Implementation and verification |
-
-The hosted application contains authentication/logout and minimal session-confirmed/catalogue-unavailable destinations. It does not contain this development preview. Earlier live testing included Telegram Desktop sign-in and user-confirmed phone sign-in, logout-all revocation and fresh re-sign-in. Natural live session expiry remains unverified; local mocks do not prove live authorization.
-
-The last recorded catalogue inspection found 30 plants, none published, and no approved reference photos or active care templates. That is historical evidence, not a fresh database audit. Do not publish records or activate pending advice merely to fill screens.
+The live Telegram Mini App includes a 30-plant Library with credited photos, My Garden, care plans and history, private garden photos, in-app Reminders and Info with English and Khmer options. Capstone I ships as a Telegram Mini App. See [the team handoff](explaination.md) for setup, verification and remaining checks.
 
 ## Team development
 
-- `master` is the production branch. Pushing it triggers Netlify deployment.
+- `master` holds the release source. GitHub Pages serves the Telegram app from `gh-pages`. The legacy Netlify site tracks `master` when builds are enabled.
 - `develop` is the shared development branch. Create your feature branches from it.
 - The lead's local `wip/reminders-draft` branch preserves unfinished Reminders code separately. It is not shared on GitHub and must not be merged wholesale into `develop`.
 - Submit small reviewed pull requests into `develop`. See [contribution instructions](CONTRIBUTING.md) for build checks, reviews and release boundaries.
@@ -32,7 +19,7 @@ Read the [six team assignments](docs/team_assignments/01_LEAD_Backend_and_Integr
 
 Netlify settings checked on 9 December 2026: production branch `master`, branch deploys set to production only, and Deploy Previews enabled for pull requests against production/deployable branches. A direct push to `develop` does not meet those deployment rules. Recheck if settings change; do not open a release PR into `master` without deployment approval. No deployment is needed to run the mock preview.
 
-New teammates can start with:
+To start a new task from the shared development branch, run
 
 ```sh
 git clone --branch develop https://github.com/Panhamad1/Capstone-Year3-DamPka.git
@@ -43,7 +30,7 @@ flutter gen-l10n
 flutter run -d chrome -t tool/library_preview.dart
 ```
 
-Use your own GitHub account and Git author identity. After testing, commit only your task files, push your feature branch and open a pull request with **base: develop**. Before starting another task, switch to `develop`, run `git pull --ff-only origin develop`, and create a new feature branch. Do not push directly to `master` or commit local credentials, caches or build output.
+Use your own GitHub account and Git author identity. After testing, commit only your task files and push your feature branch. Open a pull request into `develop`. Keep local credentials, caches and build output out of Git.
 
 ## Technology
 
@@ -66,7 +53,7 @@ flutter gen-l10n
 flutter run -d chrome
 ```
 
-A normal browser visit shows **Please open through Telegram**, because it has no signed Telegram launch data. Private access requires a fresh launch through the registered Mini App and a valid server-issued session. Public catalogue browsing currently displays an unavailable state.
+A default local run opens the original authentication entrypoint. Use the preview below for local UI work without credentials, or use the [staging Mini App](https://t.me/dampka_bot/DamPkaStaging) for signed-in testing. The [production runbook](supabase/production/README.md) explains how to build the full deployed entrypoint locally.
 
 Development galleries use mock data and make no real sign-in request:
 
@@ -90,7 +77,7 @@ In that preview:
 4. Open the entry in My Garden to try the care tracker, records, notes and plan editing.
 5. Use **Garden view** for saved/sample/empty/loading/error/expired/forbidden scenarios and **Garden save** for success/failure/lost-response/expired scenarios.
 
-Reminders and Info currently show placeholder actions. Sample illustrations are design examples, not approved catalogue photographs. All garden changes in this preview are temporary in-memory data: refreshing/restarting clears them. No real garden is saved, photo uploaded or cloud synchronization performed.
+Sample illustrations are design examples. Garden changes in this preview use temporary in-memory data and reset on refresh or restart.
 
 These are separate entrypoints; their controls do not appear in the normal app. Use the same pinned SDK and committed lockfile as the team. Run commands from the repository root; do not upgrade dependencies to fix an unrelated setup error.
 
@@ -131,7 +118,7 @@ Never commit bot tokens, service-role keys, raw Telegram launch data, real sessi
 
 ## Validation
 
-GitHub Actions runs the [Flutter CI workflow](.github/workflows/flutter-checks.yml) for pull requests into `develop`/`master` and pushes to those branches. Its `Flutter checks` job runs analysis, localization verification, Flutter/backend/browser tests and both web builds. The workflow does not deploy or use Supabase credentials. Branch protection requires the check and a teammate review; see [CONTRIBUTING.md](CONTRIBUTING.md).
+GitHub Actions runs the [Flutter CI workflow](.github/workflows/flutter-checks.yml) for pull requests into `develop`/`master` and pushes to those branches. Its `Flutter checks` job runs analysis, localization verification, Flutter/backend/browser tests and both web builds. The workflow does not deploy or use Supabase credentials. Branch protection requires the check and allows solo merges. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```sh
 flutter analyze --no-pub
@@ -160,7 +147,7 @@ Publish the contents of `build/web`, with `index.html` at the site root. Copy `a
 
 The existing site, `https://dampka.netlify.app`, is connected to the `master` branch of this GitHub repository. The first Git-based production build was published successfully on 8 December 2026. Netlify reads `netlify.toml`, runs `bash tool/netlify-build.sh`, and publishes only `build/web`. The script verifies the pinned Flutter 3.47.6 revision, resolves the locked dependencies, runs analysis, Flutter tests and backend unit tests, then builds the normal app and copies the font licences. Any failing check stops deployment.
 
-After repository linking, pushes to `master` trigger a production build automatically. Commit and push only reviewed changes that are ready to publish. Local edits alone do not deploy. Confirm the commit and Published status in Netlify; `/deployment.json` identifies the built Git commit. Browser adapter tests remain a separate Chrome check from the Validation section.
+When Netlify builds are enabled, pushes to `master` trigger a production build automatically. Commit and push only reviewed changes that are ready to publish. Local edits alone do not deploy. Confirm the commit and Published status in Netlify; `/deployment.json` identifies the built Git commit. Browser adapter tests remain a separate Chrome check from the Validation section.
 
 Build outputs and deployment ZIPs stay out of version control. This build needs no bot token or privileged Supabase key and does not deploy migrations or Edge Functions. If a build fails, the previous successful deployment remains live. A previous production deploy can be republished in Netlify for rollback.
 

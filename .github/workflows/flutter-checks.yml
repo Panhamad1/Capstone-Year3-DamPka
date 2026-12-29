@@ -56,8 +56,15 @@ jobs:
       - name: Run Flutter tests
         run: flutter test --no-pub
 
-      - name: Run synthetic backend tests
-        run: node --experimental-strip-types --test supabase/tests/security.test.mjs
+      - name: Run backend and local PostgreSQL tests
+        run: |
+          npm install --prefix build/catalogue-sql-test --no-save --package-lock=false @electric-sql/pglite@0.3.15
+          node --experimental-strip-types --test 'supabase/tests/*.test.mjs'
+
+      - name: Check Library Edge runtime
+        run: |
+          npx --yes deno@2.6.0 check --frozen --config supabase/functions/plant-library/deno.json supabase/functions/plant-library/index.ts
+          npx --yes deno@2.6.0 test --frozen --config supabase/functions/plant-library/deno.json --allow-net=127.0.0.1 supabase/tests/plant_library_runtime_test.ts
 
       - name: Run Chrome adapter tests
         run: dart test --platform chrome test/telegram_service_web_test.dart --reporter expanded
@@ -67,6 +74,21 @@ jobs:
 
       - name: Build the normal application
         run: flutter build web --release --no-pub
+
+      - name: Build and check the Capstone staging package
+        run: |
+          flutter build web --release --no-pub --dart-define=CAPSTONE_STAGING=true --dart-define=CAPSTONE_STAGING_TELEGRAM_LINK=true --output=build/capstone-staging-web
+          node tool/prepare-netlify-staging.mjs
+          npm ci --prefix build/netlify-staging
+          node --experimental-strip-types --test tool/check-netlify-staging.mjs
+
+      - name: Build and check the isolated production candidate
+        run: |
+          node tool/prepare-production-migration.mjs
+          flutter build web --release --no-pub --dart-define=CAPSTONE_PRODUCTION_CANDIDATE=true --output=build/capstone-production-web
+          node tool/prepare-netlify-staging.mjs --production-candidate
+          node --experimental-strip-types --test tool/check-netlify-production.mjs
+          npx --yes deno@2.6.0 check --frozen --config supabase/functions/plant-library/deno.json supabase/functions/capstone/index.ts
 
       - name: Verify checks leave source unchanged
         shell: bash

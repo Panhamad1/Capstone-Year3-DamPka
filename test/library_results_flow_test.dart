@@ -35,6 +35,15 @@ Future<void> tap(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> scrollToCard(WidgetTester tester, String name) async {
+  await tester.scrollUntilVisible(
+    find.text(name),
+    250,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> openExamples(WidgetTester tester) async {
   preview.main();
   await tester.pumpAndSettle();
@@ -133,7 +142,9 @@ void main() {
     (tester) async {
       await openExamples(tester);
       expect(find.text('DESIGN PREVIEW'), findsOneWidget);
+      await scrollToCard(tester, 'Devil’s Ivy / Pothos');
       expect(find.text('Devil’s Ivy / Pothos'), findsOneWidget);
+      await scrollToCard(tester, "Chili Pepper / Bird's Eye Chili");
       await tap(tester, find.text("Chili Pepper / Bird's Eye Chili"));
       expect(find.text('Capsicum frutescens'), findsOneWidget);
       await tap(tester, find.text('Back'));
@@ -181,9 +192,10 @@ void main() {
     await tap(tester, find.byKey(const ValueKey('category:Other')));
     await tap(tester, find.byKey(const ValueKey('difficulty:Hard')));
     await tap(tester, find.text('Back'));
+    expect(find.text('All difficulties'), findsOneWidget);
+    await scrollToCard(tester, 'Devil’s Ivy / Pothos');
     expect(find.text('Devil’s Ivy / Pothos'), findsOneWidget);
     expect(find.text('Snake Plant'), findsOneWidget);
-    expect(find.text('All difficulties'), findsOneWidget);
     await closePreview(tester);
   });
 
@@ -268,10 +280,11 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Mint');
     await tap(tester, find.text('Search'));
     await tap(tester, find.text('Clear search'));
-    expect(find.text('Mint'), findsOneWidget);
     expect(find.text('Easy'), findsOneWidget);
-    expect(find.text("Chili Pepper / Bird's Eye Chili"), findsNothing);
     expect(find.text('Search by plant name...'), findsOneWidget);
+    await scrollToCard(tester, 'Mint');
+    expect(find.text('Mint'), findsOneWidget);
+    expect(find.text("Chili Pepper / Bird's Eye Chili"), findsNothing);
     await closePreview(tester);
   });
 
@@ -422,10 +435,7 @@ void main() {
             expect(tester.takeException(), isNull);
           }
           if (view == 'library') {
-            await tester.ensureVisible(
-              find.text("Chili Pepper / Bird's Eye Chili"),
-            );
-            await tester.pumpAndSettle();
+            await scrollToCard(tester, "Chili Pepper / Bird's Eye Chili");
             expect(tester.takeException(), isNull);
           }
           await show(const Size(430, 844), 1);

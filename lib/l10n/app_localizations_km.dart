@@ -10,6 +10,9 @@ class AppLocalizationsKm extends AppLocalizations {
   AppLocalizationsKm([String locale = 'km']) : super(locale);
 
   @override
+  String get stagingBanner => 'DamPkaStaging · កំណែសាកល្បង';
+
+  @override
   String get libraryCurrentSelection => 'ជម្រើសបច្ចុប្បន្ន';
 
   @override
@@ -279,6 +282,10 @@ class AppLocalizationsKm extends AppLocalizations {
       'DamPka មិនអាចបញ្ចប់ការផ្ទៀងផ្ទាត់បានទេ។ សូមព្យាយាមពេលក្រោយដោយបើក Mini App ម្ដងទៀត។ កំណត់ត្រាឯកជនរបស់អ្នកនៅតែត្រូវបានការពារ។';
 
   @override
+  String get authStagingTesterRequired =>
+      'គណនី Telegram នេះមិនមានក្នុងបញ្ជីអ្នកសាកល្បងទេ។';
+
+  @override
   String get telegramLinkFailed =>
       'មិនអាចបើក Telegram បានទេ។ សូមបើក @dampka_bot ហើយបើក DamPka។';
 
@@ -436,6 +443,13 @@ class AppLocalizationsKm extends AppLocalizations {
   String get detailsStagePhotoMissing => 'មិនទាន់មានរូបថតដំណាក់កាលនេះ';
 
   @override
+  String get detailsGeneralPhotoTitle => 'រូបថតរុក្ខជាតិទូទៅ';
+
+  @override
+  String get detailsGeneralPhotoBody =>
+      'រូបថតនេះបង្ហាញរុក្ខជាតិ។ រូបថតសម្រាប់ដំណាក់កាលលូតលាស់នេះមិនទាន់មានទេ។';
+
+  @override
   String get detailsNoReference => 'មិនទាន់មានរូបថតយោងដែលបានអនុម័តទេ។';
 
   @override
@@ -450,7 +464,33 @@ class AppLocalizationsKm extends AppLocalizations {
       'ព័ត៌មានអ្នកថតរូប និងអាជ្ញាបណ្ណបង្ហាញជាមួយរូបថតដែលបានអនុម័ត។';
 
   @override
+  String get detailsPhotoResized => 'រូបថតត្រូវបានកែទំហំសម្រាប់ DamPka។';
+
+  @override
+  String get detailsPhotoSource => 'រូបថតដើម';
+
+  @override
   String get detailsCare => 'ការណែនាំថែទាំ';
+
+  @override
+  String get detailsCareStartStep => 'ជំហានចាប់ផ្តើម';
+
+  @override
+  String get detailsCareTask => 'កិច្ចការថែទាំ';
+
+  @override
+  String get detailsCareWarningSign => 'សញ្ញាព្រមាន';
+
+  @override
+  String get detailsCareUnavailable =>
+      'មិនមានការណែនាំថែទាំដែលបានអនុម័តសម្រាប់រុក្ខជាតិនេះទេ។';
+
+  @override
+  String get detailsGrowthStages => 'ដំណាក់កាលលូតលាស់';
+
+  @override
+  String get detailsGrowthStagesUnavailable =>
+      'មិនមានព័ត៌មានអំពីដំណាក់កាលលូតលាស់សម្រាប់រុក្ខជាតិនេះទេ។';
 
   @override
   String get detailsCareHelp => 'ព័ត៌មានថែទាំដែលបានពិនិត្យ បើមាន';
@@ -675,6 +715,26 @@ class AppLocalizationsKm extends AppLocalizations {
   String get gardenStage => 'ដំណាក់កាលលូតលាស់';
 
   @override
+  String get gardenNoStageAvailable =>
+      'មិនមានព័ត៌មានដំណាក់កាលលូតលាស់សម្រាប់រុក្ខជាតិនេះទេ។ អ្នកអាចបន្តបាន។';
+
+  @override
+  String get gardenStagingPlan => 'កិច្ចការថែទាំដែលត្រូវចម្លង';
+
+  @override
+  String get gardenStagingSavedHelp =>
+      'រុក្ខជាតិនេះត្រូវបានរក្សាទុកក្នុងសួនឯកជនរបស់អ្នក។';
+
+  @override
+  String get gardenPlaceIndoor => 'ក្នុងផ្ទះ';
+
+  @override
+  String get gardenPlaceBalcony => 'យ៉រ';
+
+  @override
+  String get gardenPlaceOutdoor => 'ក្រៅផ្ទះ';
+
+  @override
   String get gardenChooseStage => 'ជ្រើសដំណាក់កាលដែលអ្នកសង្កេតឃើញ';
 
   @override
@@ -799,10 +859,10 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get gardenPositiveDays =>
-      'ចំនួនថ្ងៃគត់វិជ្ជមាន ត្រូវពិនិត្យមុនរក្សាទុក។';
+      'ជ្រើសរើសចន្លោះពី ១ ដល់ ៣,៦៥០ ថ្ងៃ ឬទុកការរំលឹកឱ្យបិទ។';
 
   @override
-  String get gardenIntervalError => 'បញ្ចូលចំនួនថ្ងៃគត់វិជ្ជមាន។';
+  String get gardenIntervalError => 'បញ្ចូលចំនួនគត់ពី ១ ដល់ ៣,៦៥០ ថ្ងៃ។';
 
   @override
   String get gardenUseInterval => 'ប្រើចន្លោះពេលនេះ';
@@ -949,8 +1009,11 @@ class AppLocalizationsKm extends AppLocalizations {
   String get myGardenLoadingTitle => 'កំពុងផ្ទុកសួនរបស់អ្នក';
 
   @override
-  String get myGardenLoadingHelp =>
-      'កំពុងផ្ទុករុក្ខជាតិសម្រាប់គណនីគំរូ។ បង្ហាញសួនទទេ តែបន្ទាប់ពីទទួលការឆ្លើយតបជោគជ័យដែលមិនមានរុក្ខជាតិ។';
+  String get myGardenLoadingHelp => 'កំពុងផ្ទុករុក្ខជាតិដែលអ្នកបានរក្សាទុក។';
+
+  @override
+  String get myGardenStagingSessionHelp =>
+      'ចូលតាម Telegram ដើម្បីមើលសួនរបស់អ្នក។';
 
   @override
   String get myGardenErrorHeading => 'មិនអាចផ្ទុកសួនបាន';
@@ -1403,4 +1466,255 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get trackerNextDue => 'ពេលកំណត់បន្ទាប់';
+
+  @override
+  String get trackerStagingReadOnly =>
+      'ផែនការថែទាំដែលបានរក្សាទុក · អានបានតែប៉ុណ្ណោះ';
+
+  @override
+  String get trackerEmptySavedPlan => 'មិនមានកិច្ចការថែទាំដែលបានរក្សាទុក';
+
+  @override
+  String get trackerStagingSavedPlan => 'ផែនការថែទាំផ្ទាល់ខ្លួនដែលបានរក្សាទុក';
+
+  @override
+  String get trackerPrivateEditHelp =>
+      'កែ បន្ថែម ឬដកកិច្ចការចេញពីផែនការផ្ទាល់ខ្លួនសម្រាប់រុក្ខជាតិនេះ។ ការផ្លាស់ប្តូរមិនទាន់រក្សាទុកទេ រហូតដល់ចុចរក្សាទុកផែនការថែទាំ។ កិច្ចការថ្មីមិនបើកការរំលឹកទេ។ ត្រឡប់ក្រោយដើម្បីបោះបង់ការកែដែលមិនទាន់រក្សាទុក។';
+
+  @override
+  String get trackerPrivateTextError => 'បញ្ចូលអត្ថបទមិនលើសពី ២,០០០ តួអក្សរ។';
+
+  @override
+  String get trackerPrivateSaveUnconfirmed =>
+      'មិនទាន់បញ្ជាក់ការរក្សាទុក។ ព្យាយាមម្ដងទៀតនឹងផ្ញើការកែដដែលដោយសុវត្ថិភាព។ បើកផែនការឡើងវិញដើម្បីពិនិត្យទិន្នន័យដែលបានរក្សាទុក។';
+
+  @override
+  String get trackerReloadPlan => 'ផ្ទុកផែនការដែលបានរក្សាទុកឡើងវិញ';
+
+  @override
+  String get trackerPrivateRemoveHelp =>
+      'ដកកិច្ចការនេះចេញពីផែនការរុក្ខជាតិនេះនៅពេលអ្នករក្សាទុក។ រុក្ខជាតិផ្សេងទៀតក្នុងសួន និងបណ្ណាល័យនៅដដែល។';
+
+  @override
+  String get trackerResumeHelp =>
+      'បន្តការរំលឹកក្នុងកម្មវិធីតាមចន្លោះពេលដែលអ្នកបានរក្សាទុក។ កំណត់ត្រា កិច្ចការ និងប្រវត្តិនៅតែរក្សាទុក។';
+
+  @override
+  String get trackerRecentHistory =>
+      'កំណត់ត្រាចុងក្រោយ ៥។ បើកប្រវត្តិទាំងអស់ដើម្បីមើលកំណត់ត្រាចាស់ៗ។';
+
+  @override
+  String get trackerRecordNow => 'កម្មវិធីកត់ត្រាការថែទាំនៅពេលអ្នកចុចរក្សាទុក។';
+
+  @override
+  String get trackerIntervalLimit =>
+      'បញ្ចូលចំនួនគត់ពី ១ ដល់ ៣,៦៥០ ថ្ងៃ ឬទុកការរំលឹកឱ្យបិទ។';
+
+  @override
+  String get trackerResumeEntry => 'បន្តដាំ';
+
+  @override
+  String get trackerCareRecordType => 'តើកិច្ចការនេះកត់ត្រាអ្វី?';
+
+  @override
+  String get trackerRemindersUnavailable =>
+      'មិនអាចបង្ហាញការរំលឹកបានទេ។ ផ្ទុកឡើងវិញដើម្បីពិនិត្យកាលវិភាគដែលបានរក្សាទុក។';
+
+  @override
+  String get trackerPersonalReminderLabel => 'ចន្លោះពេលរំលឹកដែលអ្នកបានជ្រើសរើស';
+
+  @override
+  String get trackerRemindersSubtitle =>
+      'មើលកិច្ចការថែទាំរុក្ខជាតិរបស់អ្នកនៅទីនេះ។';
+
+  @override
+  String get trackerNoneDue => 'ឥឡូវនេះគ្មានកិច្ចការដល់ពេលធ្វើទេ';
+
+  @override
+  String get trackerTasksAttention => 'កិច្ចការត្រូវពិនិត្យ';
+
+  @override
+  String get trackerRemindersHelp =>
+      'ពិនិត្យកិច្ចការថែទាំនៅពេលអ្នកបើកកម្មវិធី។';
+
+  @override
+  String get trackerNoOverdue => 'គ្មានកិច្ចការហួសកំណត់ទេ។';
+
+  @override
+  String get trackerNoUpcoming => 'គ្មានកិច្ចការខាងមុខដែលបានបើកការរំលឹកទេ។';
+
+  @override
+  String get trackerRemindersFromPlan => 'ការរំលឹកផ្អែកលើផែនការថែទាំរបស់អ្នក';
+
+  @override
+  String get infoSubtitle =>
+      'ស្វែងយល់បន្ថែមអំពីកម្មវិធីថែទាំរុក្ខជាតិរបស់អ្នក។';
+
+  @override
+  String get infoLanguage => 'ជ្រើសរើសភាសា';
+
+  @override
+  String get infoSync => 'ស្ថានភាពរក្សាទុកទិន្នន័យ';
+
+  @override
+  String get infoAbout =>
+      'កម្មវិធីនេះជួយអ្នកចាប់ផ្តើមស្គាល់ និងថែទាំរុក្ខជាតិ ដោយផ្តោតលើប្រទេសកម្ពុជា។';
+
+  @override
+  String get infoTabs => 'បណ្ណាល័យរុក្ខជាតិ · សួនរបស់ខ្ញុំ · ការរំលឹក';
+
+  @override
+  String get infoCommunity => 'មេរៀនប្រើកម្មវិធី';
+
+  @override
+  String get infoTelegram => 'រៀនប្រើ ដាំផ្កា នៅលើ Telegram';
+
+  @override
+  String get infoCommunityHelp => 'រកមើលមេរៀន និងការណែនាំអំពីរបៀបប្រើកម្មវិធី។';
+
+  @override
+  String get infoCommunityPending => 'តំណក្រុមមិនទាន់មានទេ';
+
+  @override
+  String get infoCredits => 'ប្រភពព័ត៌មាន និងឈ្មោះម្ចាស់រូបថត';
+
+  @override
+  String get infoCreditsHelp =>
+      'បើកទំព័រព័ត៌មានរុក្ខជាតិក្នុងបណ្ណាល័យ ដើម្បីមើលប្រភព និងឈ្មោះម្ចាស់រូបថតដែលបានអនុម័ត។';
+
+  @override
+  String get infoDisclaimer => 'គន្លឹះថែទាំសម្រាប់ជាការណែនាំ';
+
+  @override
+  String get infoDisclaimerHelp =>
+      'លក្ខខណ្ឌដាំដុះអាចខុសគ្នា។ សូមសង្កេតរុក្ខជាតិរបស់អ្នក ព្រោះការណែនាំមិនធានាលទ្ធផលទេ។';
+
+  @override
+  String get infoConfirmedCloud => 'ទិន្នន័យដែលបានរក្សាទុកលើម៉ាស៊ីនមេ';
+
+  @override
+  String get infoCloudHelp =>
+      'អាចយកមកវិញបានតែទិន្នន័យដែលម៉ាស៊ីនមេបានបញ្ជាក់ថារក្សាទុករួច។ សូមពិនិត្យការរក្សាទុកដែលបរាជ័យ ឬមិនទាន់បានបញ្ជាក់ មុនពេលចេញពីទំព័រកែសម្រួល។';
+
+  @override
+  String get infoSyncHelp =>
+      'កម្មវិធីបញ្ជាក់ការរក្សាទុក នៅពេលទទួលចម្លើយពីម៉ាស៊ីនមេ។ បើមិនទាន់បានបញ្ជាក់ អ្នកអាចសាកល្បងម្តងទៀតដោយសុវត្ថិភាព។ ការប្រើដោយគ្មានអ៊ីនធឺណិត និងការធ្វើសមកាលកម្មនៅផ្ទៃខាងក្រោយមិនទាន់មានទេ។';
+
+  @override
+  String get infoLogoutUnconfirmed =>
+      'មិនទាន់មានការបញ្ជាក់ពីការចាកចេញពីគណនីទេ។ សាកល្បងម្តងទៀត ឬបិទកម្មវិធី។ ការចូលប្រើទិន្នន័យឯកជននៅតែត្រូវការសម័យចូលប្រើដែលមានសុពលភាព។';
+
+  @override
+  String get gardenEntryName => 'ឈ្មោះរុក្ខជាតិក្នុងសួន (មិនបាច់បំពេញក៏បាន)';
+
+  @override
+  String get trackerPrivateDeleteHelp =>
+      'លុបរុក្ខជាតិនេះចេញពីសួនរបស់អ្នកជាអចិន្ត្រៃយ៍ រួមទាំងកិច្ចការ កំណត់ត្រា និងប្រវត្តិថែទាំរបស់វា។ បណ្ណាល័យ និងរុក្ខជាតិផ្សេងទៀតក្នុងសួននៅដដែល។ ចុចត្រឡប់ដើម្បីបោះបង់។';
+
+  @override
+  String get trackerSettingsDateHelp =>
+      'ប្រើទម្រង់ YYYY-MM-DD សម្រាប់ថ្ងៃចាប់ផ្តើម។ ថ្ងៃចាប់ផ្តើមមិនអាចនៅក្រោយកំណត់ត្រាថែទាំដែលបានរក្សាទុកទេ។ ការផ្លាស់ប្តូរលក្ខខណ្ឌដាំដុះមិនប្តូរចន្លោះពេលរំលឹកដោយស្វ័យប្រវត្តិទេ។';
+
+  @override
+  String get photoSaveUnconfirmed =>
+      'មិនទាន់មានការបញ្ជាក់ពីការផ្លាស់ប្តូររូបថតទេ។ ការសាកល្បងម្តងទៀតនឹងផ្ញើសំណើដដែលដោយសុវត្ថិភាព។ បើកកំណត់ហេតុរូបថតឡើងវិញដើម្បីពិនិត្យរូបដែលបានរក្សាទុក។';
+
+  @override
+  String get photoUnavailable => 'មិនអាចបង្ហាញរូបថតបានទេ';
+
+  @override
+  String get photoPrivateEntry => 'ឯកជន · សម្រាប់រុក្ខជាតិនេះក្នុងសួនរបស់អ្នក';
+
+  @override
+  String get photoDelete => 'លុបរូបថតនេះ?';
+
+  @override
+  String get photoDeleteHelp =>
+      'លុបរូបថតនេះចេញពីកំណត់ហេតុឯកជនរបស់អ្នក។ វាមិនអាចចូលមើលបានភ្លាមៗ ហើយឯកសារនេះនឹងរង់ចាំការលុប។';
+
+  @override
+  String get photoNoPhotos => 'មិនទាន់មានរូបថត';
+
+  @override
+  String get photoNoPhotosHelp =>
+      'បន្ថែមរូបថតដំបូងដើម្បីតាមដានការលូតលាស់របស់រុក្ខជាតិនេះ។ រូបថតក្នុងសួនរបស់អ្នកជាឯកជន។';
+
+  @override
+  String get photoAdd => 'បន្ថែមរូបថត';
+
+  @override
+  String get photoOpen => 'បើករូបថត';
+
+  @override
+  String get photoChoose => 'ជ្រើសរើសរូបថតរុក្ខជាតិក្នុងសួន';
+
+  @override
+  String get photoPickError =>
+      'មិនអាចបើករូបថតនេះបានទេ។ សូមសាកល្បងរូប JPEG ឬ PNG ដែលតូចជាងនេះ ឬរូបថតអេក្រង់។';
+
+  @override
+  String get photoChooseHelp =>
+      'ឧបករណ៍របស់អ្នកនឹងបើកផ្ទាំងជ្រើសរើសរូបថត។ ជ្រើសរើសរូប JPEG ឬ PNG ដែលមិនលើសពី ៥ MB និង ១៦ មេហ្គាភីកសែល។ ពេលត្រឡប់មកវិញ សូមពិនិត្យរូបថត ហើយចុច «បង្ហោះរូបថត»។';
+
+  @override
+  String get photoInputError =>
+      'ពិនិត្យរូបថត ចំណងជើង និងកាលបរិច្ឆេទ។ ប្រើរូប JPEG ឬ PNG ដែលមិនលើសទំហំកំណត់ ចំណងជើងមិនលើសពី ២,០០០ តួអក្សរ និងថ្ងៃថតមិនក្រោយថ្ងៃនេះ។';
+
+  @override
+  String get photoUpload => 'បង្ហោះរូបថត';
+
+  @override
+  String get photoCaption => 'ចំណងជើង (មិនបាច់បំពេញក៏បាន)';
+
+  @override
+  String get photoTakenDate => 'ថ្ងៃថត (មិនបាច់បំពេញក៏បាន, YYYY-MM-DD)';
+
+  @override
+  String get infoOpenTutorials => 'បើកមេរៀនប្រើកម្មវិធី';
+
+  @override
+  String get infoTutorialOpenFailed =>
+      'មិនអាចបើកមេរៀនបានទេ។ សូមសាកល្បងម្តងទៀត។';
+
+  @override
+  String get trackerRecordDateHelp =>
+      'ជ្រើសរើសពេលដែលអ្នកបានថែទាំ។ កាលបរិច្ឆេទត្រូវស្ថិតនៅចន្លោះថ្ងៃចាប់ផ្តើមដាំ និងពេលបច្ចុប្បន្ន។';
+
+  @override
+  String get trackerRecordDate => 'ថ្ងៃថែទាំ (YYYY-MM-DD)';
+
+  @override
+  String get trackerRecordTime => 'ម៉ោងថែទាំ (HH:mm)';
+
+  @override
+  String get previousPage => 'ទំព័រមុន';
+
+  @override
+  String get nextPage => 'ទំព័របន្ទាប់';
+
+  @override
+  String get detailsPrototypeTitle => 'ការណែនាំថែទាំដែលបានពិនិត្យ';
+
+  @override
+  String get detailsPrototypeHelp =>
+      'អានអំពីដែនកំណត់របស់ប្រភពខាងក្រោម។ ការរំលឹកជួយឱ្យអ្នកចងចាំពិនិត្យស្ថានភាពរុក្ខជាតិ។ កត់ត្រាការស្រោចទឹកដាច់ដោយឡែក។';
+
+  @override
+  String get detailsLikelyCause => 'មូលហេតុដែលអាចកើតមាន';
+
+  @override
+  String get detailsSuggestedAction => 'សកម្មភាពដែលបានណែនាំ';
+
+  @override
+  String get detailsHumanSafetyTitle => 'សុវត្ថិភាពសម្រាប់មនុស្ស';
+
+  @override
+  String get detailsPetSafetyTitle => 'សុវត្ថិភាពសម្រាប់សត្វចិញ្ចឹម';
+
+  @override
+  String get detailsStarterPlan => 'ផែនការថែទាំដំបូង';
+
+  @override
+  String get detailsReviewedStageHelp =>
+      'ការណែនាំអំពីដំណាក់កាលលូតលាស់សម្រាប់ជាឯកសារយោង។ វាមិនអាចទស្សន៍ទាយអាយុ ការលូតលាស់ ឬសុខភាពរុក្ខជាតិនេះបានទេ។ ដំណាក់កាលដែលបានរក្សាទុកផ្លាស់ប្តូរតែនៅពេលអ្នកកែសម្រួលប៉ុណ្ណោះ។';
 }

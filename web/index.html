@@ -43,6 +43,36 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // The host injects its badge asynchronously over the bottom actions.
+    window.observeDamPkaBadge = (update) => {
+      let badge;
+      const measure = () => {
+        const rect = badge?.getBoundingClientRect();
+        const inset = rect?.height && rect.width ? window.innerHeight - rect.top : 0;
+        // The expanded hosting panel is temporary and can fill the viewport.
+        update(Math.max(0, Math.min(inset, 84)));
+      };
+      const resize = new ResizeObserver(measure);
+      const findBadge = () => {
+        const next = document.getElementById('nl-badge-frame');
+        if (next === badge) return;
+        resize.disconnect();
+        badge = next;
+        if (badge) resize.observe(badge);
+        measure();
+      };
+      const changes = new MutationObserver(findBadge);
+      changes.observe(document.body, {childList: true});
+      window.addEventListener('resize', measure);
+      findBadge();
+      return () => {
+        changes.disconnect();
+        resize.disconnect();
+        window.removeEventListener('resize', measure);
+      };
+    };
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

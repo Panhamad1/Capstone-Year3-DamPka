@@ -5,6 +5,10 @@ import 'package:smart_plant_companion/l10n/app_localizations.dart';
 class LocalizedPreview extends StatefulWidget {
   const LocalizedPreview({super.key, required this.child});
   final Widget child;
+  static void changeLanguage(BuildContext context, Locale locale) {
+    final state = context.findAncestorStateOfType<_LocalizedPreviewState>();
+    state?.setLanguage(locale);
+  }
 
   @override
   State<LocalizedPreview> createState() => _LocalizedPreviewState();
@@ -12,6 +16,7 @@ class LocalizedPreview extends StatefulWidget {
 
 class _LocalizedPreviewState extends State<LocalizedPreview> {
   Locale _locale = const Locale('en');
+  void setLanguage(Locale locale) => setState(() => _locale = locale);
 
   @override
   Widget build(BuildContext context) => MaterialApp(

@@ -121,6 +121,57 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('a second resume while checking cannot show a stale success', (
+    tester,
+  ) async {
+    final first = Completer<http.Response>();
+    final latest = Completer<http.Response>();
+    var checks = 0;
+    final service = SessionService(
+      api: SessionApi(
+        client: MockClient((request) async {
+          if (request.url.path.endsWith('telegram-auth')) return accepted();
+          checks++;
+          return checks == 1 ? first.future : latest.future;
+        }),
+      ),
+    );
+    addTearDown(service.dispose);
+    await show(tester, service, FakeTelegram('synthetic-launch'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verified destination'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text('Verified destination'), findsNothing);
+    }
+    first.complete(
+      http.Response(
+        jsonEncode({
+          'user_id': '12345678-1234-1234-1234-123456789abc',
+          'expires_at': DateTime.now()
+              .toUtc()
+              .add(const Duration(hours: 1))
+              .toIso8601String(),
+        }),
+        200,
+      ),
+    );
+    await tester.pump();
+    expect(checks, 2);
+    expect(find.text('Verified destination'), findsNothing);
+    latest.complete(http.Response('{"error":"invalid_session"}', 401));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Verified destination', skipOffstage: false),
+      findsNothing,
+    );
+    expect(service.sessionInfo, isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   final errors = {
     'launch_already_used': AuthenticationScreenState.invalidLaunch,
     'invalid_or_expired_telegram_data': AuthenticationScreenState.invalidLaunch,
